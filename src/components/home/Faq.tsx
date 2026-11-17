@@ -1,71 +1,71 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Plus } from 'lucide-react';
+import React from 'react';
+import { Expandable } from '../ui/Interactive';
 
-const faqs = [
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+}
+
+const FAQS: FaqItem[] = [
   {
-    question: 'How long does a typical project take?',
-    answer: 'Most projects run 4–8 weeks depending on scope, from kickoff to go-live. Complex web applications may take 10–16 weeks.'
+    id: 'faq-1',
+    category: 'Capabilities',
+    question: 'What types of digital products does GRAVIT build?',
+    answer: 'We architect and engineer high-performance web flagships, full-stack B2B SaaS platforms, complex data workstations, and autonomous multi-agent AI pipelines. We bridge the gap between creative visual direction and zero-compromise engineering.'
   },
   {
-    question: 'Do you offer ongoing support after launch?',
-    answer: 'Yes — every project includes a 30-day warranty, with optional Annual Maintenance Contracts for ongoing updates, monitoring, and improvements.'
+    id: 'faq-2',
+    category: 'Clients',
+    question: 'Who does GRAVIT work with?',
+    answer: 'We partner with venture-backed startups, ambitious founders, creative institutions, and modern enterprises seeking custom digital software without technical debt or generic templates.'
   },
   {
-    question: 'Who owns the website once it\'s built?',
-    answer: 'You do. Full ownership of the design and code transfers to you on final payment. No lock-in, no proprietary platforms.'
+    id: 'faq-3',
+    category: 'Methodology',
+    question: 'What is your engineering and delivery process?',
+    answer: 'Our work follows a 7-stage lifecycle: Discover → Strategize → Design → Engineer → Validate → Launch → Evolve. We ship in focused milestones, giving you functional, tested staging builds every two weeks.'
   },
   {
-    question: 'Can you work with our existing brand guidelines?',
-    answer: 'Absolutely. We can work from existing brand books and design systems, or help you build one from scratch as part of the project scope.'
+    id: 'faq-4',
+    category: 'Commercials',
+    question: 'How are engagements scoped and priced?',
+    answer: 'We provide transparent, milestone-based proposals following an initial technical scoping call. We do not use arbitrary markups or hidden fees. Engagements typically range from targeted sprint prototypes to comprehensive multi-month full-stack engineering builds.'
   },
   {
-    question: 'What does a typical project cost?',
-    answer: 'Packages start at ₹20,000 for a Starter site, scaling up based on features and design complexity. We quote based on a short discovery call.'
+    id: 'faq-5',
+    category: 'Stack',
+    question: 'What technologies and infrastructure do you build on?',
+    answer: 'Our core production stack is React 19, TypeScript, Next.js, Vite, Tailwind CSS v4, Supabase (PostgreSQL), and Cloudflare Edge. For AI and automation, we deploy LangGraph, Temporal, and n8n pipelines.'
+  },
+  {
+    id: 'faq-6',
+    category: 'Collaboration',
+    question: 'How does project communication work?',
+    answer: 'You communicate directly with the lead software architects and designers building your product via dedicated Slack/Discord channels, weekly async video demos, and shared GitHub/Figma repositories. No non-technical account managers in the middle.'
+  },
+  {
+    id: 'faq-7',
+    category: 'Ownership',
+    question: 'Who owns the intellectual property and code?',
+    answer: 'You do. 100% of the repository, source code, Figma design files, and production assets transfer to your organization upon project completion. No proprietary platform lock-in.'
   }
 ];
 
 export default function Faq() {
-  const [open, setOpen] = useState<number | null>(null);
-
   return (
-    <section className="py-24 md:py-40 bg-background">
-      <div className="max-w-3xl mx-auto px-6">
-        <div className="text-center mb-14 md:mb-20">
-          <p className="text-sm md:text-[17px] font-medium text-accent mb-4">FAQ</p>
-          <h2 className="display-editorial text-4xl md:text-6xl lg:text-7xl text-primary">Questions? Answers.</h2>
+    <section className="px-5 py-16 sm:py-24 md:py-28" aria-labelledby="faq-heading">
+      <div className="mx-auto max-w-[760px]">
+        <div data-reveal>
+          <h2 id="faq-heading" className="display-section text-primary">Questions</h2>
         </div>
-
-        <div className="gsap-stagger border-t border-border">
-          {faqs.map((faq, i) => {
-            const isOpen = open === i;
-            return (
-              <div key={faq.question} className="border-b border-border">
-                <button
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="group w-full py-6 md:py-8 flex items-center justify-between gap-6 text-left"
-                >
-                  <span className="text-lg md:text-2xl font-semibold tracking-[-0.025em] text-primary">{faq.question}</span>
-                  <Plus size={24} strokeWidth={1.75}
-                    className={`shrink-0 text-muted group-hover:text-primary transition ${isOpen ? 'rotate-45 text-primary' : ''}`} />
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.5, ease: [0.28, 0.11, 0.32, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-8 pr-10 text-base md:text-lg text-secondary leading-relaxed tracking-[-0.015em]">{faq.answer}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+        <div className="mt-8 sm:mt-10 flex flex-col gap-2">
+          {FAQS.map((faq, i) => (
+            <div key={faq.id} data-reveal style={{ '--i': i } as React.CSSProperties}>
+              <Expandable title={faq.question} defaultOpen={i === 0}>{faq.answer}</Expandable>
+            </div>
+          ))}
         </div>
       </div>
     </section>

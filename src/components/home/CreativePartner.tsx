@@ -1,178 +1,162 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Camera, Film, Layers, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 const capabilities = [
   {
     index: '01',
-    title: 'Commercial & Studio Stills',
-    desc: 'Product, architectural, and automotive imagery engineered with tactile physical lighting.'
+    title: 'Commercial Stills',
+    desc: 'Product, architectural, and industrial imagery shot with tactile physical lighting.',
   },
   {
     index: '02',
-    title: 'Editorial & Campaign Direction',
-    desc: 'Narrative storytelling, high-fashion lookbooks, and complete visual brand identities.'
+    title: 'Editorial Direction',
+    desc: 'Seasonal lookbooks, narrative campaigns, and complete visual identity systems.',
   },
   {
     index: '03',
-    title: 'Creative Production & Motion',
-    desc: 'End-to-end studio coordination, set design, casting, and master cinema retouching.'
+    title: 'Cinema & Motion',
+    desc: 'Commercial brand films, cinematography, and master audio engineering.',
   },
   {
     index: '04',
-    title: 'Digital Asset Engineering',
-    desc: 'Lossless next-gen AVIF/WebP assets calibrated for zero layout shift and sub-second delivery.'
-  }
+    title: 'Asset Engineering',
+    desc: 'Lossless AVIF/WebP assets calibrated for zero layout shift and sub-second delivery.',
+  },
 ];
 
 export default function CreativePartner() {
   return (
-    <section className="relative w-full py-16 md:py-24 bg-[#07070A] overflow-hidden border-t border-white/[0.08]">
-      {/* Subtle laser red ambient gradient in deep obsidian */}
-      <div 
-        className="absolute top-1/2 -right-40 -translate-y-1/2 w-96 h-96 rounded-full bg-[#FF2A2A]/5 blur-[140px] pointer-events-none"
-        aria-hidden="true" 
-      />
-      <div 
-        className="absolute bottom-0 -left-40 w-80 h-80 rounded-full bg-white/[0.02] blur-[120px] pointer-events-none" 
-        aria-hidden="true"
-      />
-
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 relative z-10">
+    <section className="surface-space relative w-full py-20 sm:py-28 md:py-36 text-white">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16">
+        
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           
-          {/* Left Column: Partnership Narrative */}
+          {/* Left Column: Partnership Narrative & Disciplines */}
           <div className="lg:col-span-6 flex flex-col items-start">
             
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-mono tracking-wider text-white/70 mb-5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF2A2A] animate-pulse" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs font-mono tracking-wider text-white/70 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-ember" />
               <span className="uppercase text-[11px] text-white/50">04b / Production Atelier</span>
               <span className="text-white/20">·</span>
-              <span className="text-white font-medium">INEX STUDIO</span>
+              <span className="text-white font-medium">INEX STUDIO × GRAVIT</span>
             </div>
 
             {/* Headline */}
-            <h2 className="text-3xl sm:text-5xl lg:text-[54px] font-semibold text-white leading-[1.08] tracking-[-0.03em]">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-white leading-[1.12] tracking-[-0.03em]">
               Visual mastery meets{' '}
-              <span className="font-serif italic font-normal text-white/90">software precision.</span>
+              <span className="font-serif italic font-normal text-accent">
+                software precision.
+              </span>
             </h2>
 
             {/* Body */}
-            <p className="mt-5 text-sm sm:text-base text-white/60 leading-relaxed max-w-xl font-light">
-              Extraordinary digital experiences demand imagery of equal calibre. GRAVIT collaborates with{' '}
-              <strong className="text-white font-medium">INEX STUDIO</strong>—a premier commercial production atelier—to deliver bespoke campaign visuals, editorial lookbooks, and high-impact brand stills engineered specifically for sub-second web delivery.
+            <p className="mt-4 text-sm sm:text-base text-white/70 leading-relaxed max-w-xl font-normal">
+              High-converting digital platforms need imagery with emotional gravity. GRAVIT collaborates with <strong className="text-white font-medium">INEX STUDIO</strong>—our commercial production atelier—to shoot bespoke photography, editorial lookbooks, and brand films engineered for sub-second web delivery.
             </p>
 
-            {/* 4 Capability Cards */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+            {/* 4 Capabilities Grid */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full">
               {capabilities.map((item) => (
-                <div 
-                  key={item.title} 
-                  className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 hover:border-white/[0.18] hover:bg-white/[0.04] transition-all duration-300 group"
+                <div
+                  key={item.index}
+                  className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 hover:border-white/[0.18] transition-colors"
                 >
-                  <div className="flex items-baseline justify-between mb-2">
-                    <span className="font-mono text-[11px] text-[#FF2A2A] font-semibold tracking-wider">
-                      {item.index}
-                    </span>
-                    <span className="h-1 w-1 rounded-full bg-white/20 group-hover:bg-[#FF2A2A] transition-colors" />
-                  </div>
-                  <h3 className="text-xs sm:text-[13px] font-semibold text-white tracking-tight">
+                  <span className="font-mono text-xs text-accent font-medium block mb-1">
+                    {item.index}
+                  </span>
+                  <h3 className="text-sm font-semibold text-white tracking-tight">
                     {item.title}
                   </h3>
-                  <p className="text-[12px] text-white/50 mt-1 leading-relaxed font-light">
+                  <p className="mt-1 text-xs text-white/60 leading-relaxed font-normal">
                     {item.desc}
                   </p>
                 </div>
               ))}
             </div>
 
-            {/* Call To Actions */}
-            <div className="mt-8 flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            {/* CTAs */}
+            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
               <Link
                 to="/inex"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF2A2A] hover:bg-[#E01E1E] px-6 py-3 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-[#FF2A2A]/20 active:scale-95 transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-white/90 px-6 py-3 text-[17px] font-normal text-black transition-[background-color,transform] active:scale-[0.97] min-h-[44px]"
               >
                 <span>Launch Live Studio Site</span>
-                <ArrowUpRight size={15} />
+                <ArrowUpRight size={14} />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] px-6 py-3 text-xs sm:text-sm font-medium text-white/80 hover:text-white active:scale-95 transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] px-6 py-3.5 text-xs sm:text-sm font-medium text-white/80 hover:text-white transition-all min-h-[44px]"
               >
                 <span>Commission Joint Project</span>
               </Link>
             </div>
+
           </div>
 
-          {/* Right Column: Apple-Level INEX STUDIO Showcase Card */}
+          {/* Right Column: Editorial Visual Card */}
           <div className="lg:col-span-6">
             <Link
               to="/inex"
-              className="group block relative rounded-[28px] border border-white/[0.1] bg-[#0E0F15] p-3 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-white/[0.25] hover:shadow-[0_30px_70px_rgba(0,0,0,0.7)] transition-all duration-500 overflow-hidden hover:-translate-y-1"
+              className="group block relative rounded-2xl border border-white/10 bg-[#0E0F15] p-2.5 sm:p-3 shadow-2xl overflow-hidden hover:border-white/25 transition-all duration-300"
             >
-              
-              {/* Media Canvas */}
-              <div className="relative aspect-[16/10] sm:aspect-[16/9.5] rounded-[22px] overflow-hidden bg-black border border-white/[0.08]">
+              {/* 16:10 Aspect Visual Frame */}
+              <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-black border border-white/[0.06]">
                 <img
                   src="/images/inex-studio.webp"
-                  alt="INEX STUDIO — Commercial Photography & Cinema Motion"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                  alt="INEX STUDIO Commercial Production Atelier"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                   loading="lazy"
                   decoding="async"
                 />
                 
                 {/* Subtle dark gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                
-                {/* Top Chrome: Single clean status badge & Apple action pill */}
-                <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-mono tracking-wider text-white border border-white/10">
-                    <span className="h-2 w-2 rounded-full bg-[#FF2A2A] animate-pulse" />
-                    <span>INEX STUDIO · COMMERCIAL ATELIER</span>
-                  </span>
 
-                  <span className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-300">
-                    <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                {/* Top Badge */}
+                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-[11px] font-mono tracking-wider text-white border border-white/10">
+                    <span className="w-1.5 h-1.5 rounded-full bg-ember" />
+                    <span>COMMERCIAL PRODUCTION ATELIER</span>
+                  </span>
+                  
+                  <span className="w-7 h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 group-hover:bg-white group-hover:text-black transition-all">
+                    <ArrowUpRight size={13} />
                   </span>
                 </div>
 
-                {/* Bottom Overlay Info */}
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                {/* Bottom Overlay Label */}
+                <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between">
                   <div>
-                    <div className="text-[11px] font-mono text-[#FF2A2A] uppercase tracking-wider font-semibold">
-                      Live Experience
-                    </div>
-                    <div className="text-lg sm:text-xl font-semibold text-white tracking-tight mt-0.5">
-                      Commercial Photography & Film
-                    </div>
+                    <span className="text-[10px] font-sans tracking-[-0.005em] text-accent block font-semibold">
+                      Production Stage
+                    </span>
+                    <span className="text-base sm:text-lg font-semibold text-white tracking-tight mt-0.5 block">
+                      Commercial Photography &amp; Film
+                    </span>
                   </div>
-                  <span className="hidden sm:inline-flex items-center gap-1 text-xs font-mono text-white/80 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 group-hover:bg-[#FF2A2A] group-hover:text-white group-hover:border-[#FF2A2A] transition-all">
+                  
+                  <span className="hidden sm:inline-flex items-center gap-1 text-xs font-mono text-white/80 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 group-hover:bg-white group-hover:text-black transition-colors">
                     <span>Enter Studio</span>
-                    <ArrowUpRight size={12} />
+                    <ArrowUpRight size={11} />
                   </span>
                 </div>
               </div>
 
-              {/* Lower Studio Telemetry Rail */}
-              <div className="mt-4 px-2 py-1 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-3 text-[11px] font-mono">
-                <div>
-                  <span className="block text-white/40 text-[10px] uppercase tracking-wider">Format</span>
-                  <span className="text-white/80 font-medium">8K Medium</span>
-                </div>
-                <div>
-                  <span className="block text-white/40 text-[10px] uppercase tracking-wider">Grade</span>
-                  <span className="text-white/80 font-medium">ACES Cinema</span>
-                </div>
-                <div className="text-right sm:text-left">
-                  <span className="block text-white/40 text-[10px] uppercase tracking-wider">Delivery</span>
-                  <span className="text-white/80 font-medium">Lossless AVIF</span>
-                </div>
+              {/* Minimal Telemetry Metadata */}
+              <div className="mt-3 px-3 py-1 flex items-center justify-between text-xs font-mono text-white/50">
+                <span>Medium Format &amp; Cinema</span>
+                <span>•</span>
+                <span>Bengaluru &amp; Global</span>
+                <span>•</span>
+                <span className="text-accent">Lossless AVIF Delivery</span>
               </div>
             </Link>
           </div>
 
         </div>
+
       </div>
     </section>
   );

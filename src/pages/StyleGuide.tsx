@@ -59,11 +59,11 @@ export default function StyleGuide() {
             {/* Space */}
             <div className="rounded-2xl border border-white/10 bg-[#0A0A0F] text-[#F8F8F0] p-6 flex flex-col justify-between h-56 shadow-md">
               <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-[#9E9EA8]">Deep Surface</span>
+                <span className="font-sans text-xs tracking-[-0.005em] text-[#9E9EA8] font-semibold">Deep Surface</span>
                 <h3 className="text-2xl font-bold tracking-tight mt-1 text-white">Space</h3>
               </div>
               <div>
-                <p className="font-mono text-sm text-[#FF6A39]">#0A0A0F</p>
+                <p className="font-mono text-sm text-accent">#0A0A0F</p>
                 <p className="text-xs text-[#9E9EA8] mt-1">Deep ground, terminal contrast, dark mode foundation</p>
               </div>
             </div>
@@ -71,7 +71,7 @@ export default function StyleGuide() {
             {/* Canvas */}
             <div className="rounded-2xl border border-[#D0CEBE] bg-[#E9E8E1] text-[#0A0A0F] p-6 flex flex-col justify-between h-56 shadow-sm">
               <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-[#57575E]">Warm Neutral</span>
+                <span className="font-sans text-xs tracking-[-0.005em] text-[#57575E] font-semibold">Warm Neutral</span>
                 <h3 className="text-2xl font-bold tracking-tight mt-1 text-[#0A0A0F]">Canvas</h3>
               </div>
               <div>
@@ -83,7 +83,7 @@ export default function StyleGuide() {
             {/* Nova */}
             <div className="rounded-2xl border border-[#D8D6CC] bg-[#F8F8F0] text-[#0A0A0F] p-6 flex flex-col justify-between h-56 shadow-sm">
               <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-[#57575E]">Light Ground</span>
+                <span className="font-sans text-xs tracking-[-0.005em] text-[#57575E] font-semibold">Light Ground</span>
                 <h3 className="text-2xl font-bold tracking-tight mt-1 text-[#0A0A0F]">Nova</h3>
               </div>
               <div>
@@ -93,9 +93,9 @@ export default function StyleGuide() {
             </div>
 
             {/* Ember */}
-            <div className="rounded-2xl border border-transparent bg-[#FF6A39] text-white p-6 flex flex-col justify-between h-56 shadow-md shadow-[#FF6A39]/20">
+            <div className="rounded-2xl border border-transparent bg-ember text-white p-6 flex flex-col justify-between h-56 shadow-md shadow-black/20">
               <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-white/80">Active Accent</span>
+                <span className="font-sans text-xs tracking-[-0.005em] text-white/80 font-semibold">Active Accent</span>
                 <h3 className="text-2xl font-bold tracking-tight mt-1 text-white">Ember</h3>
               </div>
               <div>
@@ -118,7 +118,7 @@ export default function StyleGuide() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="surface-nova p-8 rounded-2xl border border-border">
-              <span className="font-mono text-xs uppercase tracking-wider text-muted">.surface-nova</span>
+              <span className="font-sans text-xs tracking-[-0.005em] text-muted font-semibold">.surface-nova</span>
               <h4 className="text-xl font-heading font-semibold mt-2">Crisp Light Ground</h4>
               <p className="mt-2 text-sm text-secondary leading-relaxed">
                 Default primary light mode surface. Clean, highly legible, calm.
@@ -130,7 +130,7 @@ export default function StyleGuide() {
             </div>
 
             <div className="surface-canvas p-8 rounded-2xl border border-[#D0CEBE]">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#57575E]">.surface-canvas</span>
+              <span className="font-sans text-xs tracking-[-0.005em] text-[#57575E] font-semibold">.surface-canvas</span>
               <h4 className="text-xl font-heading font-semibold mt-2 text-[#0A0A0F]">Warm Studio Canvas</h4>
               <p className="mt-2 text-sm text-[#57575E] leading-relaxed">
                 Warm tactile surface for capabilities, deep dives, and structured cards.
@@ -142,7 +142,7 @@ export default function StyleGuide() {
             </div>
 
             <div className="surface-space p-8 rounded-2xl border border-white/10">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#9E9EA8]">.surface-space</span>
+              <span className="font-sans text-xs tracking-[-0.005em] text-[#9E9EA8] font-semibold">.surface-space</span>
               <h4 className="text-xl font-heading font-semibold mt-2 text-[#F8F8F0]">Deep Space Mode</h4>
               <p className="mt-2 text-sm text-[#9E9EA8] leading-relaxed">
                 Technical dark surface for developer tools, code previews, and studio CTAs.
@@ -182,7 +182,7 @@ export default function StyleGuide() {
                 <span>text-3xl to text-5xl</span>
               </div>
               <p className="text-3xl sm:text-4xl font-heading font-semibold tracking-[-0.03em] text-primary">
-                Engineering at the intersection of <span className="font-serif italic text-[#FF6A39] font-normal">clarity</span> and precision.
+                Engineering at the intersection of <span className="font-serif italic text-accent font-normal">clarity</span> and precision.
               </p>
             </div>
 
@@ -201,7 +201,7 @@ export default function StyleGuide() {
                 <span>Technical Metadata · Space Mono</span>
                 <span>text-xs to text-sm</span>
               </div>
-              <div className="font-mono text-xs sm:text-sm text-muted uppercase tracking-widest space-y-1">
+              <div className="font-sans text-xs sm:text-sm text-muted tracking-[-0.005em] space-y-1 font-semibold">
                 <p>LATENCY: 0.4s · LCP: 99.8% · RUNTIME: REACT 19 + VITE</p>
                 <p>STATUS: PRODUCTION DEPLOYED · REPOSITORY: AUDITED</p>
               </div>
@@ -221,7 +221,7 @@ export default function StyleGuide() {
 
           <Card variant="default" padding="lg" className="space-y-8">
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted mb-4">Button Variants</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted mb-4 font-semibold">Button Variants</h4>
               <div className="flex flex-wrap gap-4 items-center">
                 <Button variant="primary">Primary Action</Button>
                 <Button variant="ember">Ember CTA</Button>
@@ -234,7 +234,7 @@ export default function StyleGuide() {
             <Divider />
 
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted mb-4">Sizes & Icon Integration</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted mb-4 font-semibold">Sizes & Icon Integration</h4>
               <div className="flex flex-wrap gap-4 items-center">
                 <Button size="sm" variant="secondary">Small (32px)</Button>
                 <Button size="md" variant="secondary">Medium (42px)</Button>
@@ -247,7 +247,7 @@ export default function StyleGuide() {
             <Divider />
 
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted mb-4">States (Loading & Disabled)</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted mb-4 font-semibold">States (Loading & Disabled)</h4>
               <div className="flex flex-wrap gap-4 items-center">
                 <Button variant="primary" isLoading>Processing</Button>
                 <Button variant="secondary" disabled>Disabled State</Button>
@@ -294,7 +294,7 @@ export default function StyleGuide() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card variant="default" padding="lg" className="space-y-5">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted">Standard Form Elements</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted font-semibold">Standard Form Elements</h4>
               <Input
                 label="Full Name"
                 placeholder="Jane Doe"
@@ -320,7 +320,7 @@ export default function StyleGuide() {
             </Card>
 
             <Card variant="default" padding="lg" className="space-y-5">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted">Error & Validation States</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted font-semibold">Error & Validation States</h4>
               <Input
                 label="Corporate Email"
                 placeholder="jane@company.com"
@@ -355,7 +355,7 @@ export default function StyleGuide() {
           <div className="space-y-12">
             {/* Pattern 1: ProjectCard */}
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted mb-4">Project Card Pattern</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted mb-4 font-semibold">Project Card Pattern</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <ProjectCard
                   title="SSVEMHS"
@@ -392,7 +392,7 @@ export default function StyleGuide() {
 
             {/* Pattern 2: ServiceCard */}
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted mb-4">Service Card Pattern</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted mb-4 font-semibold">Service Card Pattern</h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <ServiceCard
                   title="Websites & Web Experiences"
@@ -423,7 +423,7 @@ export default function StyleGuide() {
 
             {/* Pattern 3: ProductPreviewCard */}
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-muted mb-4">Studio Product Preview Pattern</h4>
+              <h4 className="font-sans text-xs tracking-[-0.005em] text-muted mb-4 font-semibold">Studio Product Preview Pattern</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <ProductPreviewCard
                   title="GRAVIT Flow"
@@ -450,7 +450,7 @@ export default function StyleGuide() {
         <section className="mb-10">
           <Card variant="canvas" padding="lg">
             <div className="flex items-start gap-4">
-              <CheckCircle2 size={24} className="text-[#FF6A39] shrink-0 mt-1" />
+              <CheckCircle2 size={24} className="text-accent shrink-0 mt-1" />
               <div>
                 <h4 className="text-xl font-heading font-semibold text-[#0A0A0F]">
                   Quality Gate: Design System Compliance

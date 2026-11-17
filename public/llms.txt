@@ -1,8 +1,21 @@
-# GRAVIT LLM Information
+# GRAVIT Studio — High-Performance Digital Product Engineering
+Website: https://gravit.agency/
+Tagline: We build what others imagine.
 
-Welcome to GRAVIT, a digital engineering agency.
+## Core Navigation
+- Homepage: https://gravit.agency/
+- Selected Work: https://gravit.agency/work
+- Engineering Services: https://gravit.agency/services
+- Studio & Ethos: https://gravit.agency/about
+- Project Inquiries: https://gravit.agency/contact
 
-## Links
-- [Homepage](https://gravit.app/)
-- [Work](https://gravit.app/work)
-- [Contact Us](https://gravit.app/contact)
+## Live Standalone Concept Platforms
+- AURA Estates (Luxury Architecture & Real Estate): https://gravit.agency/concepts/real-estate
+- AETHEL Health (Clinical Triage & Telehealth Systems): https://gravit.agency/concepts/healthcare
+- VÉLORA Grand Resort (Hospitality & Suite Reservation Engine): https://gravit.agency/concepts/hotel
+- ATELIER NORDIC (Tactile Scandinavian Interior Craft): https://gravit.agency/concepts/furniture
+- UTSHA STUDIOS (Avant-Garde High Fashion Drops): https://gravit.agency/concepts/retail-ecommerce
+- STRATA Analytics (Cloud Telemetry & Observability Workstation): https://gravit.agency/concepts/saas-dashboard
+
+## Creative Production Atelier
+- INEX STUDIO (Commercial Photography & Cinema Motion): https://gravit.agency/inex

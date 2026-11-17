@@ -11,13 +11,20 @@ export default function ChatWidget() {
       href="https://wa.me/919390009700?text=Hi%20GRAVIT%2C%20I%20would%20like%20to%20discuss%20a%20project."
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with GRAVIT on WhatsApp"
-      className="group fixed bottom-6 right-6 z-[999] flex items-center h-12 rounded-full bg-surface/80 backdrop-blur-xl border border-border text-primary shadow-[0_12px_40px_-12px_rgba(0,0,0,0.5)] hover:border-secondary/60 transition-colors"
+      aria-label="Chat with GRAVIT on WhatsApp (+91 93900 09700)"
+      className="group fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-4 sm:bottom-6 sm:right-6 z-[999] hidden md:flex items-center h-12 rounded-full bg-surface/90 backdrop-blur-xl border border-border text-primary shadow-[0_12px_40px_-12px_rgba(0,0,0,0.5)] hover:border-emerald-500/60 active:scale-95 transition-all"
     >
-      <span className="w-12 h-12 grid place-items-center">
-        <WhatsAppIcon className="w-5 h-5" />
+      <span className="relative w-12 h-12 grid place-items-center shrink-0">
+        <WhatsAppIcon className="w-5 h-5 text-emerald-500" />
+        <span className="absolute top-2.5 right-2.5 flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+        </span>
       </span>
-      <span className="hidden md:block max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-[max-width,padding] duration-500 group-hover:max-w-40 group-hover:pr-5">
+      <span className="pr-3 pl-0.5 text-xs font-medium text-primary sm:hidden inline-block font-sans">
+        WhatsApp
+      </span>
+      <span className="hidden sm:block max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-[max-width,padding] duration-500 group-hover:max-w-40 group-hover:pr-5">
         Chat with us
       </span>
     </a>

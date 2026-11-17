@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -12,7 +12,15 @@ export default function ServiceBranding() {
     offset: ["start end", "end start"]
   });
 
-  const scrollY = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    setIsDesktop(window.innerWidth >= 1024);
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const scrollY = useTransform(scrollYProgress, [0, 1], isDesktop ? [40, -40] : [0, 0]);
 
   // Interactive States
   const colors = [
@@ -38,8 +46,8 @@ export default function ServiceBranding() {
   ];
 
   return (
-    <section ref={containerRef} className="py-14 md:py-20 lg:py-24 relative overflow-hidden bg-background">
-      <div className="max-w-7xl mx-auto px-6 w-full flex flex-col lg:flex-row gap-12 md:gap-16 lg:gap-24 items-center">
+    <section ref={containerRef} className="py-10 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full flex flex-col lg:flex-row gap-8 sm:gap-12 md:gap-16 lg:gap-24 items-center">
         
         {/* Left: Text Content */}
         <div className="flex-1 w-full flex flex-col items-start z-10">
@@ -50,17 +58,17 @@ export default function ServiceBranding() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <p className="text-sm md:text-[17px] font-medium text-accent mb-4">Service 01</p>
+            <p className="text-sm md:text-[17px] font-medium text-accent mb-3 sm:mb-4">Service 01</p>
             
-            <h2 className="text-4xl md:text-6xl lg:text-7xl display-editorial mb-6 text-primary">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl display-editorial mb-4 sm:mb-6 text-primary">
               Brand <span className="text-muted">Identity.</span>
             </h2>
             
-            <p className="text-secondary text-lg md:text-xl mb-10 md:mb-12 max-w-xl leading-relaxed tracking-[-0.015em]">
+            <p className="text-secondary text-base sm:text-lg md:text-xl mb-8 sm:mb-10 md:mb-12 max-w-xl leading-relaxed tracking-[-0.015em] font-normal">
               We forge iconic brand identities designed for the modern digital landscape. From foundational logo marks to comprehensive visual systems, we craft cohesive narratives that command attention.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 mb-10 md:mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 sm:gap-y-6 mb-8 sm:mb-10 md:mb-12">
               {features.map((feature, idx) => (
                 <motion.div 
                   key={idx}
@@ -89,7 +97,7 @@ export default function ServiceBranding() {
         <div className="flex-1 w-full flex justify-center lg:justify-end relative">
           <motion.div 
             style={{ y: scrollY }}
-            className="relative w-full max-w-[500px] aspect-square md:aspect-[4/3] lg:aspect-square bg-surface-hover rounded-[28px] border border-border-subtle shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)] overflow-hidden flex flex-col p-8 group"
+            className="relative w-full max-w-[430px] aspect-square md:aspect-[4/3] lg:aspect-square bg-surface-hover rounded-2xl border border-border-subtle shadow-[0_20px_50px_-25px_rgba(0,0,0,0.3)] overflow-hidden flex flex-col p-6 sm:p-7 group"
             ref={cardRef}
           >
             {/* Top Section: Specs */}
@@ -104,7 +112,7 @@ export default function ServiceBranding() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
               >
-                <div className="text-[9px] font-mono tracking-widest text-primary/40 uppercase flex items-center gap-2">
+                <div className="text-[9px] font-sans tracking-[-0.005em] text-primary/40 flex items-center gap-2 font-semibold">
                   Primary Type
                   <span className="opacity-0 group-hover/type:opacity-100 transition-opacity text-[8px] text-secondary">Click to cycle</span>
                 </div>
@@ -122,7 +130,7 @@ export default function ServiceBranding() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.1 }}
               >
-                <div className="text-[9px] font-mono tracking-widest text-primary/40 uppercase">Grid System</div>
+                <div className="text-[9px] font-sans tracking-[-0.005em] text-primary/40 font-semibold">Grid System</div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {[...Array(16)].map((_, i) => (
                     <motion.div 
@@ -209,7 +217,7 @@ export default function ServiceBranding() {
                         />
                       )}
                     </motion.div>
-                    <div className="text-[10px] font-mono tracking-widest text-white/70">{c.hex}</div>
+                    <div className="text-[10px] font-mono tracking-widest text-muted">{c.hex}</div>
                   </button>
                 ))}
               </motion.div>

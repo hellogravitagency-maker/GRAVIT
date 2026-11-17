@@ -81,6 +81,9 @@ export default defineConfig(() => {
             if (normalized.includes('/node_modules/lucide-react/')) {
               return 'vendor-lucide';
             }
+            if (normalized.includes('/node_modules/@supabase/')) {
+              return 'vendor-supabase';
+            }
           },
           assetFileNames: (assetInfo) => {
             let extType = assetInfo.name?.split('.').pop() || '';

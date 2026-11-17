@@ -12,7 +12,15 @@ export default function ServiceDevelopment() {
     offset: ["start end", "end start"]
   });
 
-  const scrollY = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    setIsDesktop(window.innerWidth >= 1024);
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const scrollY = useTransform(scrollYProgress, [0, 1], isDesktop ? [40, -40] : [0, 0]);
 
   const features = [
     { title: "Web & Mobile", desc: "High-performance applications" },
@@ -47,8 +55,8 @@ export default function ServiceDevelopment() {
   }, []);
 
   return (
-    <section ref={containerRef} className="py-14 md:py-20 lg:py-24 relative overflow-hidden bg-background">
-      <div className="max-w-7xl mx-auto px-6 w-full flex flex-col lg:flex-row gap-12 md:gap-16 lg:gap-24 items-center">
+    <section ref={containerRef} className="py-10 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full flex flex-col lg:flex-row gap-8 sm:gap-12 md:gap-16 lg:gap-24 items-center">
         
         {/* Left: Text Content */}
         <div className="flex-1 w-full flex flex-col items-start z-10">
@@ -59,17 +67,17 @@ export default function ServiceDevelopment() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <p className="text-sm md:text-[17px] font-medium text-accent mb-4">Service 03</p>
+            <p className="text-sm md:text-[17px] font-medium text-accent mb-3 sm:mb-4">Service 03</p>
             
-            <h2 className="text-4xl md:text-6xl lg:text-7xl display-editorial mb-6 text-primary">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl display-editorial mb-4 sm:mb-6 text-primary">
               Product <span className="text-muted">Development.</span>
             </h2>
             
-            <p className="text-secondary text-lg md:text-xl mb-10 md:mb-12 max-w-xl leading-relaxed tracking-[-0.015em]">
+            <p className="text-secondary text-base sm:text-lg md:text-xl mb-8 sm:mb-10 md:mb-12 max-w-xl leading-relaxed tracking-[-0.015em] font-normal">
               We build scalable, high-performance web and mobile applications using modern technologies. Our development approach ensures your product is secure, fast, and ready to scale with your business.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 mb-10 md:mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 sm:gap-y-6 mb-8 sm:mb-10 md:mb-12">
               {features.map((feature, idx) => (
                 <motion.div 
                   key={idx}
@@ -99,7 +107,7 @@ export default function ServiceDevelopment() {
         <div className="flex-1 w-full flex justify-center lg:justify-end relative">
           <motion.div 
             style={{ y: scrollY }}
-            className="relative w-full max-w-[500px] aspect-square md:aspect-[4/3] lg:aspect-square bg-surface-hover rounded-[28px] border border-border-subtle shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)] overflow-hidden flex items-center justify-center p-8 group"
+            className="relative w-full max-w-[430px] aspect-square md:aspect-[4/3] lg:aspect-square bg-surface-hover rounded-2xl border border-border-subtle shadow-[0_20px_50px_-25px_rgba(0,0,0,0.3)] overflow-hidden flex items-center justify-center p-6 sm:p-7 group"
             ref={cardRef}
           >
             {/* Background Grid */}
@@ -117,7 +125,7 @@ export default function ServiceDevelopment() {
               
               {/* Terminal Window */}
               <motion.div 
-                className="absolute w-[90%] bg-[#f8f9fa] dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10 rounded-xl overflow-hidden shadow-2xl z-10 backdrop-blur-sm"
+                className="absolute w-[92%] sm:w-[90%] bg-[#f8f9fa] dark:bg-[#0A0A0A] border border-black/10 dark:border-white/10 rounded-xl overflow-hidden shadow-2xl z-10 backdrop-blur-sm"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -131,7 +139,7 @@ export default function ServiceDevelopment() {
                     <Terminal size={10} /> server.ts
                   </div>
                 </div>
-                <div className="p-4 text-[11px] font-mono leading-relaxed text-orange-200/80 whitespace-pre">
+                <div className="p-3.5 sm:p-4 text-[10.5px] sm:text-[11px] font-mono leading-relaxed text-zinc-800 dark:text-orange-200/90 whitespace-pre overflow-x-auto">
                   {typedText}
                   <motion.span 
                     className="inline-block w-2 h-3 bg-orange-500/70 ml-1 align-middle"
@@ -143,33 +151,33 @@ export default function ServiceDevelopment() {
 
               {/* Floating Node 1 (Database) */}
               <motion.div 
-                className="absolute top-[10%] -left-[10%] bg-surface/90 backdrop-blur-xl border border-border-subtle shadow-[0_20px_50px_-20px_rgba(0,0,0,0.4)] rounded-2xl p-4 flex flex-col gap-3 z-20"
+                className="absolute top-[8%] -left-1 sm:-left-[10%] bg-surface/90 backdrop-blur-xl border border-border-subtle shadow-[0_20px_50px_-20px_rgba(0,0,0,0.4)] rounded-2xl p-3 sm:p-4 flex flex-col gap-2 sm:gap-3 z-20"
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                animate={{ y: [-10, 10, -10] }}
+                animate={{ y: [-6, 6, -6] }}
                 //@ts-ignore
                 transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 0.4 }}
               >
-                <Database className="text-primary/40 w-5 h-5" />
+                <Database className="text-primary/50 w-4 h-4 sm:w-5 sm:h-5" />
                 <div className="flex gap-1 mt-1">
-                  <span className="w-2 h-2 rounded-full bg-green-500" />
-                  <span className="w-2 h-2 rounded-full bg-green-500" />
-                  <span className="w-2 h-2 rounded-full bg-primary/20" />
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500" />
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-500" />
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary/20" />
                 </div>
               </motion.div>
 
               {/* Floating Node 2 (Cloud) */}
               <motion.div 
-                className="absolute bottom-[10%] -right-[5%] bg-surface/90 backdrop-blur-xl border border-border-subtle shadow-[0_20px_50px_-20px_rgba(0,0,0,0.4)] rounded-2xl p-4 flex flex-col gap-3 z-20"
+                className="absolute bottom-[8%] -right-1 sm:-right-[5%] bg-surface/90 backdrop-blur-xl border border-border-subtle shadow-[0_20px_50px_-20px_rgba(0,0,0,0.4)] rounded-2xl p-3 sm:p-4 flex flex-col gap-2 sm:gap-3 z-20"
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.6, duration: 0.6, type: "spring" }}
-                animate={{ y: [10, -10, 10] }}
+                animate={{ y: [6, -6, 6] }}
               >
-                <Cloud className="text-primary/40 w-5 h-5" />
-                <div className="h-1.5 w-12 bg-primary/10 rounded-full mt-1 overflow-hidden">
+                <Cloud className="text-primary/50 w-4 h-4 sm:w-5 sm:h-5" />
+                <div className="h-1.5 w-10 sm:w-12 bg-primary/10 rounded-full mt-1 overflow-hidden">
                   <motion.div 
                     className="h-full bg-orange-500/80"
                     animate={{ width: ["20%", "80%", "40%"] }}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <title>GRAVIT | High-Performance Digital Engineering</title>
     <meta name="description" content="We build high-performance digital flagship experiences for global brands. No templates. No compromises." />
     
@@ -21,23 +21,26 @@
     <meta name="twitter:description" content="We build high-performance digital flagship experiences for global brands. No templates. No compromises." />
     <meta name="twitter:image" content="/og-image.jpg" />
     
-    <meta name="theme-color" content="#0A0A0F" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
-      <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
     </noscript>
   </head>
   <body>
     <script>
       (function() {
+        // Always open at the top; the router handles scroll on navigation
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         try {
           var theme = localStorage.getItem('theme');
-          // Default to dark mode if no theme is saved
-          if (theme === 'dark' || !theme) {
+          // Light is the default; dark only if the visitor chose it
+          if (theme === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');

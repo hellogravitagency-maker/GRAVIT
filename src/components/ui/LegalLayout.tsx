@@ -34,13 +34,13 @@ export default function LegalLayout({ title, lastUpdated, children, seoDescripti
  {title}
  </h1>
  {lastUpdated && (
- <p className="font-mono text-xs uppercase tracking-widest text-secondary mb-12">
+ <p className="font-sans text-xs tracking-[-0.005em] text-secondary mb-12 font-semibold">
  Last Updated: {lastUpdated}
  </p>
  )}
 
  <div className="flex flex-col gap-4 border-t border-border pt-8 mt-12 md:mt-0">
- <span className="font-mono text-xs uppercase tracking-widest text-secondary mb-2">Legal Infrastructure</span>
+ <span className="font-sans text-xs tracking-[-0.005em] text-secondary mb-2 font-semibold">Legal Infrastructure</span>
  {LEGAL_NAV.map(nav => (
  <Link 
  key={nav.path}
@@ -58,9 +58,9 @@ export default function LegalLayout({ title, lastUpdated, children, seoDescripti
  <div className="prose prose-lg prose-neutral max-w-none 
  prose-headings:font-heading prose-headings:font-medium prose-headings:tracking-tight
  prose-h2:text-3xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:border-b prose-h2:border-white/10 prose-h2:pb-4
- prose-p:text-secondary prose-p:leading-relaxed prose-p:font-light prose-p:mb-6
+ prose-p:text-secondary prose-p:leading-relaxed prose-p:font-normal prose-p:mb-6
  prose-a:text-primary prose-a:font-medium prose-a:underline prose-a:underline-offset-4 hover:prose-a:text-accent
- prose-ul:text-secondary prose-ul:font-light
+ prose-ul:text-secondary prose-ul:font-normal
  prose-li:my-2
  ">
  {children}

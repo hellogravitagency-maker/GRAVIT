@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, MousePointer2, Layout, Layers } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -12,7 +12,15 @@ export default function ServiceUIUX() {
     offset: ["start end", "end start"]
   });
 
-  const scrollY = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    setIsDesktop(window.innerWidth >= 1024);
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const scrollY = useTransform(scrollYProgress, [0, 1], isDesktop ? [40, -40] : [0, 0]);
 
   const features = [
     { title: "User Research", desc: "Insights & persona mapping" },
@@ -22,8 +30,8 @@ export default function ServiceUIUX() {
   ];
 
   return (
-    <section ref={containerRef} className="py-14 md:py-20 lg:py-24 relative overflow-hidden bg-background">
-      <div className="max-w-7xl mx-auto px-6 w-full flex flex-col lg:flex-row-reverse gap-12 md:gap-16 lg:gap-24 items-center">
+    <section ref={containerRef} className="py-10 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full flex flex-col lg:flex-row-reverse gap-8 sm:gap-12 md:gap-16 lg:gap-24 items-center">
         
         {/* Right (Text Content) - Swapped for alternate layout */}
         <div className="flex-1 w-full flex flex-col items-start z-10">
@@ -34,17 +42,17 @@ export default function ServiceUIUX() {
             transition={{ duration: 0.6 }}
             className="w-full"
           >
-            <p className="text-sm md:text-[17px] font-medium text-accent mb-4">Service 02</p>
+            <p className="text-sm md:text-[17px] font-medium text-accent mb-3 sm:mb-4">Service 02</p>
             
-            <h2 className="text-4xl md:text-6xl lg:text-7xl display-editorial mb-6 text-primary">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl display-editorial mb-4 sm:mb-6 text-primary">
               UI/UX <span className="text-muted">Design.</span>
             </h2>
             
-            <p className="text-secondary text-lg md:text-xl mb-10 md:mb-12 max-w-xl leading-relaxed tracking-[-0.015em]">
+            <p className="text-secondary text-base sm:text-lg md:text-xl mb-8 sm:mb-10 md:mb-12 max-w-xl leading-relaxed tracking-[-0.015em] font-normal">
               Our design process focuses on creating intuitive, beautiful interfaces that users love. We combine user research, modern design principles, and cutting-edge tools to deliver exceptional experiences.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 mb-10 md:mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 sm:gap-y-6 mb-8 sm:mb-10 md:mb-12">
               {features.map((feature, idx) => (
                 <motion.div 
                   key={idx}
@@ -74,7 +82,7 @@ export default function ServiceUIUX() {
         <div className="flex-1 w-full flex justify-center lg:justify-start relative">
           <motion.div 
             style={{ y: scrollY }}
-            className="relative w-full max-w-[500px] aspect-square md:aspect-[4/3] lg:aspect-square bg-surface-hover rounded-[28px] border border-border-subtle shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)] overflow-hidden flex items-center justify-center p-8 group"
+            className="relative w-full max-w-[430px] aspect-square md:aspect-[4/3] lg:aspect-square bg-surface-hover rounded-2xl border border-border-subtle shadow-[0_20px_50px_-25px_rgba(0,0,0,0.3)] overflow-hidden flex items-center justify-center p-6 sm:p-7 group"
             ref={cardRef}
           >
             {/* Background Grid */}

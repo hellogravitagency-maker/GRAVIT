@@ -3,133 +3,9 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface ConceptProject {
-  id: number;
-  number: string;
-  brandName: string;
-  categoryTag: string;
-  industry: string;
-  headline: string;
-  description: string;
-  image: string;
-  route: string;
-  ctaText: string;
-}
+import { concepts, categories, clients } from '../../config/work';
+import type { ConceptProject } from '../../config/work';
 
-const concepts: ConceptProject[] = [
-  {
-    id: 1,
-    number: "01",
-    brandName: "AURA Estates",
-    categoryTag: "Real Estate",
-    industry: "Architecture & Prime Living",
-    headline: "Private Viewing & Architectural Archive",
-    description: "Curated residential showcase featuring interactive multi-tier floorplans, daylight orientation studies, and private viewing appointment scheduling.",
-    image: "/assets/work/aura_estates_preview.webp",
-    route: "/concepts/real-estate",
-    ctaText: "Launch Platform"
-  },
-  {
-    id: 2,
-    number: "02",
-    brandName: "AETHEL Health",
-    categoryTag: "Healthcare",
-    industry: "Clinical & Telehealth Systems",
-    headline: "Digital Triage & Attending Physician Directory",
-    description: "Academic medical platform engineered with specialty department directories, physician availability routing, and instant digital patient triage.",
-    image: "/assets/work/aethel_health_preview.webp",
-    route: "/concepts/healthcare",
-    ctaText: "Launch Platform"
-  },
-  {
-    id: 3,
-    number: "03",
-    brandName: "VÉLORA Grand Resort",
-    categoryTag: "Hospitality",
-    industry: "Luxury Hospitality & Suites",
-    headline: "Real-Time Suite Reservation Engine",
-    description: "High-touch hospitality platform featuring live calendar availability, cellar sommelier scheduling, and sensory suite previews.",
-    image: "/assets/work/velora_resort_preview.webp",
-    route: "/concepts/hotel",
-    ctaText: "Launch Platform"
-  },
-  {
-    id: 4,
-    number: "04",
-    brandName: "ATELIER NORDIC",
-    categoryTag: "Furniture",
-    industry: "Modern Scandinavian Craft",
-    headline: "Architectural Living & Tactile Commerce",
-    description: "Minimalist Scandinavian interior platform featuring material texture exploration, interactive cart drawer, and craftsmanship provenance.",
-    image: "/assets/work/atelier_nordic_preview.webp",
-    route: "/concepts/furniture",
-    ctaText: "Launch Platform"
-  },
-  {
-    id: 5,
-    number: "05",
-    brandName: "UTSHA STUDIOS",
-    categoryTag: "Fashion",
-    industry: "Avant-Garde Couture",
-    headline: "Limited Drop Architecture & Editorial Store",
-    description: "High-fashion release portal featuring collection drop countdowns, real-time size matrix selection, and multi-currency checkout.",
-    image: "/assets/work/utsha_studios_preview.webp",
-    route: "/concepts/retail-ecommerce",
-    ctaText: "Launch Platform"
-  },
-  {
-    id: 6,
-    number: "06",
-    brandName: "STRATA Analytics",
-    categoryTag: "SaaS Platform",
-    industry: "Distributed Cloud Telemetry",
-    headline: "High-Throughput Ingest & Observability Console",
-    description: "Enterprise observability platform with interactive SVG throughput charts, live HTTP event streams, and synthetic load testing tools.",
-    image: "/assets/work/strata_analytics_preview.webp",
-    route: "/concepts/saas-dashboard",
-    ctaText: "Launch Platform"
-  }
-];
-
-const categories = [
-  "All Platforms",
-  "Real Estate",
-  "Healthcare",
-  "Hospitality",
-  "Furniture",
-  "Fashion",
-  "SaaS Platform"
-];
-
-const clients = [
-  {
-    index: '01',
-    name: 'Little Stars Academy',
-    slug: 'little-stars',
-    result: 'Admissions site with online enquiry form',
-    link: 'https://little-stars-academy.pages.dev/',
-    tag: 'Education',
-    image: "/images/Little_Stars.webp"
-  },
-  {
-    index: '02',
-    name: 'SSV School',
-    slug: 'ssvemhs',
-    result: 'Full institutional rebuild, notice board + faculty directory',
-    link: 'https://ssvemhs.pages.dev/',
-    tag: 'Education',
-    image: "/images/SSVEMHS.webp"
-  },
-  {
-    index: '03',
-    name: 'Wonderkids Academy',
-    slug: 'wonderkids',
-    result: 'Site audit & pre-deployment QA',
-    link: 'https://wonderkids-67h.pages.dev/',
-    tag: 'Education',
-    image: "/images/WonderKids.webp"
-  }
-];
 
 export default function SelectedWork({ showHeader = true }: { showHeader?: boolean }) {
   const [activeCategory, setActiveCategory] = useState<string>("All Platforms");
@@ -186,7 +62,7 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
               <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
               <span>Interactive Concept Showcase</span>
             </p>
-            <h2 className="display-editorial text-4xl md:text-6xl lg:text-7xl text-primary font-normal tracking-[-0.03em]">
+            <h2 className="display-editorial text-4xl md:text-6xl lg:text-7xl text-primary">
               Work that speaks for itself.
             </h2>
             <p className="mt-4 text-base md:text-lg text-secondary max-w-xl mx-auto">
@@ -204,7 +80,7 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
           {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 md:mb-8 px-2">
             <div>
-              <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">Flagship Prototypes</span>
+              <span className="font-sans text-xs tracking-[-0.005em] text-accent font-semibold">Flagship Prototypes</span>
               <h3 className="text-2xl md:text-4xl font-semibold tracking-[-0.035em] text-primary mt-1">
                 Concept Work & Live Platforms
               </h3>
@@ -236,7 +112,7 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 px-2 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none touch-pan-x -mx-4 px-4 sm:mx-0 sm:px-0">
             {categories.map((cat) => {
               const count = cat === "All Platforms" 
                 ? concepts.length 
@@ -246,9 +122,9 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
                 <button
                   key={cat}
                   onClick={() => handleSelectCategory(cat)}
-                  className={`relative shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all active:scale-95 ${
+                  className={`relative shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-medium transition-all active:scale-95 ${
                     isCurrent 
-                      ? "text-background" 
+                      ? "text-background font-semibold" 
                       : "text-secondary hover:text-primary bg-surface/70 border border-border hover:bg-surface-hover"
                   }`}
                 >
@@ -295,7 +171,7 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
             {/* Scrollable Track */}
             <div 
               ref={scrollContainerRef}
-              className="flex gap-6 overflow-x-auto pb-6 pt-2 scroll-smooth scrollbar-none snap-x snap-mandatory -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0"
+              className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 pt-2 scroll-smooth scrollbar-none snap-x snap-mandatory -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 touch-pan-x"
             >
             {filteredConcepts.map((p) => (
               <a
@@ -303,7 +179,7 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
                 href={p.route}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex flex-col w-[320px] sm:w-[380px] md:w-[420px] shrink-0 snap-start rounded-[24px] bg-[#0E0F15] border border-white/[0.08] hover:border-white/[0.22] transition-all duration-500 overflow-hidden shadow-[0_16px_45px_rgba(0,0,0,0.45)] hover:shadow-[0_28px_70px_rgba(0,0,0,0.7)] hover:-translate-y-1.5"
+                className="group relative flex flex-col w-[270px] sm:w-[300px] md:w-[330px] shrink-0 snap-start rounded-[20px] bg-[#0E0F15] border border-white/[0.08] hover:border-white/[0.22] transition-all duration-500 overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.45)] hover:shadow-[0_22px_55px_rgba(0,0,0,0.65)] hover:-translate-y-1"
               >
                 {/* Media Window */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-black">
@@ -317,44 +193,44 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0E0F15] via-[#0E0F15]/20 to-transparent" />
 
                   {/* Top Floating Chrome */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-md px-3 py-1 border border-white/10 text-[11px] font-mono tracking-wider text-white/80">
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-2.5 py-0.5 border border-white/10 text-[10px] font-mono tracking-wider text-white/80">
                       <span className="text-white/40">{p.number}</span>
                       <span className="w-1 h-1 rounded-full bg-white/30" />
                       <span>{p.industry}</span>
                     </span>
-                    <span className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/70 group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-300">
-                      <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <span className="w-7 h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/70 group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-300">
+                      <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </span>
                   </div>
                 </div>
 
                 {/* Content Area */}
-                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-white/40 font-medium mb-1.5">
+                    <div className="text-[10px] font-sans tracking-[-0.005em] text-white/40 font-medium mb-1">
                       {p.categoryTag}
                     </div>
-                    <h4 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-white transition-colors">
+                    <h4 className="text-lg sm:text-xl font-semibold tracking-[-0.03em] text-white transition-colors">
                       {p.brandName}
                     </h4>
-                    <div className="text-xs sm:text-[13px] font-mono text-white/75 tracking-tight mt-1 mb-2.5">
+                    <div className="text-[11px] sm:text-xs font-mono text-white/75 tracking-tight mt-0.5 mb-2">
                       {p.headline}
                     </div>
-                    <p className="text-xs sm:text-[13px] text-white/50 leading-relaxed line-clamp-2 font-light">
+                    <p className="text-[11px] sm:text-xs text-white/50 leading-relaxed line-clamp-2 font-normal">
                       {p.description}
                     </p>
                   </div>
 
                   {/* Bottom Action Footer */}
-                  <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-2 text-[11px] font-mono text-white/40">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#FF6A39]" />
+                  <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-white/40">
+                      <span className="h-1.5 w-1.5 rounded-full bg-ember" />
                       <span>Standalone Platform</span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/90 group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white/90 group-hover:text-white transition-colors">
                       <span>{p.ctaText}</span>
-                      <ArrowUpRight size={13} className="text-white/40 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                      <ArrowUpRight size={12} className="text-white/40 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                     </span>
                   </div>
                 </div>
@@ -363,26 +239,26 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
             </div>
 
             {/* Bottom scroll hint */}
-            <div className="flex items-center justify-between mt-3 px-2">
-              <span className="text-[11px] font-mono text-muted uppercase tracking-wider">
-                ← Swipe or scroll horizontally to browse platforms →
+            <div className="flex items-center justify-between mt-3 px-1 sm:px-2">
+              <span className="text-[10px] sm:text-[11px] font-sans text-muted tracking-[-0.005em] font-semibold">
+                ← Swipe to explore platforms →
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => scroll('left')}
                   disabled={!canScrollLeft}
-                  className="w-7 h-7 rounded-full border border-border bg-surface/70 flex items-center justify-center text-primary disabled:opacity-25 hover:bg-surface active:scale-95 transition-all"
+                  className="w-8 h-8 rounded-full border border-border bg-surface/80 flex items-center justify-center text-primary disabled:opacity-25 hover:bg-surface active:scale-95 transition-all cursor-pointer"
                   aria-label="Scroll left"
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft size={15} />
                 </button>
                 <button
                   onClick={() => scroll('right')}
                   disabled={!canScrollRight}
-                  className="w-7 h-7 rounded-full border border-border bg-surface/70 flex items-center justify-center text-primary disabled:opacity-25 hover:bg-surface active:scale-95 transition-all"
+                  className="w-8 h-8 rounded-full border border-border bg-surface/80 flex items-center justify-center text-primary disabled:opacity-25 hover:bg-surface active:scale-95 transition-all cursor-pointer"
                   aria-label="Scroll right"
                 >
-                  <ChevronRight size={14} />
+                  <ChevronRight size={15} />
                 </button>
               </div>
             </div>
@@ -394,20 +270,20 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
         ══════════════════════════════════════════════════════════════ */}
         <div className="pt-12 border-t border-border">
           <div className="mb-10 px-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">Production Deployments</span>
+            <span className="font-sans text-xs tracking-[-0.005em] text-accent font-semibold">Production Deployments</span>
             <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.03em] text-primary mt-1">
               Client Sites & Institutional Rebuilds
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
-            {clients.map((p, i) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {clients.map((p) => (
               <Link
                 key={p.name}
                 to={`/work/${p.slug}`}
-                className={`group block ${i === 0 ? 'md:col-span-2' : ''}`}
+                className="group block rounded-2xl p-3.5 sm:p-4 bg-surface/40 border border-border-subtle hover:border-border hover:bg-surface/80 transition-all duration-500"
               >
-                <div className={`overflow-hidden rounded-[28px] bg-surface-hover ${i === 0 ? 'aspect-[16/10] md:aspect-[21/9]' : 'aspect-[4/3]'}`}>
+                <div className="relative overflow-hidden rounded-xl bg-surface-hover aspect-[16/10]">
                   <div className="w-full h-full transition-transform duration-[1.2s] ease-[var(--ease-apple)] group-hover:scale-[1.03]">
                     <img
                       src={p.image}
@@ -417,14 +293,40 @@ export default function SelectedWork({ showHeader = true }: { showHeader?: boole
                       className="gsap-parallax w-full h-full object-cover object-top"
                     />
                   </div>
-                </div>
-                <div className="flex items-start justify-between gap-4 px-2 pt-5 pb-4">
-                  <div>
-                    <p className="text-sm font-medium text-accent">{p.tag}</p>
-                    <h4 className="mt-1 text-2xl md:text-[28px] font-semibold tracking-[-0.03em] text-primary">{p.name}</h4>
-                    <p className="mt-1 text-base md:text-[17px] text-secondary tracking-[-0.015em]">{p.result}</p>
+                  <div className="absolute top-3 left-3">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono text-white/90 border border-white/10">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>LIVE CLIENT DEPLOYMENT</span>
+                    </span>
                   </div>
-                  <ArrowUpRight size={22} className="shrink-0 mt-7 text-muted group-hover:text-primary transition-colors" />
+                </div>
+
+                <div className="px-1 pt-4 pb-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-sans tracking-[-0.005em] text-accent font-semibold">{p.tag}</p>
+                      <h4 className="mt-0.5 text-lg sm:text-xl font-semibold tracking-[-0.03em] text-primary group-hover:text-accent transition-colors">
+                        {p.name}
+                      </h4>
+                      <p className="mt-1 text-xs sm:text-[13px] text-secondary leading-relaxed line-clamp-2 font-normal">
+                        {p.result}
+                      </p>
+                    </div>
+                    <span className="w-8 h-8 rounded-full border border-border bg-surface flex items-center justify-center shrink-0 mt-1 text-secondary group-hover:text-primary group-hover:border-primary transition-all">
+                      <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </div>
+
+                  {/* Tech stack */}
+                  <div className="mt-4 pt-3 border-t border-border-subtle flex flex-col gap-2">
+                    <div className="flex flex-wrap gap-1">
+                      {p.stack.map((s) => (
+                        <span key={s} className="font-sans text-[9px] tracking-[-0.005em] text-muted px-1.5 py-0.5 rounded bg-surface border border-border-subtle font-semibold">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </Link>
             ))}

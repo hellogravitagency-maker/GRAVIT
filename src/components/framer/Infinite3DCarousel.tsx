@@ -151,7 +151,7 @@ export default function Infinite3DCarousel({
   items = DEFAULT_ITEMS,
   cardWidth: propCardWidth,
   cardHeight: propCardHeight,
-  radius = 26,
+  radius = 20,
   blurAmount = 0,
   dragSensitivity = 1.1,
   autoPlay = true,
@@ -184,23 +184,26 @@ export default function Infinite3DCarousel({
 
   const cardWidth = useMemo(() => {
     if (propCardWidth) return propCardWidth;
-    if (windowWidth < 640) return 260;
-    if (windowWidth < 1024) return 300;
-    return 340;
+    if (windowWidth < 480) return 235;
+    if (windowWidth < 640) return 250;
+    if (windowWidth < 1024) return 270;
+    return 300;
   }, [propCardWidth, windowWidth]);
 
   const cardHeight = useMemo(() => {
     if (propCardHeight) return propCardHeight;
-    if (windowWidth < 640) return 360;
-    if (windowWidth < 1024) return 410;
-    return 460;
+    if (windowWidth < 480) return 320;
+    if (windowWidth < 640) return 330;
+    if (windowWidth < 1024) return 360;
+    return 400;
   }, [propCardHeight, windowWidth]);
 
   const overlap = useMemo(() => {
     if (propOverlap !== undefined) return propOverlap;
-    if (windowWidth < 640) return 120;
-    if (windowWidth < 1024) return 140;
-    return 160;
+    if (windowWidth < 480) return 95;
+    if (windowWidth < 640) return 105;
+    if (windowWidth < 1024) return 120;
+    return 135;
   }, [propOverlap, windowWidth]);
 
   useEffect(() => {
@@ -576,7 +579,7 @@ export default function Infinite3DCarousel({
         <div
           className="relative w-full h-full"
           style={{
-            perspective: `${perspective}px`,
+            perspective: `${windowWidth < 640 ? Math.min(1300, perspective) : perspective}px`,
             transformStyle: "preserve-3d"
           }}
         >
@@ -610,16 +613,16 @@ export default function Infinite3DCarousel({
                 {item.content ? (
                   /* Product tile: label + title on top, live UI fills the rest */
                   <div className="relative flex h-full w-full flex-col bg-[linear-gradient(180deg,#161616_0%,#060606_55%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]">
-                    <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
+                    <div className="flex items-start justify-between gap-2.5 px-4 pt-4 pb-3">
                       <div className="min-w-0 text-left">
-                        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">{item.category}</div>
-                        <h3 className="mt-1.5 text-[15px] sm:text-[17px] font-semibold leading-[1.2] tracking-[-0.02em] text-white">{item.title}</h3>
+                        <div className="font-sans text-[9px] tracking-[-0.005em] text-accent font-semibold">{item.category}</div>
+                        <h3 className="mt-1 text-sm sm:text-[15px] font-semibold leading-[1.2] tracking-[-0.02em] text-white">{item.title}</h3>
                       </div>
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 text-white/60 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black">
-                        <ArrowUpRight className="h-4 w-4" />
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/15 text-white/60 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                    <div className={`min-h-0 flex-1 ${item.fill ? 'px-2.5 pb-2.5' : 'flex flex-col justify-center px-5 pb-5'}`}>
+                    <div className={`min-h-0 flex-1 ${item.fill ? 'px-2 pb-2' : 'flex flex-col justify-center px-4 pb-4'}`}>
                       {item.content}
                     </div>
                   </div>
@@ -644,7 +647,7 @@ export default function Infinite3DCarousel({
                   {/* Card Header & Footer Overlay */}
                   <div className="absolute inset-0 z-20 flex flex-col justify-between p-5 pointer-events-none">
                     <div className="flex justify-between items-start w-full">
-                      <span className="px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-mono tracking-wider text-white/90 uppercase">
+                      <span className="px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-sans tracking-[-0.005em] text-white/90 font-semibold">
                         {item.category || "Project"}
                       </span>
                       <div
@@ -675,7 +678,7 @@ export default function Infinite3DCarousel({
         </div>
       </div>
 
-      {/* Floating Navigation Arrow: Previous */}
+      {/* Floating Navigation Arrow: Previous (Desktop/Tablet) */}
       <button
         type="button"
         onClick={(e) => {
@@ -683,12 +686,12 @@ export default function Infinite3DCarousel({
           goToPrev();
         }}
         aria-label="Previous project"
-        className="absolute left-2 sm:left-6 md:left-10 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-background/80 dark:bg-black/60 backdrop-blur-md border border-border/80 text-primary hover:bg-background hover:scale-110 active:scale-95 transition-all shadow-lg flex items-center justify-center cursor-pointer pointer-events-auto"
+        className="hidden sm:flex absolute left-2 sm:left-6 md:left-10 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-background/80 dark:bg-black/60 backdrop-blur-md border border-border/80 text-primary hover:bg-background hover:scale-110 active:scale-95 transition-all shadow-lg items-center justify-center cursor-pointer pointer-events-auto"
       >
         <ChevronLeft className="w-5 h-5 -translate-x-0.5" />
       </button>
 
-      {/* Floating Navigation Arrow: Next */}
+      {/* Floating Navigation Arrow: Next (Desktop/Tablet) */}
       <button
         type="button"
         onClick={(e) => {
@@ -696,13 +699,13 @@ export default function Infinite3DCarousel({
           goToNext();
         }}
         aria-label="Next project"
-        className="absolute right-2 sm:right-6 md:right-10 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-background/80 dark:bg-black/60 backdrop-blur-md border border-border/80 text-primary hover:bg-background hover:scale-110 active:scale-95 transition-all shadow-lg flex items-center justify-center cursor-pointer pointer-events-auto"
+        className="hidden sm:flex absolute right-2 sm:right-6 md:right-10 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-background/80 dark:bg-black/60 backdrop-blur-md border border-border/80 text-primary hover:bg-background hover:scale-110 active:scale-95 transition-all shadow-lg items-center justify-center cursor-pointer pointer-events-auto"
       >
         <ChevronRight className="w-5 h-5 translate-x-0.5" />
       </button>
 
       {/* Interactive Pagination Indicator Dots */}
-      <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 pointer-events-auto px-4 py-1.5 rounded-full bg-background/40 dark:bg-black/40 backdrop-blur-sm border border-border/50">
+      <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 sm:gap-2 pointer-events-auto px-3.5 py-1.5 rounded-full bg-background/60 dark:bg-black/60 backdrop-blur-md border border-border/60 shadow-md">
         {baseItems.map((item, idx) => (
           <button
             key={item.id || idx}
@@ -712,12 +715,16 @@ export default function Infinite3DCarousel({
               goToProject(idx);
             }}
             aria-label={`Go to ${item.title}`}
-            className={`transition-all duration-300 rounded-full cursor-pointer ${
-              activeDot === idx
-                ? "w-6 h-2 bg-primary shadow-sm"
-                : "w-2 h-2 bg-primary/30 hover:bg-primary/60"
-            }`}
-          />
+            className="p-1 cursor-pointer flex items-center justify-center"
+          >
+            <span
+              className={`block transition-all duration-300 rounded-full ${
+                activeDot === idx
+                  ? "w-6 h-2 bg-primary shadow-xs"
+                  : "w-2 h-2 bg-primary/30 hover:bg-primary/60"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </section>

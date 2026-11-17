@@ -14,6 +14,9 @@ const NotFound = React.lazy(() => import('./components/NotFound'));
 const CaseStudy = React.lazy(() => import('./components/CaseStudy'));
 const Footer = React.lazy(() => import('./components/Footer'));
 const StyleGuide = React.lazy(() => import('./pages/StyleGuide'));
+const Products = React.lazy(() => import('./pages/Products'));
+const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
+const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
 
 // Standalone Concept Websites
 const RealEstateConcept = React.lazy(() => import('./pages/concepts/RealEstateConcept'));
@@ -28,13 +31,15 @@ import { DelayedRender } from './components/ui/DelayedRender';
 import SmoothScroll from './components/SmoothScroll';
 import PageTransition from './components/PageTransition';
 import Navbar from './components/Navbar';
+import MobileActionBar from './components/MobileActionBar';
+import { useReveal } from './lib/useReveal';
 
 export default function App() {
   const location = useLocation();
+  useReveal();
   const isConceptMode = location.pathname.startsWith('/concepts/');
-  const isStudioMode = location.pathname.startsWith('/ai-builder/studio');
   const isInexMode = location.pathname.startsWith('/inex');
-  const hideGlobalChrome = isConceptMode || isStudioMode || isInexMode;
+  const hideGlobalChrome = isConceptMode || isInexMode;
 
   return (
     <>
@@ -46,10 +51,14 @@ export default function App() {
             <Routes location={location}>
               <Route path="/" element={<PageTransition><Home /></PageTransition>} />
               <Route path="/about" element={<PageTransition><About /></PageTransition>} />
+              <Route path="/studio" element={<Navigate to="/about" replace />} />
               <Route path="/agency" element={<Navigate to="/about" replace />} />
               <Route path="/services" element={<PageTransition><Services /></PageTransition>} />
+              <Route path="/services/:slug" element={<PageTransition><ServiceDetail /></PageTransition>} />
               <Route path="/work" element={<PageTransition><Work /></PageTransition>} />
               <Route path="/work/:slug" element={<PageTransition><CaseStudy /></PageTransition>} />
+              <Route path="/products" element={<PageTransition><Products /></PageTransition>} />
+              <Route path="/products/:slug" element={<PageTransition><ProductDetail /></PageTransition>} />
               <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
               <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
               <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
@@ -80,6 +89,8 @@ export default function App() {
           </Suspense>
         )}
         
+        {!hideGlobalChrome && <MobileActionBar />}
+
         {!hideGlobalChrome && (
           <DelayedRender delay={1000}>
             <Suspense fallback={null}>

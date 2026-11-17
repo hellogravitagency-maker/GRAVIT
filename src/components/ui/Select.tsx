@@ -21,9 +21,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={selectId} className="text-xs font-mono uppercase tracking-wider text-secondary">
+          <label htmlFor={selectId} className="text-xs font-sans tracking-[-0.005em] text-secondary font-semibold">
             {label}
-            {props.required && <span className="text-[#FF6A39] ml-1" aria-hidden="true">*</span>}
+            {props.required && <span className="text-accent ml-1" aria-hidden="true">*</span>}
           </label>
         )}
         <div className="relative">
@@ -33,7 +33,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined}
-            className={`w-full appearance-none bg-surface border rounded-xl pl-4 pr-10 py-3 text-sm text-primary transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A39] focus-visible:border-transparent disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
+            className={`w-full appearance-none bg-surface border rounded-xl pl-4 pr-10 py-3 text-sm text-primary transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ember focus-visible:border-transparent disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
               error ? 'border-red-500 focus-visible:ring-red-500' : 'border-border hover:border-primary/40'
             } ${className}`}
             {...props}

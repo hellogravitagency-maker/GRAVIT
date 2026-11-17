@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { 
   Monitor, Sparkles, TrendingUp, Paintbrush, Code, Database, 
@@ -17,9 +18,13 @@ interface ServicePillar {
   icon: typeof Monitor;
   deliverables: string[];
   techStack: string[];
-  slaMetric: string;
-  slaLabel: string;
 }
+
+// Pillars that have a full page of their own
+const DETAIL_PAGES: Record<string, string> = {
+  'saas-workstations': '/services/software-saas',
+  'ai-automation': '/services/ai-automation',
+};
 
 const SERVICE_PILLARS: ServicePillar[] = [
   {
@@ -32,13 +37,11 @@ const SERVICE_PILLARS: ServicePillar[] = [
     deliverables: [
       'Bespoke fluid motion & physical spring animations',
       'Optical typography with size-specific tracking',
-      'Sub-100ms global Time-to-First-Byte (TTFB)',
-      'Lighthouse 98+ guaranteed on mobile and desktop',
+      'Edge-cached pages with fast Time-to-First-Byte',
+      'Core Web Vitals tracked on mobile and desktop',
       'Headless CMS & structured content schema'
     ],
     techStack: ['React 19', 'Tailwind v4', 'Framer Motion', 'Vite', 'Cloudflare Edge'],
-    slaMetric: '< 100ms',
-    slaLabel: 'Edge TTFB Latency'
   },
   {
     id: 'saas-workstations',
@@ -55,8 +58,6 @@ const SERVICE_PILLARS: ServicePillar[] = [
       'Zero-latency optimistic UI state updates'
     ],
     techStack: ['React 19', 'TypeScript', 'Supabase PostgreSQL', 'WebSockets', 'Tailwind v4'],
-    slaMetric: '99.99%',
-    slaLabel: 'Uptime Availability'
   },
   {
     id: 'ecommerce-retail',
@@ -73,8 +74,6 @@ const SERVICE_PILLARS: ServicePillar[] = [
       'Real-time inventory synchronization'
     ],
     techStack: ['React 19', 'Shopify / Stripe API', 'Zustand', 'Tailwind v4', 'Motion'],
-    slaMetric: '+38%',
-    slaLabel: 'Avg Checkout Velocity'
   },
   {
     id: 'ai-automation',
@@ -91,8 +90,6 @@ const SERVICE_PILLARS: ServicePillar[] = [
       'Human-in-the-loop validation and audit logging'
     ],
     techStack: ['OpenAI GPT-4o', 'LangGraph', 'n8n', 'Python / Node.js', 'Redis'],
-    slaMetric: '0 Failures',
-    slaLabel: 'Unhandled Exception Rate'
   },
   {
     id: 'clinical-health',
@@ -109,8 +106,6 @@ const SERVICE_PILLARS: ServicePillar[] = [
       'Sub-second search across clinical specialties'
     ],
     techStack: ['React 19', 'Next-Gen Encryption', 'Tailwind v4', 'Supabase', 'Edge API'],
-    slaMetric: '100%',
-    slaLabel: 'Compliance Architecture'
   },
   {
     id: 'design-systems',
@@ -127,23 +122,21 @@ const SERVICE_PILLARS: ServicePillar[] = [
       'Interactive Storybook documentation and living style guides'
     ],
     techStack: ['CSS Variables', 'Tailwind v4', 'Radix Primitives', 'Storybook', 'TypeScript'],
-    slaMetric: '100%',
-    slaLabel: 'WCAG 2.2 AA Compliant'
   }
 ];
 
 const ENGINEERING_STANDARDS = [
   {
-    title: '100% Type-Safe TypeScript',
-    description: 'Every interface, payload, and function is strictly typed. Zero any, zero unhandled runtime regressions.'
+    title: 'Type-Safe TypeScript',
+    description: 'Every interface and payload is strictly typed, so whole classes of bugs never reach production.'
   },
   {
-    title: 'Edge-First Global Delivery',
-    description: 'Static assets and serverless compute distributed across 300+ global edge nodes for <50ms response times worldwide.'
+    title: 'Edge-First Delivery',
+    description: 'Static assets and serverless functions are served from global edge networks, close to your users.'
   },
   {
-    title: 'Lighthouse 98+ Guaranteed',
-    description: 'We audit Core Web Vitals (LCP, INP, CLS) throughout development to guarantee green performance scores.'
+    title: 'Performance Budgets',
+    description: 'We track Core Web Vitals (LCP, INP, CLS) throughout development and fix regressions before launch.'
   },
   {
     title: 'Complete IP & Code Ownership',
@@ -170,76 +163,39 @@ export default function Services() {
       />
 
       {/* ── Main Pillars Grid ──────────────────────────────── */}
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 pb-20 md:pb-32">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
-          {SERVICE_PILLARS.map((pillar) => {
+      <section className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-10 lg:px-16 pb-16 sm:pb-20 md:pb-32">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {SERVICE_PILLARS.map((pillar, i) => {
             const Icon = pillar.icon;
+            const to = DETAIL_PAGES[pillar.id];
             return (
               <div
                 key={pillar.id}
-                className="group relative flex flex-col justify-between rounded-3xl border border-border/80 bg-surface/70 hover:bg-surface hover:border-accent/40 p-8 sm:p-9 transition-all duration-300 shadow-lg hover:shadow-2xl hover:-translate-y-1"
+                data-reveal
+                style={{ '--i': i % 3 } as React.CSSProperties}
+                className="flex flex-col rounded-[24px] sm:rounded-[28px] bg-surface p-6 sm:p-8"
               >
-                <div>
-                  {/* Top Row: Number & Icon */}
-                  <div className="flex items-center justify-between mb-8">
-                    <span className="font-mono text-xs uppercase tracking-widest text-accent font-bold">
-                      {pillar.number} / 06
-                    </span>
-                    <div className="h-10 w-10 rounded-2xl bg-surface-hover border border-border flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-black transition-colors">
-                      <Icon size={20} strokeWidth={1.75} />
-                    </div>
-                  </div>
+                <Icon size={28} strokeWidth={1.5} className="text-primary" aria-hidden="true" />
+                <h3 className="mt-5 text-[21px] sm:text-[24px] font-semibold leading-tight tracking-[-0.022em] text-primary">{pillar.title}</h3>
+                <p className="mt-1 text-[14px] font-semibold text-secondary">{pillar.tagline}</p>
+                <p className="mt-3 text-[15px] sm:text-[17px] leading-[1.47] text-secondary">{pillar.description}</p>
 
-                  {/* Title & Tagline */}
-                  <h3 className="text-2xl font-semibold tracking-[-0.03em] text-primary group-hover:text-accent transition-colors">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-accent uppercase tracking-wider font-medium">
-                    {pillar.tagline}
-                  </p>
+                <ul className="mt-5 flex flex-col gap-2 border-t border-border pt-5 text-[14px] text-secondary">
+                  {pillar.deliverables.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-primary/70" aria-hidden="true" />
+                      <span className="leading-snug">{item}</span>
+                    </li>
+                  ))}
+                </ul>
 
-                  <p className="mt-3 text-sm text-secondary leading-relaxed font-normal">
-                    {pillar.description}
-                  </p>
+                <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tools">
+                  {pillar.techStack.slice(0, 4).map((tech) => (
+                    <li key={tech} className="rounded-full bg-surface-hover px-2.5 py-0.5 text-[12px] text-secondary">{tech}</li>
+                  ))}
+                </ul>
 
-                  {/* Deliverables Checklist */}
-                  <div className="mt-6 pt-5 border-t border-border">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted block mb-3 font-semibold">
-                      Key Deliverables
-                    </span>
-                    <ul className="space-y-2 text-xs text-secondary">
-                      {pillar.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <CheckCircle2 size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                          <span className="leading-tight">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Bottom Footer: SLA Metric & Tech Stack */}
-                <div className="mt-8 pt-5 border-t border-border flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-mono font-bold text-primary block">
-                      {pillar.slaMetric}
-                    </span>
-                    <span className="text-[10px] font-mono text-muted uppercase tracking-wider">
-                      {pillar.slaLabel}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 flex-wrap justify-end max-w-[60%]">
-                    {pillar.techStack.slice(0, 3).map((tech) => (
-                      <span 
-                        key={tech} 
-                        className="text-[9px] font-mono px-2 py-0.5 rounded bg-surface-hover border border-border-subtle text-muted"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                {to && <Link to={to} className="link-chevron mt-auto pt-6 text-[15px]">Learn more</Link>}
               </div>
             );
           })}
@@ -250,7 +206,7 @@ export default function Services() {
       <section className="border-y border-border bg-surface/40 py-16 px-4 sm:px-6 md:px-10 lg:px-16">
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
+            <span className="font-sans text-xs tracking-[-0.005em] text-accent font-semibold">
               The Engineering Floor
             </span>
             <h3 className="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-primary mt-1">

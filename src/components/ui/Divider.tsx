@@ -16,7 +16,7 @@ export const Divider: React.FC<DividerProps> = ({ label, className = '' }) => {
         <div className="w-full border-t border-border-subtle" />
       </div>
       <div className="relative bg-background px-4">
-        <span className="font-mono text-[11px] uppercase tracking-widest text-muted">{label}</span>
+        <span className="font-sans text-[11px] tracking-[-0.005em] text-muted font-semibold">{label}</span>
       </div>
     </div>
   );

@@ -10,12 +10,12 @@ interface ConceptFloatingNavProps {
 
 export default function ConceptFloatingNav({ conceptName, category, dribbbleUrl }: ConceptFloatingNavProps) {
   return (
-    <aside aria-label="GRAVIT Concept Preview Navigation" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-xl">
-      <div className="flex items-center justify-between gap-3 rounded-full border border-white/15 bg-[#0A0A0F]/90 px-4 py-2.5 shadow-2xl backdrop-blur-xl transition-all hover:border-white/25">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <aside aria-label="GRAVIT Concept Preview Navigation" className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-xl">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-white/15 bg-[#0A0A0F]/90 px-3 sm:px-4 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xl transition-all hover:border-white/25">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <span className="relative flex h-2 w-2 shrink-0">
-            <span className="absolute inset-0 rounded-full bg-[#FF6A39] opacity-75 animate-ping" />
-            <span className="relative h-2 w-2 rounded-full bg-[#FF6A39]" />
+            <span className="absolute inset-0 rounded-full bg-ember opacity-75 animate-ping" />
+            <span className="relative h-2 w-2 rounded-full bg-ember" />
           </span>
           <div className="truncate text-xs">
             <span className="text-white/50 hidden sm:inline">Concept: </span>
@@ -26,7 +26,7 @@ export default function ConceptFloatingNav({ conceptName, category, dribbbleUrl 
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {dribbbleUrl && (
             <a
               href={dribbbleUrl}
@@ -41,17 +41,18 @@ export default function ConceptFloatingNav({ conceptName, category, dribbbleUrl 
           )}
           <Link
             to="/#selected-work"
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white hover:bg-white/20 transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-medium text-white hover:bg-white/20 transition-colors"
           >
             <ArrowLeft size={12} />
-            <span>GRAVIT</span>
+            <span className="hidden sm:inline">GRAVIT</span>
+            <span className="sm:hidden">Exit</span>
           </Link>
           <Link
             to="/contact"
-            className="inline-flex items-center gap-1 rounded-full bg-[#FF6A39] px-3.5 py-1 text-xs font-semibold text-black hover:bg-[#ff7d52] active:scale-95 transition-all"
+            className="inline-flex items-center gap-1 rounded-full bg-ember px-3 sm:px-3.5 py-1 text-[11px] sm:text-xs font-semibold text-black hover:bg-accent-hover active:scale-95 transition-all"
           >
             <Sparkles size={11} />
-            <span>Build This</span>
+            <span>Build</span>
           </Link>
         </div>
       </div>

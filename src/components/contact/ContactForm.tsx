@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { CheckCircle2, Search, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { countries } from '../../lib/countries';
+import type { Country } from '../../lib/countries';
 
 const contactSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -17,6 +17,7 @@ const contactSchema = z.object({
   phone: z.string().min(1, 'Phone number is required'),
   institutionType: z.string().min(1, 'Industry selection is required'),
   needs: z.string().min(1, 'Please select your requirement'),
+  timeline: z.string().optional(),
   budget: z.string().optional(),
   project: z.string().min(1, 'Project details are required'),
   source: z.string().optional(),
@@ -40,6 +41,7 @@ export default function ContactForm() {
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
+      timeline: '',
       budget: '',
       source: '',
       _hp: '',
@@ -49,12 +51,29 @@ export default function ContactForm() {
 
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
+  const [countriesList, setCountriesList] = useState<Country[]>([]);
+  const [loadingCountries, setLoadingCountries] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const loadCountries = async () => {
+    if (countriesList.length === 0 && !loadingCountries) {
+      setLoadingCountries(true);
+      try {
+        const mod = await import('../../lib/countries');
+        setCountriesList(mod.countries);
+      } catch (e) {
+        console.error('Failed to load countries:', e);
+      } finally {
+        setLoadingCountries(false);
+      }
+    }
+  };
 
   const selectedCountryCode = watch('countryCode');
   
   const filteredCountries = useMemo(() => {
-    return countries.filter(c => {
+    if (countriesList.length === 0) return [];
+    return countriesList.filter(c => {
       const search = countrySearch.toLowerCase();
       return (
         c.name.toLowerCase().includes(search) || 
@@ -65,7 +84,7 @@ export default function ContactForm() {
         (search === 'uae' && c.code === 'AE')
       );
     });
-  }, [countrySearch]);
+  }, [countriesList, countrySearch]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -88,7 +107,7 @@ export default function ContactForm() {
     
     try {
       // 1. Send to Supabase (Database)
-      try {
+      if (supabase) try {
         const { error } = await supabase
           .from('contact_submissions')
           .insert([
@@ -100,6 +119,7 @@ export default function ContactForm() {
               phone: `${data.countryCode} ${data.phone}`,
               institutionType: data.institutionType,
               needs: data.needs,
+              timeline: data.timeline || 'Flexible',
               budget: data.budget || 'Not specified',
               project: data.project,
               source: data.source || 'Direct',
@@ -136,6 +156,7 @@ export default function ContactForm() {
               role: data.role,
               institutionType: data.institutionType,
               needs: data.needs,
+              timeline: data.timeline || 'Flexible',
               budget: data.budget || 'Not specified',
               project: data.project,
               source: data.source || 'Direct',
@@ -183,7 +204,7 @@ export default function ContactForm() {
           <CheckCircle2 className="w-10 h-10 md:w-14 md:h-14 text-green-500" />
           <span>Message sent.</span>
         </h2>
-        <p className="text-base md:text-lg text-secondary font-light">
+        <p className="text-base md:text-lg text-secondary font-normal">
           Your project brief has been securely received. Our lead architect will review and respond within 24 hours.
         </p>
         <button 
@@ -191,7 +212,7 @@ export default function ContactForm() {
             setIsSuccess(false);
             reset();
           }}
-          className="font-mono text-xs uppercase tracking-widest text-secondary hover:text-primary underline underline-offset-4 mt-8 transition-colors"
+          className="font-sans text-xs tracking-[-0.005em] text-secondary hover:text-primary underline underline-offset-4 mt-8 transition-colors font-semibold"
         >
           Submit another inquiry →
         </button>
@@ -209,7 +230,7 @@ export default function ContactForm() {
 
       <div className="mb-2 border-b border-border/40 pb-6">
         <h3 className="text-2xl md:text-3xl font-heading font-medium tracking-tight mb-2 text-primary">Project Briefing</h3>
-        <p className="text-secondary text-sm font-light">Please provide initial details regarding your technical requirements.</p>
+        <p className="text-secondary text-sm font-normal">Please provide initial details regarding your technical requirements.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -282,7 +303,12 @@ export default function ContactForm() {
             <div className="relative w-[110px] flex-shrink-0" ref={dropdownRef}>
               <button
                 type="button"
-                onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
+                onMouseEnter={loadCountries}
+                onFocus={loadCountries}
+                onClick={() => {
+                  loadCountries();
+                  setIsCountryDropdownOpen(!isCountryDropdownOpen);
+                }}
                 className={`${inputClasses(false)} flex items-center justify-between px-2 cursor-pointer`}
               >
                 <span className="font-mono text-sm text-primary">{selectedCountryCode}</span>
@@ -295,14 +321,14 @@ export default function ContactForm() {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 mt-2 w-[280px] bg-background border border-border shadow-2xl z-50 rounded-lg overflow-hidden flex flex-col"
+                    className="absolute top-full left-0 mt-2 w-[calc(100vw-4rem)] sm:w-[280px] max-w-[280px] bg-background border border-border shadow-2xl z-50 rounded-xl overflow-hidden flex flex-col"
                   >
-                    <div className="p-2 border-b border-border flex items-center gap-2">
-                      <Search className="w-4 h-4 text-muted" />
+                    <div className="p-2.5 border-b border-border flex items-center gap-2">
+                      <Search className="w-4 h-4 text-muted shrink-0" />
                       <input 
                         type="text"
-                        placeholder="Search country..."
-                        className="bg-transparent border-none outline-none text-sm text-primary w-full placeholder:text-muted/50"
+                        placeholder="Search country / code..."
+                        className="bg-transparent border-none outline-none text-base sm:text-sm text-primary w-full placeholder:text-muted/50"
                         value={countrySearch}
                         onChange={(e) => setCountrySearch(e.target.value)}
                         onClick={(e) => e.stopPropagation()}
@@ -312,25 +338,33 @@ export default function ContactForm() {
                       className="max-h-[240px] overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y pointer-events-auto"
                       data-lenis-prevent="true"
                     >
-                      {filteredCountries.map(country => (
-                        <button
-                          key={`${country.code}-${country.dial_code}`}
-                          type="button"
-                          className="w-full text-left px-4 py-2.5 text-xs text-secondary hover:text-primary hover:bg-primary/10 transition-colors flex items-center justify-between cursor-pointer"
-                          onClick={() => {
-                            setValue('countryCode', country.dial_code, { shouldValidate: true });
-                            setIsCountryDropdownOpen(false);
-                            setCountrySearch('');
-                          }}
-                        >
-                          <span className="truncate pr-2">{country.name}</span>
-                          <span className="text-muted flex-shrink-0 font-mono">{country.dial_code}</span>
-                        </button>
-                      ))}
-                      {filteredCountries.length === 0 && (
-                        <div className="px-4 py-3 text-xs text-muted text-center">
-                          No countries found
+                      {loadingCountries ? (
+                        <div className="px-4 py-3 text-xs text-muted text-center animate-pulse">
+                          Loading countries...
                         </div>
+                      ) : (
+                        <>
+                          {filteredCountries.map(country => (
+                            <button
+                              key={`${country.code}-${country.dial_code}`}
+                              type="button"
+                              className="w-full text-left px-4 py-2.5 text-xs text-secondary hover:text-primary hover:bg-primary/10 transition-colors flex items-center justify-between cursor-pointer"
+                              onClick={() => {
+                                setValue('countryCode', country.dial_code, { shouldValidate: true });
+                                setIsCountryDropdownOpen(false);
+                                setCountrySearch('');
+                              }}
+                            >
+                              <span className="truncate pr-2">{country.name}</span>
+                              <span className="text-muted flex-shrink-0 font-mono">{country.dial_code}</span>
+                            </button>
+                          ))}
+                          {filteredCountries.length === 0 && (
+                            <div className="px-4 py-3 text-xs text-muted text-center">
+                              No countries found
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
                   </motion.div>
@@ -398,6 +432,28 @@ export default function ContactForm() {
         </div>
 
         <div>
+          <label htmlFor="timeline" className={labelClasses}>Target Launch Timeline</label>
+          <div className="relative">
+            <select 
+              id="timeline"
+              className={`${inputClasses(false)} appearance-none cursor-pointer [&>option]:bg-background [&>option]:text-primary`}
+              {...register('timeline')}
+            >
+              <option value="" className="text-muted">Select timeline...</option>
+              <option value="< 1 month (Expedited Sprint)">&lt; 1 month (Expedited Sprint)</option>
+              <option value="1 – 2 months (Standard Build)">1 – 2 months (Standard Build)</option>
+              <option value="3 – 4 months (Comprehensive Platform)">3 – 4 months (Comprehensive Platform)</option>
+              <option value="Flexible / Q1-Q2 Launch">Flexible / Q1-Q2 Launch</option>
+            </select>
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
+              <ChevronDown className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
           <label htmlFor="budget" className={labelClasses}>Estimated Budget</label>
           <div className="relative">
             <select 
@@ -406,12 +462,33 @@ export default function ContactForm() {
               {...register('budget')}
             >
               <option value="" className="text-muted">Select budget range...</option>
-              <option value="₹50,000 – ₹1,50,000">₹50,000 – ₹1,50,000</option>
-              <option value="₹1,50,000 – ₹3,00,000">₹1,50,000 – ₹3,00,000</option>
-              <option value="₹3,00,000 – ₹6,00,000">₹3,00,000 – ₹6,00,000</option>
-              <option value="₹6,00,000+">₹6,00,000+</option>
+              <option value="₹1,50,000 – ₹3,00,000">₹1,50,000 – ₹3,00,000 (Sprint MVP)</option>
+              <option value="₹3,00,000 – ₹6,00,000">₹3,00,000 – ₹6,00,000 (Standard Production)</option>
+              <option value="₹6,00,000+">₹6,00,000+ (Full Enterprise Platform)</option>
               <option value="$10,000+ USD (International)">$10,000+ USD (International)</option>
               <option value="Flexible / To be scoped">Flexible / To be scoped</option>
+            </select>
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
+              <ChevronDown className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="source" className={labelClasses}>How did you discover GRAVIT?</label>
+          <div className="relative">
+            <select 
+              id="source"
+              className={`${inputClasses(false)} appearance-none cursor-pointer [&>option]:bg-background [&>option]:text-primary`}
+              {...register('source')}
+            >
+              <option value="" className="text-muted">Select...</option>
+              <option value="Word of Mouth / Referral">Word of Mouth / Referral</option>
+              <option value="Twitter / X">Twitter / X</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Search Engine (Google)">Search Engine (Google)</option>
+              <option value="Dribbble / Design Portfolio">Dribbble / Design Portfolio</option>
+              <option value="Other">Other</option>
             </select>
             <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
               <ChevronDown className="w-4 h-4" />
@@ -430,28 +507,6 @@ export default function ContactForm() {
           {...register('project')} 
         />
         {errorLabel(errors.project?.message)}
-      </div>
-
-      <div>
-        <label htmlFor="source" className={labelClasses}>How did you discover GRAVIT?</label>
-        <div className="relative">
-          <select 
-            id="source"
-            className={`${inputClasses(false)} appearance-none cursor-pointer [&>option]:bg-background [&>option]:text-primary`}
-            {...register('source')}
-          >
-            <option value="" className="text-muted">Select...</option>
-            <option value="Word of Mouth / Referral">Word of Mouth / Referral</option>
-            <option value="Twitter / X">Twitter / X</option>
-            <option value="LinkedIn">LinkedIn</option>
-            <option value="Search Engine (Google)">Search Engine (Google)</option>
-            <option value="Dribbble / Design Portfolio">Dribbble / Design Portfolio</option>
-            <option value="Other">Other</option>
-          </select>
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
-            <ChevronDown className="w-4 h-4" />
-          </div>
-        </div>
       </div>
 
       <div className="mt-2">
@@ -475,7 +530,7 @@ export default function ContactForm() {
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </div>
-          <span className="font-mono text-xs uppercase tracking-wide text-secondary group-hover:text-primary transition-colors">
+          <span className="font-sans text-xs tracking-[-0.005em] text-secondary group-hover:text-primary transition-colors font-semibold">
             I agree to the <Link to="/privacy" className="underline underline-offset-2 hover:text-primary transition-colors">Privacy Policy</Link> *
           </span>
         </label>

@@ -2,9 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import {
-  Film,
-  PenTool,
-  TrendingUp,
   Check,
   ChevronDown,
   Mail,
@@ -14,45 +11,55 @@ import {
   ArrowUpRight,
   Menu,
   X,
+  Maximize2
 } from 'lucide-react';
 
 interface ServiceItem {
-  icon: string;
-  lucideIcon: React.ReactNode;
+  index: string;
   title: string;
   desc: string;
   tag: string;
+  deliverables: string[];
 }
 
 const SERVICES: ServiceItem[] = [
   {
-    icon: '🎬',
-    lucideIcon: <Film className="w-5 h-5 text-[#E31E24]" />,
-    title: 'Creative Production',
-    desc: 'Brand films, product shoots and cinematic social content.',
-    tag: 'Cinema & Video',
+    index: '01',
+    title: 'Commercial Stills',
+    desc: 'Product, luxury timepieces, hardware, and architectural interiors captured with tactile physical lighting and high-resolution texture fidelity.',
+    tag: 'Medium Format Stills',
+    deliverables: ['Master Still Plates', 'Color Calibration', 'Surface Retouching'],
   },
   {
-    icon: '✒️',
-    lucideIcon: <PenTool className="w-5 h-5 text-[#E31E24]" />,
-    title: 'Branding & Design',
-    desc: 'Logos, identity and creatives that look the same everywhere.',
-    tag: 'Identity & Systems',
+    index: '02',
+    title: 'Cinema & Motion',
+    desc: 'Brand films, high-speed macro reveals, and commercial motion with custom sound design and spatial audio mixes.',
+    tag: 'Cinema & Motion',
+    deliverables: ['4K Commercial Masters', 'Social Cutdowns (9:16 & 1:1)', 'Master Audio Mix'],
   },
   {
-    icon: '📈',
-    lucideIcon: <TrendingUp className="w-5 h-5 text-[#E31E24]" />,
-    title: 'Digital Marketing',
-    desc: 'Social media, ads and campaigns tracked to real results.',
-    tag: 'Growth & Ads',
+    index: '03',
+    title: 'Editorial Direction',
+    desc: 'Narrative lookbooks, seasonal fashion campaigns, and visual identity systems directed on-location or in custom studio environments.',
+    tag: 'Lookbooks & Campaigns',
+    deliverables: ['Editorial Lookbooks', 'Creative Asset Suite', 'Billboard Keyframes'],
+  },
+  {
+    index: '04',
+    title: 'Asset Engineering (GRAVIT Joint)',
+    desc: 'Production imagery compiled into lossless multi-resolution AVIF/WebP srcset structures for zero layout shift and sub-second web delivery.',
+    tag: 'Digital Delivery',
+    deliverables: ['Lossless AVIF/WebP Compression', 'Zero Layout Shift (CLS 0.00)', 'Sub-300ms LCP Delivery'],
   },
 ];
 
 interface WorkItem {
   id: string;
   title: string;
-  category: string;
-  gradient: string;
+  client: string;
+  category: 'Commercial Stills' | 'Cinema & Motion' | 'Editorial' | 'Digital Assets';
+  image: string;
+  year: string;
   summary: string;
   deliverables: string[];
 }
@@ -60,35 +67,63 @@ interface WorkItem {
 const WORK_ITEMS: WorkItem[] = [
   {
     id: 'w1',
-    title: 'Product film',
-    category: 'Creative Production',
-    gradient: 'from-[#555555] via-[#222222] to-[#111111]',
-    summary: 'Macro cinematic lighting, slow-motion captures, and bespoke sound design engineered for high-converting product launches.',
-    deliverables: ['4K Master Commercial', '15s & 30s Social Cuts', 'Sound Mix & Foley'],
+    title: 'KOTO Scandinavian Architectural Living',
+    client: 'Atelier Nordic',
+    category: 'Commercial Stills',
+    image: '/assets/work/atelier_nordic_preview.webp',
+    year: '2026',
+    summary: 'Tactile wood grains, honed travertine textures, and natural diffused northern light captured for an architectural furniture catalog.',
+    deliverables: ['100MP Master Commercial Still Plates', 'AVIF Multi-Density Web Assets', 'Printed Architectural Lookbook'],
   },
   {
     id: 'w2',
-    title: 'Automotive reel',
-    category: 'Commercial Direction',
-    gradient: 'from-[#6b4a1e] via-[#33220e] to-[#0a0a0c]',
-    summary: 'Dynamic pursuit tracking, anamorphic optical character, and aggressive editorial pacing for luxury automotive showcases.',
-    deliverables: ['Anamorphic Aspect Master', 'Color Grading (ACES)', 'Spatial Audio Master'],
+    title: 'VÉLORA Haute Couture Lookbook',
+    client: 'VÉLORA Luxury Group',
+    category: 'Editorial',
+    image: '/assets/work/luxury_fashion_web_1788030762128.webp',
+    year: '2026',
+    summary: 'High-fashion seasonal lookbook blending 35mm film character with high-resolution digital medium format for an international release.',
+    deliverables: ['Haute Couture Campaign Suite', 'E-Commerce Product Imagery', 'Social Video Loops'],
   },
   {
     id: 'w3',
-    title: 'Brand campaign',
-    category: 'Identity & Campaign',
-    gradient: 'from-[#b3151a] via-[#5c0a0d] to-[#2a0507]',
-    summary: 'Full-funnel visual campaign spanning brand guidelines, social assets, outdoor digital displays, and performance marketing collateral.',
-    deliverables: ['Brand Guidelines', 'Omni-channel Creative Suite', 'Ad Variations'],
+    title: 'Master Studio Lighting Study',
+    client: 'INEX Studio Internal Atelier',
+    category: 'Commercial Stills',
+    image: '/images/inex-studio.webp',
+    year: '2026',
+    summary: 'Physical set design and multi-point strobe lighting engineered to capture tactile material reflections and complex studio textures.',
+    deliverables: ['Studio Set Design', 'Microscopic Macro Retouching', 'Color Calibration Standards'],
   },
   {
     id: 'w4',
-    title: 'Launch visuals',
-    category: 'Motion & 3D Visuals',
-    gradient: 'from-[#3a3d45] via-[#1c1e22] to-[#0a0a0c]',
-    summary: 'High-impact keyframe renders, 3D product visuals, and dynamic motion graphics engineered for launch campaigns.',
-    deliverables: ['Cinema Launch Visuals', 'Keyframe Animations', 'Motion Assets'],
+    title: 'Utsha Studios Architectural Cinema',
+    client: 'Utsha Creative Spaces',
+    category: 'Cinema & Motion',
+    image: '/assets/work/utsha_studios_preview.webp',
+    year: '2026',
+    summary: 'Cinematic spatial exploration capturing minimalist architectural volumes, concrete surfaces, and natural daylight transitions.',
+    deliverables: ['Cinema Brand Film', 'Social Cutdowns', 'Spatial Audio Mix'],
+  },
+  {
+    id: 'w5',
+    title: 'VÉLORA Sanctuary Hospitality',
+    client: 'VÉLORA Private Sanctuaries',
+    category: 'Cinema & Motion',
+    image: '/assets/work/velora_resort_preview.webp',
+    year: '2026',
+    summary: 'Atmospheric brand narrative capturing golden-hour coastal architecture, marine reflections, and minimalist luxury interiors.',
+    deliverables: ['4K Cinema Brand Film', 'Aerial Aerostat Sequences', 'Editorial Keyframes'],
+  },
+  {
+    id: 'w6',
+    title: 'Aethel Clinical Diagnostic Systems',
+    client: 'Aethel Bio-Engineering',
+    category: 'Digital Assets',
+    image: '/assets/work/aethel_health_preview.webp',
+    year: '2026',
+    summary: 'Precision clinical device photography and interactive 360-degree digital asset sequences built for high-stakes healthcare technology.',
+    deliverables: ['Cleanroom Device Photography', 'Interactive 3D Web Sprites', 'Sub-300ms AVIF Bundle'],
   },
 ];
 
@@ -101,23 +136,23 @@ interface StepItem {
 const STEPS: StepItem[] = [
   {
     num: '01',
-    title: 'Discover',
-    desc: 'A free call to understand your goals and budget.',
+    title: 'Treatment & Pre-visualization',
+    desc: 'Moodboards, lighting plots, technical shot lists, and physical set designs established before shooting begins.',
   },
   {
     num: '02',
-    title: 'Plan',
-    desc: 'You get a written plan, timeline and fixed quote.',
+    title: 'Studio & Location Production',
+    desc: 'In-studio or on-location shooting with medium format and cinema cameras, multi-point physical lighting, and live tethered monitoring.',
   },
   {
     num: '03',
-    title: 'Create',
-    desc: 'We build it. You review drafts and give feedback.',
+    title: 'Editorial Retouching & Color Grading',
+    desc: 'Master retouching, dynamic frequency separation, cinematic color timing, and sound engineering.',
   },
   {
     num: '04',
-    title: 'Deliver',
-    desc: 'We launch, hand over files and keep supporting you.',
+    title: 'Asset Optimization & Delivery',
+    desc: 'Full-resolution master files delivered with lossless AVIF/WebP responsive srcsets calibrated for instant web delivery.',
   },
 ];
 
@@ -128,20 +163,20 @@ interface FaqItem {
 
 const FAQS: FaqItem[] = [
   {
-    q: 'How much does a project cost?',
-    a: 'Every quote is written and fixed before we start, based on your goals. The first consultation is free.',
+    q: 'How does the INEX STUDIO × GRAVIT collaboration work?',
+    a: 'When you commission a digital product with GRAVIT that requires custom brand imagery, INEX STUDIO directs and shoots the visual production concurrently with frontend engineering. This ensures assets are tailored for the exact responsive layouts and sub-second web performance required.',
   },
   {
-    q: 'How long does it take?',
-    a: 'Most projects take 1–4 weeks. Your plan includes dates for every stage.',
+    q: 'Can we hire INEX STUDIO for standalone photography or film?',
+    a: 'Yes. INEX STUDIO operates as an independent commercial production atelier. We regularly produce standalone commercial still campaigns, fashion lookbooks, and brand films for brands and design agencies globally.',
   },
   {
-    q: 'Can I request changes?',
-    a: 'Yes. Each project includes review rounds so the result matches your vision.',
+    q: 'Who owns the copyright and master camera RAW files?',
+    a: 'You do. Upon project completion and final settlement, 100% of commercial usage rights and master camera RAW files are transferred directly to your organization with zero ongoing licensing fees.',
   },
   {
-    q: 'Who owns the final work?',
-    a: 'You do. We hand over all final files when the project is complete.',
+    q: 'Where are your physical studio and shooting locations?',
+    a: 'Our primary atelier and physical stage is headquartered in Bengaluru, India. We frequently deploy production crews for on-location commercial shoots across India and international destinations.',
   },
 ];
 
@@ -149,90 +184,131 @@ export default function InexStudio(): React.JSX.Element {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    projectType: 'Commercial Stills & Photography',
+    message: '',
+  });
 
   const toggleFaq = (idx: number) => {
     setActiveFaq(activeFaq === idx ? null : idx);
   };
 
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormSubmitted(true);
+  };
+
+  const filteredWork = categoryFilter === 'All' 
+    ? WORK_ITEMS 
+    : WORK_ITEMS.filter((item) => item.category === categoryFilter);
+
   return (
-    <div className="min-h-screen bg-[#050506] text-[#E5E7EB] font-sans selection:bg-[#E31E24] selection:text-white antialiased">
+    <div className="min-h-screen bg-[#0A0A0F] text-[#E5E7EB] font-sans selection:bg-[#FF6A39] selection:text-white antialiased">
       <SEO
-        title="INEX Studio — Create. Grow. Build."
-        description="INEX Studio is a creative & digital studio: videos, branding, and marketing. One team that plans, builds and grows your brand."
+        title="INEX STUDIO — Commercial Production Atelier | GRAVIT Partner"
+        description="INEX STUDIO is a commercial production atelier collaborating with GRAVIT. Bespoke campaign visuals, editorial lookbooks, and brand cinema engineered for sub-second web delivery."
       />
 
-      {/* Top Banner connecting back to GRAVIT Studio */}
-      <div className="bg-[#0e0f13] border-b border-[#22252c] px-4 py-1.5 text-xs text-[#8a8e98] flex items-center justify-between">
-        <div className="max-w-[1080px] w-full mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E31E24] animate-pulse" />
-            <span>INEX Studio — A GRAVIT Studio Venture</span>
+      {/* ── Studio Linkage Top Bar ───────────────────────────────── */}
+      <div className="bg-[#07070A] border-b border-white/[0.08] px-4 py-2 text-xs text-white/60">
+        <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-mono text-[11px]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+            <span className="text-white/90 font-medium">INEX STUDIO</span>
+            <span className="text-white/30">·</span>
+            <span className="text-white/60">Commercial Production Atelier</span>
+            <span className="hidden md:inline text-white/30">|</span>
+            <span className="hidden md:inline text-white/40">Bengaluru &amp; Global</span>
           </div>
-          <Link
-            to="/"
-            className="hover:text-white transition-colors flex items-center gap-1 font-mono text-[11px]"
-          >
-            ← Back to GRAVIT Studio
-          </Link>
+
+          <div className="flex items-center gap-4 text-[11px] font-mono">
+            <a
+              href="https://wa.me/919390009700?text=Hello%20INEX%20Studio%2C%20I%20am%20interested%20in%20commissioning%20a%20production%20project."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1 font-medium"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>WhatsApp: +91 93900 09700</span>
+            </a>
+            <span className="text-white/20">·</span>
+            <Link
+              to="/"
+              className="text-white/70 hover:text-white transition-colors flex items-center gap-1 font-mono"
+            >
+              <span>← Back to GRAVIT</span>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-50 bg-[#050506]/90 backdrop-blur-md border-b border-[#22252c]">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
+      {/* ── Sticky Atelier Navigation ────────────────────────────── */}
+      <header className="sticky top-0 z-40 bg-[#0A0A0F]/90 backdrop-blur-xl border-b border-white/[0.08]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center justify-between gap-4 py-3.5" aria-label="Main Navigation">
-            {/* Logo */}
-            <a href="#" className="flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 rounded">
-              <img
-                src="/images/inex-logo.png"
-                alt="INEX Studio"
-                className="h-10 sm:h-11 w-auto object-contain"
-                loading="eager"
-                decoding="async"
-              />
-            </a>
+            
+            {/* Brand Logo & Descriptor */}
+            <div className="flex items-center gap-3">
+              <Link to="/inex" className="flex items-center gap-2">
+                <img
+                  src="/images/inex-logo.webp"
+                  alt="INEX Studio"
+                  className="h-8 sm:h-9 w-auto object-contain"
+                  loading="eager"
+                  decoding="async"
+                />
+              </Link>
+              <span className="hidden sm:inline-block h-3.5 w-px bg-white/20" />
+              <span className="hidden sm:inline-block text-[11px] font-mono tracking-wider uppercase text-white/50">
+                Production Atelier
+              </span>
+            </div>
 
             {/* Desktop Navigation Links */}
-            <div className="hidden md:flex items-center gap-6 text-sm text-[#c3c6cd]">
-              <a href="#services" className="hover:text-white transition-colors py-1">
+            <div className="hidden md:flex items-center gap-8 text-xs font-mono tracking-wider uppercase text-white/70">
+              <a href="#services" className="hover:text-white transition-colors">
                 Services
               </a>
-              <a href="#work" className="hover:text-white transition-colors py-1">
-                Our Work
+              <a href="#work" className="hover:text-white transition-colors">
+                Portfolio
               </a>
-              <a href="#process" className="hover:text-white transition-colors py-1">
-                How we work
+              <a href="#advantage" className="hover:text-white transition-colors">
+                The Partnership
               </a>
-              <a href="#faq" className="hover:text-white transition-colors py-1">
+              <a href="#process" className="hover:text-white transition-colors">
+                Process
+              </a>
+              <a href="#faq" className="hover:text-white transition-colors">
                 FAQ
               </a>
             </div>
 
-            {/* Header CTA Button */}
+            {/* Right CTAs */}
             <div className="hidden sm:flex items-center gap-3">
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-bold bg-[#E31E24] text-white hover:bg-[#c8171d] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 shadow-sm shadow-[#E31E24]/20 active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#FF6A39] text-black hover:bg-[#ff7d52] transition-all active:scale-95"
               >
-                Get a free quote
+                <span>Commission Project</span>
+                <ArrowUpRight size={13} className="ml-1" />
               </a>
             </div>
 
             {/* Mobile Hamburger Toggle */}
             <div className="flex md:hidden items-center gap-2">
-              <a
-                href="#contact"
-                className="text-xs font-bold bg-[#E31E24] text-white px-3 py-1.5 rounded-md sm:hidden"
-              >
-                Quote
-              </a>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-[#8a8e98] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded"
+                className="p-2 text-white/80 hover:text-white rounded-lg border border-white/10 bg-white/5"
                 aria-label="Toggle navigation menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </nav>
@@ -240,454 +316,684 @@ export default function InexStudio(): React.JSX.Element {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-[#0e0f13] border-b border-[#22252c] px-4 py-4 space-y-3">
+          <div className="md:hidden bg-[#0A0A0F] border-b border-white/[0.08] px-5 py-5 space-y-3">
             <a
               href="#services"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm py-2 text-[#E5E7EB] hover:text-[#E31E24]"
+              className="block text-sm py-1.5 text-white/80 hover:text-[#FF6A39]"
             >
               Services
             </a>
             <a
               href="#work"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm py-2 text-[#E5E7EB] hover:text-[#E31E24]"
+              className="block text-sm py-1.5 text-white/80 hover:text-[#FF6A39]"
             >
-              Our Work
+              Portfolio
             </a>
             <a
               href="#process"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm py-2 text-[#E5E7EB] hover:text-[#E31E24]"
+              className="block text-sm py-1.5 text-white/80 hover:text-[#FF6A39]"
             >
-              How we work
+              Process
             </a>
             <a
               href="#faq"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm py-2 text-[#E5E7EB] hover:text-[#E31E24]"
+              className="block text-sm py-1.5 text-white/80 hover:text-[#FF6A39]"
             >
               FAQ
             </a>
-            <div className="pt-2 border-t border-[#22252c] flex flex-col gap-2">
+            
+            <div className="pt-3 border-t border-white/[0.08] flex flex-col gap-2">
               <a
                 href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2.5 rounded-lg text-sm font-bold bg-[#E31E24] text-white"
+                className="w-full text-center py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#FF6A39] text-black"
               >
-                Get a free quote
+                Commission Project
               </a>
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2 text-xs text-[#8a8e98] hover:text-white"
+                className="w-full text-center py-2 text-xs text-white/50 hover:text-white"
               >
-                ← Back to GRAVIT Studio
+                ← Return to GRAVIT Main Site
               </Link>
             </div>
           </div>
         )}
       </header>
 
-      {/* Hero Section */}
-      <section
-        className="relative min-h-[560px] sm:min-h-[620px] flex items-end border-b border-[#22252c] overflow-hidden"
-        style={{
-          background: `linear-gradient(90deg, #050506 20%, rgba(5,5,6,0.7) 65%, rgba(5,5,6,0.3) 100%), linear-gradient(0deg, #050506 5%, rgba(5,5,6,0.4) 60%, transparent 100%), url(/images/inex-bg-1.jpg) center/cover no-repeat`,
-        }}
-      >
-        <div className="max-w-[1080px] w-full mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          <div className="max-w-[620px]">
-            {/* Tag */}
-            <div className="text-[#E31E24] text-xs font-bold tracking-[2.5px] uppercase mb-3 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#E31E24]" />
-              CREATIVE &amp; DIGITAL STUDIO
+      {/* ── Hero Section ─────────────────────────────────────────── */}
+      <section className="relative py-20 sm:py-28 md:py-36 border-b border-white/[0.08] overflow-hidden">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-3xl">
+            
+            {/* Eyebrow */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1 text-xs font-mono tracking-wider text-white/70 mb-5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+              <span className="uppercase text-[11px] text-white/50">Commercial Production Atelier</span>
+              <span className="text-white/20">·</span>
+              <span className="text-white font-medium">INEX STUDIO × GRAVIT</span>
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-[-1.5px] leading-[1.08] text-white my-3.5">
-              Ideas into impact.{' '}
-              <em className="text-[#E31E24] not-italic block sm:inline">Brands into growth.</em>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] leading-[1.08] text-white">
+              Visual mastery for brands that{' '}
+              <span className="font-serif italic font-normal text-[#FF6A39] block sm:inline">
+                refuse to blend in.
+              </span>
             </h1>
 
-            {/* Lead */}
-            <p className="text-[#c3c6cd] text-base sm:text-lg leading-relaxed mb-6 max-w-[560px]">
-              Videos, branding, and marketing — one team that plans, builds and grows your business.
+            {/* Subtitle */}
+            <p className="mt-5 text-white/70 text-base sm:text-lg leading-relaxed max-w-2xl font-light">
+              Bespoke commercial photography, brand cinema, and editorial lookbooks. Directed with tactile physical lighting and engineered for sub-second digital delivery.
             </p>
 
-            {/* Buttons */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8">
+            {/* Action Buttons */}
+            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm sm:text-base font-bold bg-[#E31E24] text-white hover:bg-[#c8171d] transition-all duration-150 shadow-lg shadow-[#E31E24]/20 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#FF6A39] text-black hover:bg-[#ff7d52] transition-all active:scale-95 min-h-[46px]"
               >
-                Start your project
+                <span>Commission Project</span>
+                <ArrowRight className="w-4 h-4 ml-1.5" />
               </a>
               <a
                 href="#work"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm sm:text-base font-bold border border-[#444444] text-[#E5E7EB] hover:border-white hover:text-white transition-all duration-150 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full text-xs sm:text-sm font-mono tracking-wider border border-white/20 bg-white/5 text-white hover:bg-white/10 transition-all min-h-[46px]"
               >
-                See our work
+                <span>View Selected Work</span>
               </a>
             </div>
 
-            {/* Promises */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#8a8e98]">
+            {/* 3 Key Highlights */}
+            <div className="mt-10 pt-6 border-t border-white/[0.08] flex flex-wrap items-center gap-6 text-xs font-mono text-white/50">
               <span className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#E31E24] flex-shrink-0" />
-                Reply within 24 hours
+                <Check className="w-3.5 h-3.5 text-[#FF6A39]" />
+                100% Commercial IP Ownership
               </span>
               <span className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#E31E24] flex-shrink-0" />
-                Clear pricing upfront
+                <Check className="w-3.5 h-3.5 text-[#FF6A39]" />
+                Medium Format &amp; Cinema Standards
               </span>
               <span className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#E31E24] flex-shrink-0" />
-                Free first consultation
+                <Check className="w-3.5 h-3.5 text-[#FF6A39]" />
+                Lossless AVIF Delivery (&lt;0.3s)
               </span>
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* Proof Bar (Metrics) */}
-      <div className="bg-[#0e0f13] border-b border-[#22252c]">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6 py-6 sm:py-7">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-            <div className="p-2">
-              <b className="block text-2xl sm:text-4xl font-extrabold text-white leading-tight font-mono">
-                3
-              </b>
-              <span className="text-xs sm:text-sm text-[#8a8e98] mt-1 block">In-house disciplines</span>
+      {/* ── 01. Services Section ─────────────────────────────────── */}
+      <section id="services" className="py-16 sm:py-24 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#FF6A39] mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+              <span>Core Services</span>
             </div>
-            <div className="p-2">
-              <b className="block text-2xl sm:text-4xl font-extrabold text-white leading-tight font-mono">
-                1–4 wks
-              </b>
-              <span className="text-xs sm:text-sm text-[#8a8e98] mt-1 block">Average project sprint</span>
-            </div>
-            <div className="p-2">
-              <b className="block text-2xl sm:text-4xl font-extrabold text-white leading-tight font-mono">
-                100%
-              </b>
-              <span className="text-xs sm:text-sm text-[#8a8e98] mt-1 block">Master &amp; IP ownership</span>
-            </div>
-            <div className="p-2">
-              <b className="block text-2xl sm:text-4xl font-extrabold text-white leading-tight font-mono">
-                &lt;24h
-              </b>
-              <span className="text-xs sm:text-sm text-[#8a8e98] mt-1 block">Direct response time</span>
-            </div>
+            <h2 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
+              Production Capabilities
+            </h2>
           </div>
-        </div>
-      </div>
-
-      {/* Services Section */}
-      <section id="services" className="py-14 sm:py-20">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight mb-2.5">
-            Everything your brand needs, in one place
-          </h2>
-          <p className="text-[#8a8e98] text-sm sm:text-base max-w-[560px] mb-8">
-            Tell us your goal. We pick the right mix — creative production, branding, and digital marketing.
+          <p className="text-white/60 text-sm sm:text-base max-w-md font-light leading-relaxed">
+            Every production engagement is custom-configured with dedicated directors, lighting technicians, set stylists, and digital asset engineers.
           </p>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {SERVICES.map((s, idx) => (
-              <div
-                key={idx}
-                className="bg-[#0e0f13] border border-[#22252c] rounded-xl p-6 hover:border-[#E31E24]/50 transition-all duration-200 flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="inline-grid place-items-center w-11 h-11 rounded-lg bg-[#2a0709] border border-[#E31E24]/20 text-lg">
-                      {s.icon}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#8a8e98] uppercase tracking-wider">
-                      {s.tag}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-2 group-hover:text-[#E31E24] transition-colors">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm text-[#8a8e98] leading-relaxed">{s.desc}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          {SERVICES.map((s) => (
+            <div
+              key={s.index}
+              className="bg-[#0e0f15] border border-white/[0.08] rounded-2xl p-6 sm:p-8 hover:border-white/20 transition-all duration-200 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-mono text-xs font-bold text-[#FF6A39] tracking-widest uppercase">
+                    0{s.index}
+                  </span>
+                  <span className="text-[11px] font-mono text-white/50 uppercase tracking-wider px-2.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06]">
+                    {s.tag}
+                  </span>
                 </div>
-                <div className="mt-6 pt-4 border-t border-[#22252c]/50 flex items-center justify-between text-xs text-[#8a8e98]">
-                  <span className="font-mono">INEX · Core 0{idx + 1}</span>
-                  <a
-                    href="#contact"
-                    className="text-[#E31E24] hover:underline flex items-center gap-1 font-medium"
-                  >
-                    Inquire <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
+
+                <h3 className="text-xl sm:text-2xl font-semibold text-white mb-2">
+                  {s.title}
+                </h3>
+                
+                <p className="text-sm text-white/60 leading-relaxed font-light mb-6">
+                  {s.desc}
+                </p>
+
+                <div className="hidden sm:block border-t border-white/[0.06] pt-4">
+                  <span className="block text-[11px] font-mono text-white/40 uppercase tracking-wider mb-2">
+                    Key Deliverables
+                  </span>
+                  <ul className="space-y-1.5 text-xs text-white/70 font-mono">
+                    {s.deliverables.map((item, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <Check className="w-3.5 h-3.5 text-[#FF6A39] shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            ))}
-          </div>
+
+              <div className="pt-5 mt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono text-white/50">
+                <span>INEX STUDIO</span>
+                <a
+                  href="#contact"
+                  className="text-[#FF6A39] hover:underline flex items-center gap-1 font-medium"
+                >
+                  Commission <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Our Work Section */}
-      <section id="work" className="py-14 sm:py-20 bg-[#0e0f13] border-y border-[#22252c]">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+      {/* ── 02. Selected Portfolio ───────────────────────────────── */}
+      <section id="work" className="py-16 sm:py-24 bg-[#07070A] border-y border-white/[0.08]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight mb-2.5">
-                Proof, not promises
+              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#FF6A39] mb-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+                <span>Selected Portfolio</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
+                Production Case Studies
               </h2>
-              <p className="text-[#8a8e98] text-sm sm:text-base max-w-[560px]">
-                A few recent projects. Ask us for full case studies and results.
-              </p>
             </div>
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E31E24] hover:underline"
-            >
-              Request full portfolio deck <ArrowRight className="w-4 h-4" />
-            </a>
+
+            {/* Filter Pills */}
+            <div className="hidden sm:flex flex-wrap items-center gap-2">
+              {['All', 'Commercial Stills', 'Cinema & Motion', 'Editorial', 'Digital Assets'].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wider transition-all ${
+                    categoryFilter === cat
+                      ? 'bg-[#FF6A39] text-black font-semibold'
+                      : 'border border-white/10 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            {WORK_ITEMS.map((w) => (
+          {/* Grid */}
+          <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {filteredWork.map((w) => (
               <div
                 key={w.id}
                 onClick={() => setSelectedWork(w)}
-                className={`group relative aspect-[4/5] rounded-xl border border-[#22252c] p-4 flex flex-col justify-end bg-gradient-to-br ${w.gradient} cursor-pointer hover:border-[#E31E24] transition-all duration-200 overflow-hidden shadow-md`}
+                className="group relative w-[82%] shrink-0 snap-start sm:w-auto rounded-2xl border border-white/[0.08] bg-[#0E0F15] overflow-hidden cursor-pointer hover:border-white/25 transition-all duration-300 flex flex-col justify-between"
               >
-                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors" />
-                <div className="relative z-10">
-                  <span className="text-[10px] sm:text-xs font-mono text-[#E31E24] uppercase tracking-wider block mb-1">
-                    {w.category}
-                  </span>
-                  <h3 className="text-sm sm:text-base font-bold text-white group-hover:translate-x-0.5 transition-transform">
-                    {w.title}
-                  </h3>
-                  <span className="text-[11px] text-[#c3c6cd] flex items-center gap-1 mt-1 opacity-80 group-hover:opacity-100">
-                    View project <ArrowUpRight className="w-3 h-3" />
-                  </span>
+                <div className="relative aspect-[16/10] overflow-hidden bg-black">
+                  <img
+                    src={w.image}
+                    alt={w.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                  
+                  <div className="absolute top-3 left-3">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-white bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+                      {w.category}
+                    </span>
+                  </div>
+
+                  <div className="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/70 group-hover:bg-white group-hover:text-black transition-all">
+                    <Maximize2 size={12} />
+                  </div>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[11px] font-mono text-[#FF6A39] uppercase tracking-wider block">
+                      {w.client}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight mt-1 group-hover:text-[#FF6A39] transition-colors">
+                      {w.title}
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-[13px] text-white/60 line-clamp-2 leading-relaxed font-light">
+                      {w.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono text-white/50">
+                    <span className="text-[11px] text-[#FF6A39]">View Details →</span>
+                    <span className="text-[10px] text-white/40 uppercase">{w.year}</span>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Modal for work preview */}
+          {/* Lightbox Modal */}
           {selectedWork && (
             <div
-              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
               onClick={() => setSelectedWork(null)}
             >
               <div
-                className="bg-[#0e0f13] border border-[#22252c] rounded-2xl max-w-lg w-full p-6 sm:p-8 relative text-left"
+                className="bg-[#0E0F15] border border-white/20 rounded-2xl max-w-2xl w-full p-6 sm:p-8 relative text-left shadow-2xl my-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
                   type="button"
                   onClick={() => setSelectedWork(null)}
-                  className="absolute top-4 right-4 text-[#8a8e98] hover:text-white p-2"
+                  className="absolute top-4 right-4 text-white/60 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
                 </button>
-                <span className="text-xs font-mono text-[#E31E24] uppercase tracking-wider">
-                  {selectedWork.category}
-                </span>
-                <h3 className="text-2xl font-black text-white mt-1 mb-3">
+
+                <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-black mb-5 border border-white/10">
+                  <img
+                    src={selectedWork.image}
+                    alt={selectedWork.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4 mb-2">
+                  <span className="text-xs font-mono text-[#FF6A39] uppercase tracking-wider font-semibold">
+                    Client: {selectedWork.client}
+                  </span>
+                  <span className="text-xs font-mono text-white/40">
+                    {selectedWork.year}
+                  </span>
+                </div>
+
+                <h3 className="text-2xl font-semibold text-white tracking-tight mb-3">
                   {selectedWork.title}
                 </h3>
-                <p className="text-sm text-[#c3c6cd] leading-relaxed mb-5">
+                
+                <p className="text-sm text-white/70 leading-relaxed mb-5 font-light">
                   {selectedWork.summary}
                 </p>
+
                 <div className="mb-6">
-                  <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2">
-                    Scope &amp; Deliverables
+                  <h4 className="text-xs font-mono uppercase tracking-wider text-white/50 mb-2">
+                    Scope of Deliverables
                   </h4>
-                  <ul className="space-y-1.5 text-xs text-[#8a8e98]">
+                  <ul className="space-y-1.5 text-xs text-white/80 font-mono">
                     {selectedWork.deliverables.map((d, i) => (
                       <li key={i} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#E31E24]" />
+                        <Check className="w-3.5 h-3.5 text-[#FF6A39] shrink-0" />
                         <span>{d}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-                <div className="flex gap-3">
+
+                <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-white/10">
                   <a
                     href="#contact"
                     onClick={() => setSelectedWork(null)}
-                    className="flex-1 py-2.5 text-center text-sm font-bold bg-[#E31E24] text-white rounded-lg hover:bg-[#c8171d]"
+                    className="flex-1 py-3 text-center text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#FF6A39] hover:bg-[#ff7d52] text-black rounded-full transition-colors"
                   >
-                    Start a similar project
+                    Commission Similar Project
                   </a>
                   <button
                     type="button"
                     onClick={() => setSelectedWork(null)}
-                    className="px-4 py-2.5 text-sm font-semibold border border-[#444] text-[#E5E7EB] rounded-lg hover:border-white"
+                    className="px-5 py-3 text-xs sm:text-sm font-mono border border-white/20 text-white/80 rounded-full hover:bg-white/10 transition-colors"
                   >
                     Close
                   </button>
                 </div>
+
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* How We Work (Process) */}
-      <section id="process" className="py-14 sm:py-20">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight mb-2.5">
-            You always know what happens next
+      {/* ── 03. Dual-Track Partnership Advantage ─────────────────── */}
+      <section id="advantage" className="hidden md:block py-16 sm:py-24 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#FF6A39] mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+            <span>The Joint Advantage</span>
+          </div>
+          <h2 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
+            Visual Craft Meets Performance Code
           </h2>
-          <p className="text-[#8a8e98] text-sm sm:text-base max-w-[560px] mb-8">
-            No surprises. Four steps, with updates at every stage.
+          <p className="mt-3 text-white/60 text-sm sm:text-base leading-relaxed font-light">
+            Why traditional production often struggles on the web, and how our collaborative workflow eliminates friction.
           </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          
+          <div className="rounded-2xl border border-white/10 bg-[#07070A] p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <span className="font-mono text-xs text-white/40 uppercase tracking-widest block mb-2">
+                Conventional Production
+              </span>
+              <h3 className="text-lg sm:text-xl font-semibold text-white mb-3">
+                Siloed Agency Handoffs
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-white/60">
+                <li className="flex items-start gap-2">
+                  <span className="text-white/40 font-bold">✕</span>
+                  <span>Uncompressed master files that drag down mobile load times.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-white/40 font-bold">✕</span>
+                  <span>Assets exported without alignment to frontend responsive breakpoints.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-white/40 font-bold">✕</span>
+                  <span>Layout shifts and performance bottlenecks during digital launch.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#FF6A39]/30 bg-[#0E0F15] p-6 sm:p-8 flex flex-col justify-between shadow-lg">
+            <div>
+              <span className="font-mono text-xs text-[#FF6A39] uppercase tracking-widest block mb-2 font-semibold">
+                INEX STUDIO × GRAVIT
+              </span>
+              <h3 className="text-lg sm:text-xl font-semibold text-white mb-3">
+                Co-Engineered Production Pipeline
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-white/80">
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-[#FF6A39] shrink-0 mt-0.5" />
+                  <span>Images pre-compiled into multi-density AVIF/WebP responsive srcsets.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-[#FF6A39] shrink-0 mt-0.5" />
+                  <span>Sub-300ms Largest Contentful Paint (LCP) delivery on mobile connections.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-[#FF6A39] shrink-0 mt-0.5" />
+                  <span>Concurrent workflows: visual shooting and frontend build run in parallel.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ── 04. 4-Stage Process ──────────────────────────────────── */}
+      <section id="process" className="py-16 sm:py-24 bg-[#07070A] border-y border-white/[0.08]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12">
+            <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#FF6A39] mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+              <span>Structured Workflow</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
+              Four-Stage Production Process
+            </h2>
+            <p className="mt-3 text-white/60 text-sm sm:text-base leading-relaxed font-light">
+              Clear stages, transparent progress updates, and live remote client review on shoot days.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {STEPS.map((step) => (
               <div
                 key={step.num}
-                className="border-l-2 border-[#E31E24] pl-4 py-1 flex flex-col justify-start"
+                className="border-l-2 border-[#FF6A39] pl-4 sm:pl-5 py-2 flex flex-col justify-start"
               >
-                <span className="text-[#E31E24] text-xs font-bold font-mono tracking-wider mb-1 block">
-                  Step {step.num}
+                <span className="text-[#FF6A39] text-xs font-bold font-mono tracking-wider mb-1 block">
+                  Stage {step.num}
                 </span>
-                <b className="text-base sm:text-lg text-white font-bold mb-1.5 block">
+                <h3 className="text-base sm:text-lg text-white font-semibold mb-2">
                   {step.title}
-                </b>
-                <span className="text-sm text-[#8a8e98] leading-relaxed">{step.desc}</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-white/60 leading-relaxed font-light">
+                  {step.desc}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonial Quote Section */}
-      <section className="py-14 sm:py-20 bg-[#0e0f13] border-y border-[#22252c]">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight mb-8">
-            Trusted by brands that dream big
+      {/* ── 05. FAQ Accordion ────────────────────────────────────── */}
+      <section id="faq" className="py-16 sm:py-24 max-w-3xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#FF6A39] mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A39]" />
+            <span>Questions &amp; Answers</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+            Frequently Asked Questions
           </h2>
-          <blockquote className="bg-[#050506] border border-[#22252c] rounded-xl p-6 sm:p-8 relative">
-            <div className="text-[#E31E24] text-3xl font-serif mb-2 leading-none">“</div>
-            <q className="block text-lg sm:text-xl text-[#E5E7EB] font-medium leading-relaxed mb-5 italic">
-              INEX Studio transformed our brand with stunning visuals and a strategic approach. The team’s creativity and professionalism are truly next level.
-            </q>
-            <div className="flex items-center gap-2 text-sm">
-              <b className="text-white font-bold">Ravi Teja</b>
-              <span className="text-[#8a8e98]">· Founder, Purple Store</span>
+        </div>
+
+        <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {FAQS.map((faq, idx) => (
+            <div key={idx} className="py-4 sm:py-5">
+              <button
+                type="button"
+                onClick={() => toggleFaq(idx)}
+                className="w-full text-left flex items-center justify-between gap-4 font-semibold text-base text-white hover:text-[#FF6A39] transition-colors focus:outline-none"
+                aria-expanded={activeFaq === idx}
+              >
+                <span>{faq.q}</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-white/50 transition-transform duration-200 flex-shrink-0 ${
+                    activeFaq === idx ? 'rotate-180 text-[#FF6A39]' : ''
+                  }`}
+                />
+              </button>
+              {activeFaq === idx && (
+                <p className="mt-3 text-sm text-white/60 leading-relaxed font-light">
+                  {faq.a}
+                </p>
+              )}
             </div>
-          </blockquote>
+          ))}
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section id="faq" className="py-14 sm:py-20">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight mb-8">
-            Questions customers ask first
-          </h2>
-
-          <div className="divide-y divide-[#22252c] border-y border-[#22252c]">
-            {FAQS.map((faq, idx) => (
-              <div key={idx} className="py-4 sm:py-5">
-                <button
-                  type="button"
-                  onClick={() => toggleFaq(idx)}
-                  className="w-full text-left flex items-center justify-between gap-4 font-semibold text-base sm:text-lg text-white hover:text-[#E31E24] transition-colors focus:outline-none"
-                  aria-expanded={activeFaq === idx}
-                >
-                  <span>{faq.q}</span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-[#8a8e98] transition-transform duration-200 flex-shrink-0 ${
-                      activeFaq === idx ? 'rotate-180 text-[#E31E24]' : ''
-                    }`}
-                  />
-                </button>
-                {activeFaq === idx && (
-                  <p className="mt-3 text-sm sm:text-base text-[#8a8e98] leading-relaxed pr-8">
-                    {faq.a}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact / CTA Banner Section */}
-      <section id="contact" className="py-14 sm:py-20">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <div
-            className="border border-[#3a0c0f] rounded-2xl p-8 sm:p-12 relative overflow-hidden"
-            style={{
-              background: `linear-gradient(90deg, rgba(5,5,6,0.92) 0%, rgba(5,5,6,0.65) 100%), url(/images/inex-bg-2.jpg) center/cover no-repeat`,
-            }}
-          >
-            <div className="max-w-[640px] relative z-10">
-              <span className="text-[#E31E24] text-xs font-mono font-bold uppercase tracking-wider block mb-2">
+      {/* ── 06. Contact Section ──────────────────────────────────── */}
+      <section id="contact" className="py-16 sm:py-24 bg-[#07070A] border-t border-white/[0.08]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            
+            {/* Left Narrative */}
+            <div className="lg:col-span-5">
+              <span className="text-[#FF6A39] text-xs font-mono font-bold uppercase tracking-wider block mb-3">
                 Get In Touch
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3">
-                Let’s build something extraordinary
+              <h2 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight mb-4">
+                Commission a Production Sprint
               </h2>
-              <p className="text-[#8a8e98] text-sm sm:text-base leading-relaxed mb-6">
-                Have a project in mind? Send a message — a real person replies within 24 hours.
+              <p className="text-white/60 text-sm sm:text-base leading-relaxed mb-8 font-light">
+                Tell us about your brand and production scope. Our team will review your brief and respond with estimated timelines and a clear quote.
               </p>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div className="space-y-3 mb-6">
                 <a
-                  href="mailto:hello@inexstudio.com"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-bold bg-[#E31E24] text-white hover:bg-[#c8171d] transition-colors shadow-lg shadow-[#E31E24]/20 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 active:scale-[0.98]"
-                >
-                  <Mail className="w-4 h-4" />
-                  Email us
-                </a>
-                <a
-                  href="https://wa.me/"
+                  href="https://wa.me/919390009700?text=Hello%20INEX%20Studio%2C%20I%20want%20to%20discuss%20a%20commercial%20production%20project."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-bold border border-[#444444] text-[#E5E7EB] hover:border-white hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                  className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/15 transition-colors flex items-center justify-between text-emerald-400"
                 >
-                  <MessageSquare className="w-4 h-4" />
-                  WhatsApp
+                  <div className="flex items-center gap-3">
+                    <MessageSquare size={16} />
+                    <span className="text-xs font-mono">WhatsApp (+91 93900 09700)</span>
+                  </div>
+                  <ArrowUpRight size={14} />
                 </a>
+
                 <a
-                  href="tel:"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-bold border border-[#444444] text-[#E5E7EB] hover:border-white hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                  href="tel:+919390009700"
+                  className="p-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] transition-colors flex items-center justify-between text-white/80"
                 >
-                  <Phone className="w-4 h-4" />
-                  Call us
+                  <div className="flex items-center gap-3">
+                    <Phone size={16} />
+                    <span className="text-xs font-mono">+91 93900 09700</span>
+                  </div>
+                  <ArrowUpRight size={14} />
+                </a>
+
+                <a
+                  href="mailto:hello@gravit.agency"
+                  className="p-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] transition-colors flex items-center justify-between text-white/80"
+                >
+                  <div className="flex items-center gap-3">
+                    <Mail size={16} />
+                    <span className="text-xs font-mono">hello@gravit.agency</span>
+                  </div>
+                  <ArrowUpRight size={14} />
                 </a>
               </div>
             </div>
+
+            {/* Right Form */}
+            <div className="lg:col-span-7 bg-[#0E0F15] border border-white/10 rounded-2xl p-6 sm:p-8">
+              {formSubmitted ? (
+                <div className="text-center py-10">
+                  <div className="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-500/30">
+                    <Check size={24} />
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2">Enquiry Received</h3>
+                  <p className="text-white/60 text-sm max-w-sm mx-auto mb-5">
+                    Thank you. A producer will review your requirements and reach out within 24 hours.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setFormSubmitted(false)}
+                    className="text-xs font-mono text-[#FF6A39] hover:underline"
+                  >
+                    Submit another enquiry
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleFormSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-mono text-white/60 mb-1.5 uppercase">
+                        Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Your name"
+                        className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-white/30 focus:border-[#FF6A39] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-mono text-white/60 mb-1.5 uppercase">
+                        Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="you@company.com"
+                        className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-white/30 focus:border-[#FF6A39] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-mono text-white/60 mb-1.5 uppercase">
+                        Phone / WhatsApp *
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        placeholder="+91 ..."
+                        className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-white/30 focus:border-[#FF6A39] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-mono text-white/60 mb-1.5 uppercase">
+                        Service Scope
+                      </label>
+                      <select
+                        value={formData.projectType}
+                        onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
+                        className="w-full rounded-xl border border-white/10 bg-[#0E0F15] px-3.5 py-2.5 text-base sm:text-sm text-white focus:border-[#FF6A39] focus:outline-none"
+                      >
+                        <option>Commercial Stills &amp; Photography</option>
+                        <option>Cinema &amp; Brand Film</option>
+                        <option>Editorial &amp; Lookbook</option>
+                        <option>Joint INEX × GRAVIT Web Project</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-white/60 mb-1.5 uppercase">
+                      Project Notes
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      placeholder="Brief details about your product or production scope..."
+                      className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-white/30 focus:border-[#FF6A39] focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-full text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#FF6A39] text-black hover:bg-[#ff7d52] transition-all active:scale-[0.99] min-h-[44px]"
+                  >
+                    Send Project Enquiry →
+                  </button>
+                </form>
+              )}
+            </div>
+
           </div>
+
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-[#22252c] bg-[#050506] py-8">
-        <div className="max-w-[1080px] mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#8a8e98]">
-            <a href="#" className="flex items-center gap-2 focus-visible:outline-none" aria-label="INEX Studio home">
+      {/* ── Footer ───────────────────────────────────────────────── */}
+      <footer className="border-t border-white/[0.08] bg-[#07070A] py-8">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+            <div className="flex items-center gap-3">
               <img
-                src="/images/inex-logo.png"
+                src="/images/inex-logo.webp"
                 alt="INEX Studio"
-                className="h-10 sm:h-12 w-auto object-contain"
+                className="h-7 w-auto object-contain"
                 loading="lazy"
               />
-            </a>
-
-            <div className="flex items-center gap-4 text-sm font-medium text-[#c3c6cd]">
-              <span>Create.</span>
-              <span className="text-[#E31E24]">Grow.</span>
-              <span>Build.</span>
+              <span>·</span>
+              <span className="font-mono text-[11px]">Commercial Production Atelier</span>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3">
-              <span>© 2026 INEX STUDIO. All rights reserved.</span>
-              <span className="hidden sm:inline text-[#22252c]">|</span>
-              <Link to="/" className="text-[#8a8e98] hover:text-white transition-colors">
+            <div className="flex items-center gap-4 font-mono text-[11px]">
+              <span>© 2026 INEX STUDIO</span>
+              <span>·</span>
+              <Link to="/" className="text-white/70 hover:text-white transition-colors">
                 GRAVIT Studio
               </Link>
             </div>

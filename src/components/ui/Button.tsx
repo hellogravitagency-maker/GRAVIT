@@ -17,22 +17,23 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
+  // Apple pills: flat fills, no shadows, instant press feedback (scale on :active, 100ms)
   primary:
-    'bg-primary text-background hover:opacity-90 active:scale-[0.98] border border-transparent shadow-sm',
+    'bg-primary text-background hover:bg-accent-hover border border-transparent',
   secondary:
-    'bg-surface hover:bg-surface-hover text-primary border border-border hover:border-primary/40 active:scale-[0.98]',
+    'bg-surface hover:bg-surface-hover text-primary border border-transparent',
   outline:
-    'bg-transparent hover:bg-surface text-primary border border-border hover:border-primary active:scale-[0.98]',
+    'bg-transparent text-primary border border-primary hover:bg-primary hover:text-background',
   ghost:
-    'bg-transparent hover:bg-surface-hover text-secondary hover:text-primary border border-transparent active:scale-[0.98]',
+    'bg-transparent text-link hover:underline underline-offset-2 border border-transparent',
   ember:
-    'bg-[#FF6A39] hover:bg-[#E85526] text-white font-semibold active:scale-[0.98] border border-transparent shadow-[0_4px_16px_rgba(255,106,57,0.25)]',
+    'bg-ember hover:bg-ember-hover text-white border border-transparent',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'text-xs px-3.5 py-1.5 rounded-full gap-1.5',
-  md: 'text-sm px-5 py-2.5 rounded-full gap-2',
-  lg: 'text-base px-7 py-3.5 rounded-full gap-2.5 font-medium',
+  sm: 'text-[12px] px-3.5 h-7 rounded-full gap-1.5',
+  md: 'text-[14px] px-4 h-9 rounded-full gap-1.5',
+  lg: 'text-[17px] px-6 min-h-[44px] py-2.5 rounded-full gap-2',
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -50,7 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    'inline-flex items-center justify-center font-sans tracking-tight transition-all duration-300 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6A39] disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none';
+    'inline-flex items-center justify-center font-sans font-normal tracking-[-0.016em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97] active:duration-100 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none';
   const combinedClasses = `${baseClasses} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`;
 
   const content = (

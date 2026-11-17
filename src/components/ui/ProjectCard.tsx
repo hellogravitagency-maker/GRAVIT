@@ -61,7 +61,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center p-6 bg-gradient-to-br from-surface to-surface-hover">
-            <span className="font-mono text-xs uppercase tracking-wider text-muted">Interface Preview</span>
+            <span className="font-sans text-xs tracking-[-0.005em] text-muted font-semibold">Interface Preview</span>
           </div>
         )}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -71,16 +71,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       </div>
 
       {/* Content body */}
-      <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+      <div className="p-5 sm:p-7 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-3 mb-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-secondary">{category}</span>
-            <span className="text-secondary group-hover:text-[#FF6A39] transition-colors">
+            <span className="font-sans text-xs tracking-[-0.005em] text-secondary font-semibold">{category}</span>
+            <span className="text-secondary group-hover:text-accent transition-colors">
               <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-heading font-semibold text-primary tracking-tight group-hover:text-[#FF6A39] transition-colors">
+          <h3 className="text-xl sm:text-2xl font-heading font-semibold text-primary tracking-tight group-hover:text-accent transition-colors">
             {title}
           </h3>
 
@@ -92,7 +92,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         {technologies.length > 0 && (
           <div className="mt-5 pt-4 border-t border-border-subtle flex flex-wrap gap-1.5">
             {technologies.slice(0, 4).map((tech) => (
-              <span key={tech} className="font-mono text-[10px] uppercase tracking-wider text-muted px-2 py-0.5 rounded bg-surface-hover">
+              <span key={tech} className="font-sans text-[10px] tracking-[-0.005em] text-muted px-2 py-0.5 rounded bg-surface-hover font-semibold">
                 {tech}
               </span>
             ))}
@@ -104,14 +104,14 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
   if (isExternal) {
     return (
-      <a href={cardUrl} target="_blank" rel="noopener noreferrer" className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A39] rounded-2xl">
+      <a href={cardUrl} target="_blank" rel="noopener noreferrer" className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl">
         {innerContent}
       </a>
     );
   }
 
   return (
-    <Link to={cardUrl} className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A39] rounded-2xl">
+    <Link to={cardUrl} className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl">
       {innerContent}
     </Link>
   );

@@ -9,12 +9,13 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles: Record<CardVariant, string> = {
-  default: 'bg-surface border border-border-subtle shadow-[0_1px_3px_rgba(0,0,0,0.04)]',
-  canvas: 'bg-[var(--gravit-canvas)] border border-[var(--color-border)] text-[var(--gravit-space)]',
-  space: 'bg-[var(--gravit-space-surface,#14141B)] border border-[var(--gravit-space-border,rgba(248,248,240,0.12))] text-[var(--gravit-nova,#F8F8F0)]',
+  // Apple tiles: flat neutral fill, no border, no lift. Hover darkens a step; press compresses.
+  default: 'bg-surface',
+  canvas: 'bg-surface-raised border border-border-subtle',
+  space: 'surface-space bg-[#161617]',
   outline: 'bg-transparent border border-border',
   interactive:
-    'bg-surface border border-border-subtle hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg',
+    'bg-surface hover:bg-surface-hover transition-[background-color,transform] duration-300 active:scale-[0.99]',
 };
 
 const paddingStyles = {
@@ -34,7 +35,7 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-2xl relative overflow-hidden transition-colors ${variantStyles[variant]} ${paddingStyles[padding]} ${className}`}
+      className={`rounded-[22px] sm:rounded-[28px] relative overflow-hidden transition-colors ${variantStyles[variant]} ${paddingStyles[padding]} ${className}`}
       {...props}
     >
       {children}

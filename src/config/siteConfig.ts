@@ -54,25 +54,24 @@ export const siteConfig: SiteConfig = {
   navigation: {
     main: [
       { label: "Home", href: "/" },
-      { label: "About", href: "/about" },
-      { label: "Services", href: "/services" },
       { label: "Work", href: "/work" },
-      { label: "Pricing", href: "/pricing" }
+      { label: "Services", href: "/services" },
+      { label: "INEX Studio", href: "/inex" },
+      { label: "About", href: "/about" }
     ],
     services: [
-      { label: "Web Development", href: "/services/web-development", slug: "web-development" },
-      { label: "Web Design", href: "/services/web-design", slug: "web-design" },
-      { label: "UI/UX Design", href: "/services/ui-ux-design", slug: "ui-ux-design" },
-      { label: "3D Web Experiences", href: "/services/3d-web-experiences", slug: "3d-web-experiences" },
-      { label: "Web Applications", href: "/services/web-applications", slug: "web-applications" }
+      { label: "High-Performance Web", href: "/services", slug: "web-platforms" },
+      { label: "SaaS Workstations", href: "/services", slug: "saas-workstations" },
+      { label: "E-Commerce Systems", href: "/services", slug: "ecommerce-retail" },
+      { label: "AI & Automation", href: "/services", slug: "ai-automation" },
+      { label: "Telehealth Platforms", href: "/services", slug: "clinical-health" }
     ],
     company: [
       { label: "About", href: "/about" },
-      { label: "Process", href: "/process" },
-      { label: "Insights", href: "/insights" },
-      { label: "Careers", href: "/careers" },
-      { label: "Contact", href: "/contact" },
-      { label: "Pricing", href: "/pricing" }
+      { label: "Work", href: "/work" },
+      { label: "Services", href: "/services" },
+      { label: "INEX Studio", href: "/inex" },
+      { label: "Contact", href: "/contact" }
     ]
   },
   services: {

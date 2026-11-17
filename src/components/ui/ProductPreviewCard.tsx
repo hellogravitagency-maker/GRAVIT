@@ -40,11 +40,11 @@ export const ProductPreviewCard: React.FC<ProductPreviewCardProps> = ({
         <div className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-2">
             {statusBadge}
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted px-2 py-0.5 rounded bg-surface-hover">
+            <span className="font-sans text-[11px] tracking-[-0.005em] text-muted px-2 py-0.5 rounded bg-surface-hover font-semibold">
               {platform}
             </span>
           </div>
-          <ArrowUpRight size={18} className="text-secondary group-hover:text-[#FF6A39] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight size={18} className="text-secondary group-hover:text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </div>
 
         {image && (
@@ -53,10 +53,10 @@ export const ProductPreviewCard: React.FC<ProductPreviewCardProps> = ({
           </div>
         )}
 
-        <h3 className="text-2xl font-heading font-semibold text-primary tracking-tight group-hover:text-[#FF6A39] transition-colors">
+        <h3 className="text-2xl font-heading font-semibold text-primary tracking-tight group-hover:text-accent transition-colors">
           {title}
         </h3>
-        <p className="font-mono text-xs text-[#FF6A39] mt-1">{tagline}</p>
+        <p className="font-mono text-xs text-accent mt-1">{tagline}</p>
         <p className="mt-3 text-sm sm:text-base text-secondary leading-relaxed">
           {description}
         </p>
@@ -64,21 +64,21 @@ export const ProductPreviewCard: React.FC<ProductPreviewCardProps> = ({
 
       <div className="mt-6 pt-5 border-t border-border-subtle flex items-center justify-between text-xs font-mono text-secondary">
         <span>GRAVIT Studio Product</span>
-        <span className="text-primary font-medium group-hover:text-[#FF6A39] transition-colors">View Product &rarr;</span>
+        <span className="text-primary font-medium group-hover:text-accent transition-colors">View Product &rarr;</span>
       </div>
     </article>
   );
 
   if (isExternal) {
     return (
-      <a href={cardUrl} target="_blank" rel="noopener noreferrer" className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A39] rounded-2xl">
+      <a href={cardUrl} target="_blank" rel="noopener noreferrer" className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl">
         {content}
       </a>
     );
   }
 
   return (
-    <Link to={cardUrl} className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6A39] rounded-2xl">
+    <Link to={cardUrl} className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-2xl">
       {content}
     </Link>
   );

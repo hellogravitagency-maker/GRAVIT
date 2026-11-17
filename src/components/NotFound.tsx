@@ -6,7 +6,7 @@ import BlackHole from './BlackHole';
 
 export default function NotFound() {
  return (
- <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-[#020202] text-white">
+ <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden surface-space text-white">
  {/* Background BlackHole Effect */}
  <div className="absolute inset-0 z-0 opacity-80 pointer-events-none">
  <BlackHole 
@@ -26,7 +26,7 @@ export default function NotFound() {
  animate={{ opacity: 1, y: 0 }}
  transition={{ duration: 1, ease: [0.25, 0.46, 0.45, 0.94] }}
  >
- <span className="text-[12px] md:text-sm font-mono tracking-[0.3em] text-[#ff6a00] uppercase block mb-4">
+ <span className="text-[12px] md:text-sm font-sans tracking-[-0.005em] text-[#ff6a00] block mb-4 font-semibold">
  [ ERROR 404 ]
  </span>
  <h1 className="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter mb-6 drop-shadow-2xl">
@@ -40,7 +40,7 @@ export default function NotFound() {
  as={Link} 
  to="/" 
  containerClassName="mx-auto" 
- className="bg-[#050505] text-white flex items-center space-x-2 text-sm font-mono uppercase tracking-widest px-8 py-3 backdrop-blur-md"
+ className="bg-[#050505] text-white flex items-center space-x-2 text-sm font-sans tracking-[-0.005em] px-8 py-3 backdrop-blur-md font-semibold"
  >
  <span>Return to Base</span>
  </HoverBorderGradient>

@@ -29,7 +29,7 @@ function AutomationFlow() {
       {FLOW.map(({ Icon, tag, label }, i) => (
         <React.Fragment key={label}>
           <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2">
-            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg ${tag === 'AI' ? 'bg-accent text-black' : 'bg-white/10 text-white'}`}>
+            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg ${tag === 'AI' ? 'bg-ember text-black' : 'bg-white/10 text-white'}`}>
               <Icon className="h-3.5 w-3.5" />
             </span>
             <div className="min-w-0">
@@ -40,7 +40,7 @@ function AutomationFlow() {
           </div>
           {i < FLOW.length - 1 && (
             <div className="relative mx-auto h-3 sm:h-4 w-px bg-white/15 overflow-visible">
-              <span className="hc-anim hc-flow absolute -left-[2px] top-0 h-[5px] w-[5px] rounded-full bg-accent" style={{ animationDelay: `${i * 0.35}s` }} />
+              <span className="hc-anim hc-flow absolute -left-[2px] top-0 h-[5px] w-[5px] rounded-full bg-ember" style={{ animationDelay: `${i * 0.35}s` }} />
             </div>
           )}
         </React.Fragment>
@@ -98,7 +98,7 @@ function SaasDashboard() {
 }
 
 /* ── 3. Code + deploy ──────────────────────────────────────── */
-const K = ({ c }: { c: string }) => <span className="text-accent">{c}</span>;
+const K = ({ c }: { c: string }) => <span className="text-ember">{c}</span>;
 const S = ({ c }: { c: string }) => <span className="text-emerald-300/90">{c}</span>;
 const F = ({ c }: { c: string }) => <span className="text-sky-300/90">{c}</span>;
 
@@ -127,7 +127,7 @@ function CodeDeploy() {
         <div className="text-white/80"><span className="text-emerald-400">✓</span> Tests passed · 142/142</div>
         <div className="text-white/80"><span className="text-emerald-400">✓</span> Build complete · 38s</div>
         <div className="text-white">
-          <span className="text-accent">▲</span> Live on production<span className="hc-anim hc-blink ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 bg-white/80" />
+          <span className="text-ember">▲</span> Live on production<span className="hc-anim hc-blink ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 bg-white/80" />
         </div>
       </div>
     </div>
@@ -142,7 +142,7 @@ function AgentChat() {
         Can I move my demo to Friday?
       </div>
       <div className="flex items-start gap-2">
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-black">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ember text-black">
           <Bot className="h-3.5 w-3.5" />
         </span>
         <div className="flex flex-col gap-1.5">
@@ -158,7 +158,7 @@ function AgentChat() {
         Perfect, thanks!
       </div>
       <div className="flex items-center gap-2">
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-black">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ember text-black">
           <Bot className="h-3.5 w-3.5" />
         </span>
         <div className="flex gap-1 rounded-2xl border border-white/10 bg-white/[0.06] px-3 py-2.5">
@@ -227,8 +227,8 @@ function SiteShot({ image, alt }: { image: string; alt: string }) {
 
 export const HERO_ITEMS: CarouselItem[] = [
   { id: 'automation', category: 'AI Automation', title: 'Lead-to-CRM pipeline', link: '/services', content: <AutomationFlow /> },
-  { id: 'saas', category: 'SaaS Product', title: 'Subscription analytics', link: '/services', content: <SaasDashboard /> },
-  { id: 'velora', category: 'E-Commerce Engineering', title: 'VÉLORA luxury commerce', link: '/work', fill: true, content: <SiteShot image="/images/VÉLORA Style Moves With You.webp" alt="VÉLORA luxury e-commerce build" /> },
+  { id: 'saas', category: 'SaaS Telemetry', title: 'STRATA Cloud Telemetry', link: '/concepts/saas-dashboard', content: <SaasDashboard /> },
+  { id: 'velora', category: 'Luxury Commerce', title: 'VÉLORA E-Commerce Drop', link: '/concepts/retail-ecommerce', fill: true, content: <SiteShot image="/images/VÉLORA Style Moves With You.webp" alt="VÉLORA luxury e-commerce build" /> },
   { id: 'code', category: 'Full-stack Engineering', title: 'API to production in minutes', link: '/services', content: <CodeDeploy /> },
   { id: 'agent', category: 'AI Agents', title: 'Support agent with real actions', link: '/services', content: <AgentChat /> },
   { id: 'shadow', category: 'Web Development', title: 'Shadow Garden portfolio', link: '/work', fill: true, content: <SiteShot image="/images/Shadow Garden Portfolio Interface.webp" alt="Shadow Garden portfolio website build" /> },

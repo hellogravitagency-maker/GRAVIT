@@ -24,3 +24,10 @@ ffmpeg.zip
 
 # Legal Drafts
 docs/legal-drafts/
+
+# graphify
+graphify-out/
+.graphifyignore
+
+# Codex
+.codex/

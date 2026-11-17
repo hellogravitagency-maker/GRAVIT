@@ -17,27 +17,28 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   children: React.ReactNode;
 }
 
+// Apple-neutral: soft fills, no outlines; colour only where it carries status meaning
 const variantStyles: Record<BadgeVariant, string> = {
-  default: 'bg-surface text-secondary border border-border-subtle',
-  outline: 'bg-transparent text-secondary border border-border',
-  ember: 'bg-[#FF6A39]/10 text-[#FF6A39] border border-[#FF6A39]/30 font-semibold',
-  live: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
-  beta: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
-  prototype: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20',
-  client: 'bg-surface text-primary border border-border font-medium',
-  product: 'bg-[#FF6A39]/15 text-[#FF6A39] border border-[#FF6A39]/30 font-medium',
-  opensource: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20',
+  default: 'bg-surface text-secondary',
+  outline: 'bg-transparent text-secondary ring-1 ring-inset ring-border',
+  ember: 'bg-ember/10 text-primary',
+  live: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  beta: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  prototype: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
+  client: 'bg-surface text-primary',
+  product: 'bg-primary text-background',
+  opensource: 'bg-purple-500/10 text-purple-700 dark:text-purple-400',
 };
 
 const dotColors: Record<BadgeVariant, string> = {
   default: 'bg-muted',
   outline: 'bg-secondary',
-  ember: 'bg-[#FF6A39]',
+  ember: 'bg-ember',
   live: 'bg-emerald-500',
   beta: 'bg-amber-500',
   prototype: 'bg-blue-500',
   client: 'bg-primary',
-  product: 'bg-[#FF6A39]',
+  product: 'bg-background',
   opensource: 'bg-purple-500',
 };
 
@@ -50,7 +51,7 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full select-none transition-colors ${variantStyles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 font-sans text-[12px] font-semibold tracking-[-0.005em] px-2.5 py-0.5 rounded-full select-none transition-colors ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {dot && (

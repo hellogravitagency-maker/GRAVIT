@@ -1,71 +1,71 @@
-# Design System: GRAVIT | Editorial Digital Studio
-**Project ID:** GRAVIT-main
+# Design System: GRAVIT | Digital Product Engineering Studio
+**Project ID:** GRAVIT-main  
+**Reference Document:** `src/index.css` & `AGENTS.md`
 
 ## 1. Design Philosophy
 **Less decoration. More intention.**
 
-GRAVIT operates at the intersection of editorial publishing, Swiss typography, and systems engineering. Every visual decision must be justified. If removing an element doesn't hurt the experience, it should be removed.
+GRAVIT operates at the intersection of editorial publishing, Apple clarity, Linear interface precision, and systems engineering. Every visual decision must be justified. If removing an element doesn't hurt the experience, it should be removed.
 
-**Tone:** Editorial Brutalism. Two tones only — never blend more than two.
-- Primary: Editorial / Structured
-- Secondary: Precision / Utilitarian
+**Tone:** Product-Led Precision & Editorial Resonance.
+- Primary: Structured / High Legibility
+- Secondary: Technical / Utilitarian
 
-**Differentiation Anchor:** "If this were screenshotted with the logo removed, a sophisticated design buyer would recognize it by its typographic scale, structural border language, and refusal to decorate."
+**Differentiation Anchor:** "If screenshotted with the logo removed, a sophisticated product buyer would recognize it by its balanced typographic scale, structural border language, disciplined surface alternation, and refusal to decorate."
 
-## 2. Color Palette & Roles
+---
 
-Light mode (default):
-* **Off-White (#F5F5F2) — `--app-background`:** Primary surface. Warm, not clinical.
-* **Surface White (#FFFFFF) — `--app-surface`:** Card and container backgrounds.
-* **Void Black (#0A0A0A) — `--app-text-primary`:** Primary text and structural elements.
-* **Field Gray (#666666) — `--app-text-secondary`:** Supporting text and metadata.
-* **Structural Gray (#D8D8D3) — `--app-border`:** All borders and dividers.
-* **Violet (#5B4BFF) — `--app-accent`:** One accent, used with restraint. CTAs, active states, hover reveals only.
+## 2. Color Palette & Surface Tokens
 
-**DO NOT USE:** Cyan gradients, glowing orbs, blur blobs, grain overlays, or any decorative color effect.
+### Brand Foundations
+* **Space (#0A0A0F) — `--gravit-space`:** Deep ground, dark mode foundation, primary dark surface.
+* **Canvas (#E9E8E1) — `--gravit-canvas`:** Warm Studio Canvas, secondary neutral surface, editorial warmth.
+* **Nova (#F8F8F0) — `--gravit-nova`:** Crisp Nova light ground, primary light mode surface.
+* **Ember (#FF6A39) — `--gravit-ember`:** Sharp Ember accent: CTAs, active states, focus rings, status pings.
 
-## 3. Typography Rules
+### Surface Alternation System
+Sections alternate purposefully between surface classes:
+- `.surface-nova`: Crisp light ground with calm clarity.
+- `.surface-canvas`: Warm tactile paper tone for capabilities and structured cards.
+- `.surface-space`: Technical obsidian tone for code windows, developer tools, and atelier CTAs.
 
-* **Display/Headings:** Large-scale, uppercase, tight tracking (`tracking-tighter`). Scale from `clamp(40px, 10vw, 130px)`. This IS the design.
-* **Body (`--font-sans` → Inter):** Clean, legible, secondary. Only for description text — not headlines.
-* **Metadata (`--font-mono` → Space Mono):** Used for numbers, indices, tags, labels, categories. Never for body paragraphs.
+**Ember Accent Rule:** Ember is an intentional accent—never apply it indiscriminately to every heading, border, and badge.
 
-**Scale Contract:**
-- Hero: `text-[14vw]` minimum
-- Section headings: `text-5xl` to `text-8xl`
-- Sub-labels: `text-xs font-mono uppercase tracking-widest`
+---
+
+## 3. Typography Hierarchy
+
+* **Primary Interface & Body (`--font-sans`):** **Geist** (optical sizing), with fallback to **Inter**. Configured with `text-wrap: balance` for headings and `text-wrap: pretty` for body paragraphs.
+* **Editorial Accent (`--font-serif`):** **Instrument Serif** italic. Used selectively for single focal words (e.g. *"clarity"*, *"software precision"*). Never use for entire headlines.
+* **Technical Metadata & Code (`--font-mono`):** **Space Mono**. Used for indices, status telemetry, technology tags, and SLA markers. Never for body paragraphs.
+
+---
 
 ## 4. Component Rules
 
-* **Buttons:** Sharp-edged rectangles. `bg-primary text-background` for primary; `border border-border` for secondary. Hover = `bg-accent`. No rounded-full buttons except in the Navbar pill.
-* **Cards:** Flat borders only (`border border-border`). No shadows. No glassmorphism. No rounded corners beyond `rounded-xl` inside dropdowns.
-* **Sections:** Full-width, `border-t border-border` as section dividers. No divider graphics, no decorative lines.
-* **Navigation:** Floating pill (`Navbar.tsx`) — this is the exception to the sharp-edge rule, justified because it is a floating element above the page grid.
+* **Buttons:** Solid rounded-full pills (`rounded-full`). `bg-primary text-background` for primary actions; `bg-[#FF6A39] text-white` for Ember CTAs; `border border-border text-primary` for secondary actions. Visible focus ring in Ember with 3px offset.
+* **Cards & Bento Tiles:** Clean structural borders (`border border-border-subtle`), subtle radii (`rounded-2xl` to `rounded-[28px]`), restrained hover elevations without noisy drop shadows.
+* **Navigation:** Floating pill (`Navbar.tsx`) with dynamic scroll-direction visibility (hides on scroll down past 150px, reveals on scroll up) and accessible mobile drawer with body scroll locking.
+* **Badges:** Standardized status indicators (`src/components/ui/Badge.tsx`) with animated radar pings for live deployments.
 
-## 5. Layout Principles
+---
 
-* **Grid:** 12-column, `max-w-[1800px] mx-auto`, `px-6 md:px-8 lg:px-12`
-* **Section rhythm:** `py-24 md:py-48` for primary sections, `py-24 md:py-32` for dense sections.
-* **Whitespace:** Generous. Space is structure, not emptiness.
-* **Asymmetry:** Use the 12-column grid asymmetrically. A 4/8 split or 3/9 split is preferred over 6/6.
+## 5. Motion Philosophy
 
-## 6. Motion Philosophy
+* **Lenis Smooth Scroll:** Synchronized with the GSAP ticker for 60fps momentum scrolling on desktop.
+* **GSAP SplitText:** Masked line-rises on headings; scrubbed word lighting in the manifesto section.
+* **Motion Guardrail:** All heavy pins and parallax scrolls are restricted to desktop (`≥768px`) and strictly respect `prefers-reduced-motion`.
+* **Side-Card Optimization:** In the 3D Hero Carousel, only the centered card animates; side cards pause CSS keyframes and desaturate (`grayscale(1) brightness(0.7)`).
 
-* One entrance animation per page. Max.
-* `duration: 0.9, ease: [0.16, 1, 0.3, 1]` — cinematic, not bouncy.
-* Hover states: `transition-colors` only. No scale, no translate, no blur.
-* Exception: List items with `→` reveal on hover (`opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0`) — this is purposeful.
-* **Forbidden:** Staggered animation on every element, scroll-triggered reveals on paragraphs, cursor effects, 3D decorations, particles, spinning objects.
+---
 
-## 7. Copy Standards (avoid-ai-writing)
+## 6. Copy Standards & Anti-Patterns
 
-**Banned phrases:**
-- "We build digital experiences"
-- "Transform your brand"
-- "Innovative solutions"
-- "Cutting-edge"
-- "Seamless"
-- "Leverage"
-- Any metric that cannot be verified ($X revenue generated, X% retention)
+**Forbidden:**
+- ❌ Automotive campaign imagery (e.g., Porsche GT3 RS) or irrelevant poster compositions.
+- ❌ Unverified claims, fake metrics, or fabricated client testimonials.
+- ❌ Dead links, inert cards, and fake buttons.
+- ❌ Clichéd buzzwords: "Transform your brand", "Innovative solutions", "Cutting-edge", "Seamless", "Leverage".
 
-**Preferred register:** Short, declarative, specific. Write as if every word costs money.
+**Preferred Register:**
+Short, declarative, specific, product-led. Write as if every word costs money.
