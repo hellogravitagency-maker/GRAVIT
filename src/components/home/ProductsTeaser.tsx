@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { PRODUCTS } from '../../config/products';
+import { WINDOWS_PRODUCTS } from '../../config/products';
 import { Tilt } from '../ui/Interactive';
 
 // Home band: GRAVIT's own apps. Two rows, no images — light enough for any phone.
@@ -13,7 +13,7 @@ export default function ProductsTeaser() {
           We ship our own apps too. <span className="text-secondary">Coming soon to Windows.</span>
         </h2>
         <ul className="mt-8 sm:mt-10 grid gap-3 sm:grid-cols-2">
-          {PRODUCTS.map((p, i) => (
+          {WINDOWS_PRODUCTS.map((p, i) => (
             <li key={p.slug} data-reveal style={{ '--i': i } as React.CSSProperties}>
               <Tilt className="h-full"><Link
                 to={`/products/${p.slug}`}

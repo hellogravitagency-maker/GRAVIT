@@ -16,6 +16,8 @@ const Footer = React.lazy(() => import('./components/Footer'));
 const StyleGuide = React.lazy(() => import('./pages/StyleGuide'));
 const Products = React.lazy(() => import('./pages/Products'));
 const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
+const Echo = React.lazy(() => import('./pages/Echo'));
+const EchoDownload = React.lazy(() => import('./pages/EchoDownload'));
 const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
 
 // Standalone Concept Websites
@@ -58,6 +60,10 @@ export default function App() {
               <Route path="/work" element={<PageTransition><Work /></PageTransition>} />
               <Route path="/work/:slug" element={<PageTransition><CaseStudy /></PageTransition>} />
               <Route path="/products" element={<PageTransition><Products /></PageTransition>} />
+              <Route path="/products/echo" element={<PageTransition><Echo /></PageTransition>} />
+              <Route path="/products/echo/download" element={<PageTransition><EchoDownload /></PageTransition>} />
+              <Route path="/echo" element={<PageTransition><Echo /></PageTransition>} />
+              <Route path="/download/echo" element={<PageTransition><EchoDownload /></PageTransition>} />
               <Route path="/products/:slug" element={<PageTransition><ProductDetail /></PageTransition>} />
               <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
               <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
