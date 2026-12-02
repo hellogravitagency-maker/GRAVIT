@@ -1,53 +1,78 @@
 const fs = require('fs');
-const svg = fs.readFileSync('public/favicon.svg', 'utf8');
-const { chromium } = require('playwright');
+const path = require('path');
+const sharp = require('sharp');
+
+const PUBLIC_DIR = path.resolve(__dirname, '../public');
+const SVG_PATH = path.join(PUBLIC_DIR, 'favicon.svg');
+
+/**
+ * Build a standard multi-size .ico file embedding PNG-encoded frames.
+ * Supported by all modern browsers, Windows, and search engine crawlers.
+ */
+function buildIco(frames) {
+  const headerSize = 6;
+  const dirEntrySize = 16;
+  const header = Buffer.alloc(headerSize);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type: 1 = icon
+  header.writeUInt16LE(frames.length, 4);
+
+  let offset = headerSize + frames.length * dirEntrySize;
+  const dirEntries = [];
+
+  for (const { size, buffer } of frames) {
+    const entry = Buffer.alloc(dirEntrySize);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0); // width
+    entry.writeUInt8(size >= 256 ? 0 : size, 1); // height
+    entry.writeUInt8(0, 2); // color palette
+    entry.writeUInt8(0, 3); // reserved
+    entry.writeUInt16LE(1, 4); // color planes
+    entry.writeUInt16LE(32, 6); // bits per pixel
+    entry.writeUInt32LE(buffer.length, 8); // image data size
+    entry.writeUInt32LE(offset, 12); // image data offset
+    dirEntries.push(entry);
+    offset += buffer.length;
+  }
+
+  return Buffer.concat([header, ...dirEntries, ...frames.map((f) => f.buffer)]);
+}
+
+async function renderPng(svgBuffer, size, { flatten = false } = {}) {
+  let pipeline = sharp(svgBuffer, { density: Math.max(300, Math.round((size / 200) * 72 * 4)) })
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
+
+  if (flatten) {
+    pipeline = pipeline.flatten({ background: '#0A0A0F' });
+  }
+
+  return pipeline.png({ compressionLevel: 9 }).toBuffer();
+}
 
 (async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
-  
-  // Create an HTML page with the SVG taking up the whole body, no margin
-  const html = `
-    <!DOCTYPE html>
-    <html>
-      <style>
-        body { margin: 0; padding: 0; background: transparent; }
-        svg { width: 192px; height: 192px; }
-      </style>
-      <body>${svg}</body>
-    </html>
-  `;
-  
-  await page.setContent(html);
-  
-  const element = await page.$('svg');
-  // 192x192
-  await element.screenshot({ path: 'public/favicon-192.png', omitBackground: true });
-  // 512x512
-  await page.evaluate(() => {
-    const svg = document.querySelector('svg');
-    svg.style.width = '512px';
-    svg.style.height = '512px';
-  });
-  await element.screenshot({ path: 'public/favicon-512.png', omitBackground: true });
-  // apple-touch-icon 180x180
-  // Note: apple touch icon often has a solid background. Let's make it solid black.
-  await page.evaluate(() => {
-    document.body.style.background = '#0A0A0F';
-    const svg = document.querySelector('svg');
-    svg.style.width = '180px';
-    svg.style.height = '180px';
-  });
-  await element.screenshot({ path: 'public/apple-touch-icon.png' });
-  
-  // Also 32x32 for normal icon
-  await page.evaluate(() => {
-    document.body.style.background = 'transparent';
-    const svg = document.querySelector('svg');
-    svg.style.width = '32px';
-    svg.style.height = '32px';
-  });
-  await element.screenshot({ path: 'public/favicon-32x32.png', omitBackground: true });
-  
-  await browser.close();
+  const svgBuffer = fs.readFileSync(SVG_PATH);
+
+  const outputs = [
+    { file: 'favicon-32x32.png', size: 32, flatten: false },
+    { file: 'favicon-48x48.png', size: 48, flatten: false },
+    { file: 'favicon-192.png', size: 192, flatten: false },
+    { file: 'favicon-512.png', size: 512, flatten: false },
+    { file: 'apple-touch-icon.png', size: 180, flatten: true },
+  ];
+
+  for (const { file, size, flatten } of outputs) {
+    const buf = await renderPng(svgBuffer, size, { flatten });
+    fs.writeFileSync(path.join(PUBLIC_DIR, file), buf);
+    console.log(`Generated ${file} (${size}x${size}, ${buf.length} bytes)`);
+  }
+
+  const icoSizes = [16, 32, 48];
+  const icoFrames = await Promise.all(
+    icoSizes.map(async (size) => ({
+      size,
+      buffer: await renderPng(svgBuffer, size),
+    }))
+  );
+  const icoBuffer = buildIco(icoFrames);
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.ico'), icoBuffer);
+  console.log(`Generated favicon.ico (${icoSizes.join(', ')}, ${icoBuffer.length} bytes)`);
 })();
