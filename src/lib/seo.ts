@@ -23,7 +23,7 @@ export function generateWebSiteSchema() {
       "@type": "Organization",
       "name": siteConfig.name,
       "url": siteConfig.siteUrl,
-      "logo": `${siteConfig.siteUrl}/favicon.svg`
+      "logo": `${siteConfig.siteUrl}/favicon-512.png`
     }
   };
 }
@@ -35,7 +35,7 @@ export function generateOrganizationSchema() {
     "name": siteConfig.name,
     "legalName": siteConfig.legalName,
     "url": siteConfig.siteUrl,
-    "logo": `${siteConfig.siteUrl}/favicon.svg`,
+    "logo": `${siteConfig.siteUrl}/favicon-512.png`,
     "description": siteConfig.description,
     "email": siteConfig.email,
     "sameAs": [

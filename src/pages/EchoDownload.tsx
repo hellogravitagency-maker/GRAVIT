@@ -84,12 +84,12 @@ export default function EchoDownload() {
             )}
 
             <div className="mt-6 border-t border-border-subtle pt-5 flex items-center justify-between gap-3">
-              <span className="truncate font-mono text-[12px] text-muted">SHA-256: {release.sha256}</span>
+              <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted">SHA-256: {release.sha256}</span>
               <button
                 type="button"
                 onClick={handleCopySha}
                 aria-label="Copy SHA-256 checksum"
-                className="shrink-0 inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-primary cursor-pointer"
+                className="shrink-0 inline-flex min-h-[34px] items-center gap-1 rounded-full bg-background px-3 py-1 text-[11px] font-medium text-primary hover:bg-surface-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
               >
                 {copiedSha ? <Check className="h-3 w-3 text-emerald-500" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
                 <span>{copiedSha ? 'Copied' : 'Copy'}</span>

@@ -132,44 +132,63 @@ export function DockMock({ interactive = true }: { interactive?: boolean }) {
 const ECHO_CYCLE_MS = 3800;
 const ECHO_SPRING = { type: 'spring' as const, stiffness: 280, damping: 28 };
 
-function useCompactViewport() {
-  const [compact, setCompact] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
-  );
+type EchoBreakpoint = 'xs' | 'sm' | 'md' | 'lg';
+
+function useEchoBreakpoint(): EchoBreakpoint {
+  const getBp = (): EchoBreakpoint => {
+    if (typeof window === 'undefined') return 'lg';
+    const w = window.innerWidth;
+    if (w < 400) return 'xs';
+    if (w < 640) return 'sm';
+    if (w < 1024) return 'md';
+    return 'lg';
+  };
+
+  const [bp, setBp] = useState<EchoBreakpoint>(getBp);
+
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const update = () => setCompact(mq.matches);
+    const update = () => setBp(getBp());
     update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
   }, []);
-  return compact;
+
+  return bp;
 }
 
 /** Single Android phone frame positioned inside the 3D cover-flow arc. */
 function EchoPhoneCard({
   screen,
   offset,
-  compact,
+  bp,
   reduceMotion,
   onSelect,
 }: {
   key?: string;
   screen: ProductScreen;
   offset: number;
-  compact: boolean;
+  bp: EchoBreakpoint;
   reduceMotion: boolean | null;
   onSelect: () => void;
 }) {
   const abs = Math.abs(offset);
   const isCenter = offset === 0;
-  const visible = abs <= 2;
+  // Show outer ±2 cards only on lg+ where there is >= 1024px horizontal runway
+  const maxVisibleOffset = bp === 'lg' ? 2 : 1;
+  const visible = abs <= maxVisibleOffset;
 
-  const x = compact
-    ? offset * 124
-    : abs === 2
-      ? offset * 172
-      : offset * 194;
+  const spreadStep =
+    bp === 'xs'
+      ? 100
+      : bp === 'sm'
+        ? 122
+        : bp === 'md'
+          ? 162
+          : abs === 2
+            ? 172
+            : 196;
+
+  const x = offset * spreadStep;
   const y = isCenter ? -4 : abs === 1 ? 8 : 18;
   const scale = isCenter ? 1 : abs === 1 ? 0.84 : 0.7;
   const rotateY = reduceMotion || isCenter ? 0 : offset * -18;
@@ -199,19 +218,19 @@ function EchoPhoneCard({
       }
       transition={reduceMotion ? { duration: 0 } : ECHO_SPRING}
       style={{ transformStyle: 'preserve-3d' }}
-      className={`absolute w-[162px] sm:w-[208px] rounded-[28px] sm:rounded-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember ${
+      className={`absolute w-[150px] min-[400px]:w-[170px] sm:w-[196px] lg:w-[216px] rounded-[26px] sm:rounded-[32px] lg:rounded-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember ${
         visible ? 'cursor-pointer' : 'pointer-events-none'
-      } ${abs === 2 ? 'hidden md:block' : ''}`}
+      } ${abs === 2 ? 'hidden lg:block' : ''}`}
     >
       <div
-        className={`relative rounded-[26px] sm:rounded-[32px] bg-[#0e0e11] p-[5px] sm:p-[6px] ring-1 transition-all duration-300 ${
+        className={`relative rounded-[24px] sm:rounded-[30px] lg:rounded-[32px] bg-[#0e0e11] p-[5px] sm:p-[6px] ring-1 transition-all duration-300 ${
           isCenter
             ? 'ring-black/25 dark:ring-white/25 shadow-[0_28px_60px_-14px_rgba(0,0,0,0.42),0_0_0_1px_rgba(255,255,255,0.06)_inset] dark:shadow-[0_32px_70px_-14px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.1)_inset]'
             : 'ring-black/10 dark:ring-white/12 shadow-[0_16px_36px_-14px_rgba(0,0,0,0.28)] brightness-[0.88] dark:brightness-[0.82]'
         }`}
       >
         <div className="mx-auto mb-[3px] h-[3px] w-[22px] rounded-full bg-white/15" aria-hidden="true" />
-        <div className="relative aspect-[9/20] overflow-hidden rounded-[21px] sm:rounded-[26px] bg-black">
+        <div className="relative aspect-[9/20] overflow-hidden rounded-[19px] sm:rounded-[24px] lg:rounded-[26px] bg-black">
           <img
             src={screen.src}
             alt={screen.alt}
@@ -261,7 +280,7 @@ function EchoScreenListPopover({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
       transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute bottom-full left-1/2 z-30 mb-3 w-full max-w-[560px] -translate-x-1/2 rounded-[22px] border border-black/[0.08] dark:border-white/[0.14] bg-background/95 dark:bg-[#141417]/95 p-2.5 backdrop-blur-2xl shadow-[0_24px_60px_-16px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.85)]"
+      className="absolute bottom-full left-1/2 z-30 mb-3 w-[calc(100vw-2rem)] sm:w-full max-w-[580px] max-h-[54dvh] overflow-y-auto -translate-x-1/2 rounded-[22px] border border-black/[0.08] dark:border-white/[0.14] bg-background/95 dark:bg-[#141417]/95 p-2.5 backdrop-blur-2xl shadow-[0_24px_60px_-16px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_70px_-16px_rgba(0,0,0,0.85)]"
     >
       <div className="flex items-center justify-between px-2 pb-2">
         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
@@ -270,7 +289,7 @@ function EchoScreenListPopover({
         <button
           type="button"
           onClick={onClose}
-          className="text-[12px] font-medium text-secondary hover:text-primary px-2 py-0.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+          className="min-h-[32px] text-[12px] font-medium text-secondary hover:text-primary px-2.5 py-1 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
         >
           Done
         </button>
@@ -293,7 +312,7 @@ function EchoScreenListPopover({
               aria-selected={selected}
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(idx)}
-              className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember ${
+              className={`flex min-h-[48px] items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember ${
                 selected
                   ? 'bg-primary text-background'
                   : 'bg-surface/70 text-primary hover:bg-surface-hover'
@@ -354,7 +373,7 @@ function EchoFloatingDock({
   onToggleInfo: () => void;
 }) {
   const iconBtn =
-    'tap grid h-9 w-9 shrink-0 place-items-center rounded-full text-primary/80 hover:text-primary hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember';
+    'tap grid h-10 w-10 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-full text-primary/80 hover:text-primary hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember';
 
   const activeUtilityBtn =
     'bg-black/[0.08] dark:bg-white/[0.14] text-primary';
@@ -369,7 +388,7 @@ function EchoFloatingDock({
         onClick={onTogglePlay}
         aria-label={isPlaying ? 'Pause auto-cycle' : 'Auto-cycle screens'}
         aria-pressed={isPlaying}
-        className="tap grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-background hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+        className="tap grid h-10 w-10 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-full bg-primary text-background hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
       >
         {isPlaying ? (
           <Pause className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -502,7 +521,7 @@ export function EchoMock({
   const tabsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const pointerStartX = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
-  const compact = useCompactViewport();
+  const bp = useEchoBreakpoint();
   const tabGroupId = useId();
 
   const total = ECHO_SCREENS.length;
@@ -637,7 +656,7 @@ export function EchoMock({
             </span>
           </div>
 
-          <div className="flex items-center gap-1" role="group" aria-label="Quick screen jump">
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0" role="group" aria-label="Quick screen jump">
             {ECHO_SCREENS.map((screen, idx) => {
               const selected = idx === active;
               return (
@@ -647,12 +666,12 @@ export function EchoMock({
                   onClick={() => setActive(idx)}
                   aria-label={`Show ${screen.label}`}
                   aria-pressed={selected}
-                  className="grid h-6 place-items-center px-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-full"
+                  className="grid h-8 min-w-[14px] place-items-center px-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember rounded-full"
                 >
                   <span
                     className={`block h-1.5 rounded-full transition-all duration-300 ${
                       selected
-                        ? 'w-5 bg-primary'
+                        ? 'w-4 sm:w-5 bg-primary'
                         : 'w-1.5 bg-black/15 dark:bg-white/20 hover:bg-black/35 dark:hover:bg-white/40'
                     }`}
                   />
@@ -674,15 +693,15 @@ export function EchoMock({
             pointerStartX.current = null;
           }}
           style={{
-            maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+            maskImage: 'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
           }}
-          className="relative z-10 flex h-[410px] sm:h-[520px] w-full items-center justify-center overflow-hidden touch-pan-y select-none [perspective:1200px]"
+          className="relative z-10 flex h-[380px] min-[400px]:h-[430px] sm:h-[490px] lg:h-[540px] w-full items-center justify-center overflow-hidden touch-pan-y select-none [perspective:1200px]"
         >
           {/* Ambient stage pedestal shadow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-5 h-10 w-[260px] sm:w-[340px] rounded-full bg-black/15 dark:bg-black/75 blur-2xl"
+            className="pointer-events-none absolute bottom-5 h-10 w-[220px] sm:w-[320px] rounded-full bg-black/15 dark:bg-black/75 blur-2xl"
           />
 
           {ECHO_SCREENS.map((screen, idx) => (
@@ -690,7 +709,7 @@ export function EchoMock({
               key={screen.id}
               screen={screen}
               offset={getOffset(idx)}
-              compact={compact}
+              bp={bp}
               reduceMotion={reduceMotion}
               onSelect={() => setActive(idx)}
             />
@@ -708,10 +727,10 @@ export function EchoMock({
               transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 overflow-hidden"
             >
-              <div className="mx-auto max-w-lg pb-4 text-center">
-                <h2 className="text-[19px] sm:text-[22px] font-semibold tracking-[-0.02em] text-primary">
+              <div className="mx-auto max-w-lg px-2 pb-4 text-center">
+                <h3 className="text-[18px] sm:text-[21px] font-semibold tracking-[-0.02em] text-primary">
                   {current.title ?? current.label}
-                </h2>
+                </h3>
                 {current.caption && (
                   <p className="mt-1 text-[13px] sm:text-[14px] leading-[1.45] text-secondary">
                     {current.caption}

@@ -12,6 +12,7 @@ import WhatWeDo from './home/WhatWeDo';
 // Long, image/animation-heavy sections are desktop-only and lazy: phones never download them.
 // Desktop work showcase is lazy: phones get the lighter MobileWork carousel instead.
 const WorkShowcase = lazy(() => import('./home/WorkShowcase'));
+const EchoShowcase = lazy(() => import('./home/EchoShowcase'));
 
 const DESKTOP = '(min-width: 768px)';
 function useIsDesktop() {
@@ -88,7 +89,25 @@ export default function Home() {
         <DeviceHero />
       </section>
 
-      {desktop ? <Suspense fallback={<div className="h-[1200px]" />}><WorkShowcase /></Suspense> : <MobileWork />}
+      {desktop ? (
+        <Suspense fallback={<div className="h-[900px]" />}>
+          <WorkShowcase section="clients" />
+        </Suspense>
+      ) : (
+        <MobileWork section="clients" />
+      )}
+
+      <Suspense fallback={<div className="surface-canvas h-[560px]" aria-hidden="true" />}>
+        <EchoShowcase />
+      </Suspense>
+
+      {desktop ? (
+        <Suspense fallback={<div className="h-[720px]" />}>
+          <WorkShowcase section="concepts" />
+        </Suspense>
+      ) : (
+        <MobileWork section="concepts" />
+      )}
 
       <WhatWeDo />
 

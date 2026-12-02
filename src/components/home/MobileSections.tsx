@@ -42,65 +42,94 @@ export function MobileHeroShot() {
 }
 
 /** Work: real client sites as live phone mockups, then concept demos — both swipeable. */
-export function MobileWork() {
+export function MobileWork({ section = 'all' }: { section?: 'all' | 'clients' | 'concepts' }) {
   const live = SHOWCASE.filter((s) => s.kind === 'Live client site');
+  const showClients = section !== 'concepts';
+  const showConcepts = section !== 'clients';
+  const padClass =
+    section === 'clients' ? 'pt-14 pb-12' : section === 'concepts' ? 'py-12' : 'py-14';
+
   return (
-    <section className="py-14" aria-labelledby="m-work">
-      <div className="px-5" data-reveal>
-        <p className="eyebrow mb-2">Our work</p>
-        <h2 id="m-work" className="display-section text-primary">Client work</h2>
-      </div>
+    <section
+      className={padClass}
+      aria-labelledby={showClients ? 'm-work' : 'm-concepts'}
+    >
+      {showClients && (
+        <>
+          <div className="px-5" data-reveal>
+            <p className="eyebrow mb-2">Our work</p>
+            <h2 id="m-work" className="display-section text-primary">Client work</h2>
+          </div>
 
-      <SwipeRow
-        className="mt-8"
-        label="Live client websites"
-        items={live}
-        slideClass="w-[64%]"
-        render={(s, i, active) => {
-          const c = clients.find((x) => x.link === s.href);
-          return (
-            <a href={s.href} target="_blank" rel="noopener noreferrer" className="block">
-              <Tilt className="mx-auto w-[86%]">
-                <PhoneFrame src={shot(s.slug, 'phone')} alt={`${s.name} website on a phone`} live={active} eager={i === 0} />
+          <SwipeRow
+            className="mt-8"
+            label="Live client websites"
+            items={live}
+            slideClass="w-[64%]"
+            render={(s, i, active) => {
+              const c = clients.find((x) => x.link === s.href);
+              return (
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="block">
+                  <Tilt className="mx-auto w-[86%]">
+                    <PhoneFrame src={shot(s.slug, 'phone')} alt={`${s.name} website on a phone`} live={active} eager={i === 0} />
+                  </Tilt>
+                  <span className="mt-4 block text-center text-[12px] font-semibold text-secondary">{c?.tag ?? s.kind}</span>
+                  <span className="block text-center text-[19px] font-semibold tracking-[-0.018em] text-primary">{s.name}</span>
+                  <span className="link-chevron mt-1 flex justify-center text-[14px]">Visit live site</span>
+                </a>
+              );
+            }}
+          />
+        </>
+      )}
+
+      {showConcepts && (
+        <>
+          <div className={`${showClients ? 'mt-12' : ''} px-5 flex items-baseline justify-between gap-4`}>
+            <div>
+              {!showClients && <p className="eyebrow mb-1">Concept demos</p>}
+              <h2
+                id={!showClients ? 'm-concepts' : undefined}
+                className="text-[22px] font-semibold tracking-[-0.02em] text-primary"
+              >
+                {showClients ? 'Concept demos' : 'Working demos for six industries'}
+              </h2>
+              {!showClients && (
+                <p className="mt-1 text-[14px] text-secondary">
+                  Open one and click around. They are our own builds, not client sites.
+                </p>
+              )}
+            </div>
+            <Link to="/work" className="link-chevron shrink-0 text-[14px]">See all</Link>
+          </div>
+          <SwipeRow
+            className="mt-4"
+            label="Concept demo websites"
+            items={concepts}
+            slideClass="w-[78%]"
+            render={(p) => (
+              <Tilt>
+                <Link to={p.route} className="tap block overflow-hidden rounded-[20px] bg-surface">
+                  <img
+                    src={thumb(p.image)}
+                    alt={`${p.brandName} concept website`}
+                    width={400}
+                    height={250}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                  <span className="block p-4">
+                    <span className="block text-[12px] font-semibold text-secondary">{p.categoryTag}</span>
+                    <span className="block text-[17px] font-semibold tracking-[-0.016em] text-primary">{p.brandName}</span>
+                    <span className="block text-[13px] text-secondary">{p.industry}</span>
+                  </span>
+                </Link>
               </Tilt>
-              <span className="mt-4 block text-center text-[12px] font-semibold text-secondary">{c?.tag ?? s.kind}</span>
-              <span className="block text-center text-[19px] font-semibold tracking-[-0.018em] text-primary">{s.name}</span>
-              <span className="link-chevron mt-1 flex justify-center text-[14px]">Visit live site</span>
-            </a>
-          );
-        }}
-      />
-
-      <div className="mt-12 px-5 flex items-baseline justify-between">
-        <h3 className="text-[19px] font-semibold tracking-[-0.018em] text-primary">Concept demos</h3>
-        <Link to="/work" className="link-chevron text-[14px]">See all</Link>
-      </div>
-      <SwipeRow
-        className="mt-4"
-        label="Concept demo websites"
-        items={concepts}
-        slideClass="w-[78%]"
-        render={(p) => (
-          <Tilt>
-            <Link to={p.route} className="tap block overflow-hidden rounded-[20px] bg-surface">
-              <img
-                src={thumb(p.image)}
-                alt={`${p.brandName} concept website`}
-                width={400}
-                height={250}
-                loading="lazy"
-                decoding="async"
-                className="aspect-[16/10] w-full object-cover"
-              />
-              <span className="block p-4">
-                <span className="block text-[12px] font-semibold text-secondary">{p.categoryTag}</span>
-                <span className="block text-[17px] font-semibold tracking-[-0.016em] text-primary">{p.brandName}</span>
-                <span className="block text-[13px] text-secondary">{p.industry}</span>
-              </span>
-            </Link>
-          </Tilt>
-        )}
-      />
+            )}
+          />
+        </>
+      )}
     </section>
   );
 }
