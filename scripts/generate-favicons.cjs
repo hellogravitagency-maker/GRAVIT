@@ -6,8 +6,55 @@ const PUBLIC_DIR = path.resolve(__dirname, '../public');
 const SVG_PATH = path.join(PUBLIC_DIR, 'favicon.svg');
 
 /**
- * Build a standard multi-size .ico file embedding PNG-encoded frames.
- * Supported by all modern browsers, Windows, and search engine crawlers.
+ * Encode raw RGBA pixels (top-down) into a 32-bit BGRA ICO DIB frame
+ * (BITMAPINFOHEADER + bottom-up BGRA XOR mask + 1-bpp AND mask).
+ * Universal ICO format supported by all legacy and modern decoders.
+ */
+function buildDibFrame(rgbaBuffer, size) {
+  const headerSize = 40;
+  const xorSize = size * size * 4;
+  const andRowBytes = Math.ceil(size / 32) * 4;
+  const andSize = andRowBytes * size;
+  const dib = Buffer.alloc(headerSize + xorSize + andSize, 0);
+
+  dib.writeUInt32LE(headerSize, 0);      // biSize
+  dib.writeInt32LE(size, 4);             // biWidth
+  dib.writeInt32LE(size * 2, 8);         // biHeight (XOR + AND)
+  dib.writeUInt16LE(1, 12);              // biPlanes
+  dib.writeUInt16LE(32, 14);             // biBitCount
+  dib.writeUInt32LE(0, 16);              // biCompression (BI_RGB)
+  dib.writeUInt32LE(xorSize + andSize, 20); // biSizeImage
+
+  const xorOffset = headerSize;
+  const andOffset = headerSize + xorSize;
+
+  for (let y = 0; y < size; y++) {
+    const srcRow = size - 1 - y; // DIB rows are bottom-up
+    for (let x = 0; x < size; x++) {
+      const srcIdx = (srcRow * size + x) * 4;
+      const dstIdx = xorOffset + (y * size + x) * 4;
+      const r = rgbaBuffer[srcIdx];
+      const g = rgbaBuffer[srcIdx + 1];
+      const b = rgbaBuffer[srcIdx + 2];
+      const a = rgbaBuffer[srcIdx + 3];
+
+      dib[dstIdx] = b;
+      dib[dstIdx + 1] = g;
+      dib[dstIdx + 2] = r;
+      dib[dstIdx + 3] = a;
+
+      if (a === 0) {
+        const byteIdx = andOffset + y * andRowBytes + (x >> 3);
+        dib[byteIdx] |= 0x80 >> (x & 7);
+      }
+    }
+  }
+
+  return dib;
+}
+
+/**
+ * Build a standard multi-size .ico file from DIB-encoded frames.
  */
 function buildIco(frames) {
   const headerSize = 6;
@@ -48,12 +95,23 @@ async function renderPng(svgBuffer, size, { flatten = false } = {}) {
   return pipeline.png({ compressionLevel: 9 }).toBuffer();
 }
 
+async function renderIcoFrame(svgBuffer, size) {
+  const rgba = await sharp(svgBuffer, { density: Math.max(300, Math.round((size / 200) * 72 * 4)) })
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .ensureAlpha()
+    .raw()
+    .toBuffer();
+
+  return buildDibFrame(rgba, size);
+}
+
 (async () => {
   const svgBuffer = fs.readFileSync(SVG_PATH);
 
   const outputs = [
     { file: 'favicon-32x32.png', size: 32, flatten: false },
     { file: 'favicon-48x48.png', size: 48, flatten: false },
+    { file: 'favicon-96x96.png', size: 96, flatten: false },
     { file: 'favicon-192.png', size: 192, flatten: false },
     { file: 'favicon-512.png', size: 512, flatten: false },
     { file: 'apple-touch-icon.png', size: 180, flatten: true },
@@ -69,7 +127,7 @@ async function renderPng(svgBuffer, size, { flatten = false } = {}) {
   const icoFrames = await Promise.all(
     icoSizes.map(async (size) => ({
       size,
-      buffer: await renderPng(svgBuffer, size),
+      buffer: await renderIcoFrame(svgBuffer, size),
     }))
   );
   const icoBuffer = buildIco(icoFrames);
