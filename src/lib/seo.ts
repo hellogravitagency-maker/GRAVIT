@@ -95,7 +95,7 @@ export function generateArticleSchema(
     "headline": title,
     "description": description,
     "url": getCanonicalUrl(url),
-    "image": image || `${siteConfig.siteUrl}/og-image.jpg`,
+    "image": image || `${siteConfig.siteUrl}/og-image.jpg?v=2`,
     "datePublished": datePublished || "2026-01-01",
     "author": {
       "@type": "Organization",

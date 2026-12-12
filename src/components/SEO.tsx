@@ -20,7 +20,7 @@ export default function SEO({
  description = siteConfig.description, 
  type = "website", 
  name = siteConfig.name, 
- image = `${siteConfig.siteUrl}/og-image.png`, 
+ image = `${siteConfig.siteUrl}/og-image.jpg?v=2`, 
  url,
  path = "/",
  jsonLd,
