@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { PHONE_DISPLAY, whatsappLink } from '../config/products';
 
 // Original GRAVIT floating pill nav (restored). Products link kept from the redesign.
 const NAV_LINKS = [
@@ -12,7 +13,7 @@ const NAV_LINKS = [
   { label: 'About', href: '/about' },
 ];
 
-const WHATSAPP_URL = 'https://wa.me/919390009700?text=Hi%20GRAVIT%2C%20I%20would%20like%20to%20discuss%20a%20project.';
+const WHATSAPP_URL = whatsappLink('Hi GRAVIT, I would like to discuss a project.');
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -216,7 +217,7 @@ export default function Navbar() {
                 </span>
                 <div className="flex flex-col text-left">
                   <span className="text-xs font-semibold leading-tight">Chat on WhatsApp</span>
-                  <span className="text-[11px] font-mono text-muted">+91 93900 09700</span>
+                  <span className="text-[11px] font-mono text-muted">{PHONE_DISPLAY}</span>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">

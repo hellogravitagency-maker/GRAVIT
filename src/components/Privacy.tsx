@@ -15,7 +15,7 @@ export default function Privacy() {
 
  <h2>01 / Who We Are</h2>
  <p>
- GRAVIT is a digital design and web development agency based in Bangalore, Karnataka, India, founded by Mokshagna Theja and Ravi Manohar. You can reach us at <code>hello@gravit.agency</code> or through our intake forms.
+ GRAVIT is a digital design and web development agency based in Bangalore, Karnataka, India. You can reach us at <code>hello@gravit.agency</code> or through our intake forms.
  </p>
 
  <h2>02 / Information We Collect</h2>
@@ -76,8 +76,9 @@ export default function Privacy() {
 
  <h2>11 / Grievance Officer & Contact</h2>
  <p>
- Name: Mokshagna Theja / Ravi Manohar<br/>
+ Entity: GRAVIT<br/>
  Email: hello@gravit.agency<br/>
+ Phone / WhatsApp: +91 95425 04358<br/>
  Address: GRAVIT, Bangalore, Karnataka, India<br/><br/>
  For any privacy question or complaint, please write to the above and we'll respond within a reasonable time.
  </p>

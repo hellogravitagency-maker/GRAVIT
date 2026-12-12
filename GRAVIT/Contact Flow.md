@@ -9,4 +9,4 @@ Back: [[00 GRAVIT Map]]
   2. A Web3Forms email (`https://api.web3forms.com/submit`), sent only if `VITE_WEB3FORMS_ACCESS_KEY` is set.
 - Fields: name, institution, role, email, phone (`countryCode + phone`), institutionType, needs, budget, project, source.
 
-**WhatsApp widget:** `components/ChatWidget.tsx` is a fixed bottom-right link to `wa.me/919390009700` with a prefilled message. There is no chat logic.
+**WhatsApp widget:** `components/ChatWidget.tsx` is a fixed bottom-right link to `wa.me/919542504358` with a prefilled message. There is no chat logic.

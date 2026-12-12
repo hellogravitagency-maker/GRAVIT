@@ -32,8 +32,8 @@ export interface Product {
   faq: { q: string; a: string }[];
 }
 
-export const WHATSAPP_NUMBER = '919390009700';
-export const PHONE_DISPLAY = '+91 93900 09700';
+export const WHATSAPP_NUMBER = '919542504358';
+export const PHONE_DISPLAY = '+91 95425 04358';
 
 export const whatsappLink = (message: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

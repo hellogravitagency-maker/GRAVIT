@@ -229,13 +229,13 @@ export default function InexStudio(): React.JSX.Element {
 
           <div className="flex items-center gap-4 text-[11px] font-mono">
             <a
-              href="https://wa.me/919390009700?text=Hello%20INEX%20Studio%2C%20I%20am%20interested%20in%20commissioning%20a%20production%20project."
+              href="https://wa.me/919542504358?text=Hello%20INEX%20Studio%2C%20I%20am%20interested%20in%20commissioning%20a%20production%20project."
               target="_blank"
               rel="noopener noreferrer"
               className="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1 font-medium"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>WhatsApp: +91 93900 09700</span>
+              <span>WhatsApp: +91 95425 04358</span>
             </a>
             <span className="text-white/20">·</span>
             <Link
@@ -830,25 +830,25 @@ export default function InexStudio(): React.JSX.Element {
 
               <div className="space-y-3 mb-6">
                 <a
-                  href="https://wa.me/919390009700?text=Hello%20INEX%20Studio%2C%20I%20want%20to%20discuss%20a%20commercial%20production%20project."
+                  href="https://wa.me/919542504358?text=Hello%20INEX%20Studio%2C%20I%20want%20to%20discuss%20a%20commercial%20production%20project."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/15 transition-colors flex items-center justify-between text-emerald-400"
                 >
                   <div className="flex items-center gap-3">
                     <MessageSquare size={16} />
-                    <span className="text-xs font-mono">WhatsApp (+91 93900 09700)</span>
+                    <span className="text-xs font-mono">WhatsApp (+91 95425 04358)</span>
                   </div>
                   <ArrowUpRight size={14} />
                 </a>
 
                 <a
-                  href="tel:+919390009700"
+                  href="tel:+919542504358"
                   className="p-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] transition-colors flex items-center justify-between text-white/80"
                 >
                   <div className="flex items-center gap-3">
                     <Phone size={16} />
-                    <span className="text-xs font-mono">+91 93900 09700</span>
+                    <span className="text-xs font-mono">+91 95425 04358</span>
                   </div>
                   <ArrowUpRight size={14} />
                 </a>

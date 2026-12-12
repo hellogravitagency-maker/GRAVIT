@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
-import { Linkedin, Instagram } from 'lucide-react';
+import { Linkedin } from 'lucide-react';
+import { PHONE_DISPLAY, whatsappLink } from '../config/products';
 
 const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -25,8 +26,8 @@ type SubState = 'idle' | 'sending' | 'done' | 'error';
 const linkCls = 'text-secondary hover:text-primary text-sm transition-colors duration-300';
 const headCls = 'text-[11px] font-mono text-muted uppercase tracking-[0.1em] font-semibold mb-1';
 const iconBtn = 'w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-secondary hover:text-primary hover:bg-white/10 transition-all duration-300 backdrop-blur-sm active:scale-95';
-const WA_UPDATES = 'https://wa.me/919390009700?text=Hi%20GRAVIT%2C%20please%20add%20me%20to%20your%20updates.';
-const WA_PROJECT = 'https://wa.me/919390009700?text=Hi%20GRAVIT%2C%20I%20would%20like%20to%20discuss%20a%20project.';
+const WA_UPDATES = whatsappLink('Hi GRAVIT, please add me to your updates.');
+const WA_PROJECT = whatsappLink('Hi GRAVIT, I would like to discuss a project.');
 
 // Original GRAVIT glass footer (restored). Links point at the current pages.
 export default function Footer() {
@@ -155,13 +156,12 @@ export default function Footer() {
               </div>
 
               <div className="flex items-center flex-wrap justify-center gap-2.5 sm:gap-3">
-                <a href={WA_PROJECT} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (+91 93900 09700)" className="h-10 px-3.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2 text-primary hover:bg-emerald-500/20 transition-all duration-300 backdrop-blur-sm active:scale-95">
+                <a href={WA_PROJECT} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp (${PHONE_DISPLAY})`} className="h-10 px-3.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2 text-primary hover:bg-emerald-500/20 transition-all duration-300 backdrop-blur-sm active:scale-95">
                   <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                  <span className="text-xs font-mono font-medium">+91 93900 09700</span>
+                  <span className="text-xs font-mono font-medium">{PHONE_DISPLAY}</span>
                 </a>
                 <a href="https://www.linkedin.com/in/gravit-agency-235943427" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={iconBtn}><Linkedin className="w-4 h-4" /></a>
                 <a href="https://x.com/gravit_agency" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" className={iconBtn}><XIcon className="w-4 h-4" /></a>
-                <a href="https://www.instagram.com/gravit_agency/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={iconBtn}><Instagram className="w-4 h-4" /></a>
                 <a href="https://discord.com/users/gravit.agency_92986" title="Discord: gravit.agency_92986" target="_blank" rel="noopener noreferrer" aria-label="Discord" className={iconBtn}><DiscordIcon className="w-4 h-4" /></a>
               </div>
             </div>

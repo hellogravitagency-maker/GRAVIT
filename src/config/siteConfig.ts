@@ -24,7 +24,6 @@ export interface SiteConfig {
     medium: string;
     dev: string;
     discord: string;
-    instagram: string;
   };
   navigation: {
     main: { label: string; href: string }[];
@@ -48,8 +47,7 @@ export const siteConfig: SiteConfig = {
     linkedin: "https://www.linkedin.com/in/gravit-agency-235943427",
     medium: "https://medium.com/@hellogravit.agency",
     dev: "https://dev.to/gravit_agency_7b1d6e18903",
-    discord: "https://discord.gg/gravit",
-    instagram: "https://instagram.com/gravit_agency"
+    discord: "https://discord.gg/gravit"
   },
   navigation: {
     main: [

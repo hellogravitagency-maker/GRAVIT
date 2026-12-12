@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
+import { whatsappLink } from '../config/products';
 
 // Closing call-to-action panel shared by Home, Work, Services and About; grows in via .gsap-zoom.
 export default function CtaPanel() {
@@ -22,7 +23,7 @@ export default function CtaPanel() {
         <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
           <Link to="/contact" className="btn-pill-primary">Start a project</Link>
           <a
-            href="https://wa.me/919390009700?text=Hi%20GRAVIT%2C%20I%20would%20like%20to%20discuss%20a%20project."
+            href={whatsappLink('Hi GRAVIT, I would like to discuss a project.')}
             target="_blank"
             rel="noopener noreferrer"
             className="link-chevron"
