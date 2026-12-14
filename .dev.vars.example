@@ -1,0 +1,6 @@
+# Local Cloudflare Workers secrets (copy to .dev.vars for local wrangler / vite dev; never commit .dev.vars)
+ADMIN_SESSION_SECRET=replace-with-a-long-random-32-plus-char-secret
+# Optional first-run bootstrap admin credentials (can also complete setup via /admin/login UI)
+# ADMIN_BOOTSTRAP_NAME=GRAVIT Administrator
+# ADMIN_BOOTSTRAP_EMAIL=admin@gravit.agency
+# ADMIN_BOOTSTRAP_PASSWORD=replace-with-strong-password

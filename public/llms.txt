@@ -6,6 +6,8 @@ Tagline: We build what others imagine.
 - Homepage: https://gravit.agency/
 - Selected Work: https://gravit.agency/work
 - Engineering Services: https://gravit.agency/services
+- Internships & Credential Verification: https://gravit.agency/internships
+- Verify Student Certificate: https://gravit.agency/verify
 - Studio & Ethos: https://gravit.agency/about
 - Project Inquiries: https://gravit.agency/contact
 

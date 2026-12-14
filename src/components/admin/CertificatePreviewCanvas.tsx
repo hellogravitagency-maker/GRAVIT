@@ -1,0 +1,317 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { QrCode } from 'lucide-react';
+import type {
+  CertificateRenderPayload,
+  CertificateTemplateRecord,
+  TemplateFieldConfig,
+} from '../../lib/certificateTypes';
+import { parseFieldConfiguration } from '../../lib/certificateTypes';
+import {
+  CERTIFICATE_FONT_CSS_MAP,
+  generateQrAssets,
+  renderPdfUrlToDataUrl,
+  resolveFieldText,
+} from '../../lib/certificatePdf';
+
+interface CertificatePreviewCanvasProps {
+  template: CertificateTemplateRecord;
+  payload: CertificateRenderPayload;
+  fieldsOverride?: TemplateFieldConfig[];
+  editable?: boolean;
+  selectedFieldId?: string | null;
+  onSelectField?: (id: string) => void;
+  onUpdateField?: (id: string, patch: Partial<TemplateFieldConfig>) => void;
+  className?: string;
+}
+
+const FONT_CSS_MAP = CERTIFICATE_FONT_CSS_MAP;
+
+export default function CertificatePreviewCanvas({
+  template,
+  payload,
+  fieldsOverride,
+  editable = false,
+  selectedFieldId = null,
+  onSelectField,
+  onUpdateField,
+  className = '',
+}: CertificatePreviewCanvasProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [bgPreviewUrl, setBgPreviewUrl] = useState<string>(template.template_file_url);
+  const [qrUrl, setQrUrl] = useState<string>('');
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+
+  const dragOriginRef = useRef<{
+    id: string;
+    startClientX: number;
+    startClientY: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+
+  const fields = fieldsOverride ?? parseFieldConfiguration(template.field_configuration);
+
+  // Maintain responsive visual scale relative to template native dimensions
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0) {
+        setScale(rect.width / template.canvas_width);
+      }
+    };
+
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [template.canvas_width]);
+
+  // Convert PDF templates to crisp preview PNG data URL; use direct URL for SVG/PNG/JPG
+  useEffect(() => {
+    let cancelled = false;
+    if (template.file_type === 'pdf') {
+      renderPdfUrlToDataUrl(template.template_file_url)
+        .then((res) => {
+          if (!cancelled) setBgPreviewUrl(res.dataUrl);
+        })
+        .catch(() => {
+          if (!cancelled) setBgPreviewUrl('');
+        });
+    } else {
+      setBgPreviewUrl(template.template_file_url);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [template.file_type, template.template_file_url]);
+
+  // Live QR preview reflecting payload.verify_url
+  useEffect(() => {
+    let cancelled = false;
+    if (!payload.verify_url) return;
+    generateQrAssets(payload.verify_url)
+      .then((res) => {
+        if (!cancelled) setQrUrl(res.qrDataUrl);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [payload.verify_url]);
+
+  // Pointer drag-and-drop handlers when editable=true
+  useEffect(() => {
+    if (!editable) return;
+
+    const onPointerMove = (e: PointerEvent) => {
+      const origin = dragOriginRef.current;
+      if (!origin || !onUpdateField) return;
+      const dx = (e.clientX - origin.startClientX) / (scale || 1);
+      const dy = (e.clientY - origin.startClientY) / (scale || 1);
+
+      const nextX = Math.max(
+        0,
+        Math.min(template.canvas_width - 20, Math.round(origin.startX + dx))
+      );
+      const nextY = Math.max(
+        0,
+        Math.min(template.canvas_height - 20, Math.round(origin.startY + dy))
+      );
+      onUpdateField(origin.id, { x: nextX, y: nextY });
+    };
+
+    const onPointerUp = () => {
+      dragOriginRef.current = null;
+      setDraggingId(null);
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    };
+  }, [editable, onUpdateField, scale, template.canvas_height, template.canvas_width]);
+
+  return (
+    <div
+      ref={containerRef}
+      style={{
+        aspectRatio: `${template.canvas_width} / ${template.canvas_height}`,
+      }}
+      className={`relative w-full overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm select-none ${className}`}
+    >
+      {/* Scaled fixed-coordinate stage matching template.canvas_width x template.canvas_height */}
+      <div
+        style={{
+          width: template.canvas_width,
+          height: template.canvas_height,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }}
+        className="relative bg-white"
+      >
+        {bgPreviewUrl && (
+          <img
+            src={bgPreviewUrl}
+            alt={template.template_name}
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-fill pointer-events-none"
+          />
+        )}
+
+        {/* Center alignment guide while dragging */}
+        {editable && draggingId && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-blue-500/40"
+          />
+        )}
+
+        {fields.map((field) => {
+          if (!field.visible) return null;
+          const isSelected = editable && selectedFieldId === field.id;
+
+          if (field.type === 'qr') {
+            const qrHeight = field.height ?? field.width;
+            return (
+              <div
+                key={field.id}
+                onPointerDown={(e) => {
+                  if (!editable) return;
+                  e.stopPropagation();
+                  onSelectField?.(field.id);
+                  dragOriginRef.current = {
+                    id: field.id,
+                    startClientX: e.clientX,
+                    startClientY: e.clientY,
+                    startX: field.x,
+                    startY: field.y,
+                  };
+                  setDraggingId(field.id);
+                }}
+                style={{
+                  left: field.x,
+                  top: field.y,
+                  width: field.width,
+                }}
+                className={`absolute flex flex-col items-center ${
+                  editable
+                    ? `cursor-move rounded-lg ${
+                        isSelected
+                          ? 'ring-2 ring-blue-600 bg-blue-500/5'
+                          : 'hover:ring-1 hover:ring-blue-400'
+                      }`
+                    : ''
+                }`}
+              >
+                <div
+                  style={{
+                    width: field.width,
+                    height: qrHeight,
+                    padding: Math.max(4, Math.round(field.width * 0.075)),
+                  }}
+                  className="bg-white border border-zinc-300 rounded-lg flex items-center justify-center shadow-2xs"
+                >
+                  {qrUrl ? (
+                    <img
+                      src={qrUrl}
+                      alt="Verification QR"
+                      draggable={false}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <QrCode className="w-10 h-10 text-zinc-400" />
+                  )}
+                </div>
+                {field.templateText !== '' && (
+                  <span
+                    style={{
+                      fontFamily: FONT_CSS_MAP.Inter,
+                      fontSize: field.fontSize || 12,
+                      color: field.color || '#52525B',
+                    }}
+                    className="mt-1.5 font-medium whitespace-nowrap"
+                  >
+                    {field.templateText || 'Scan to Verify'}
+                  </span>
+                )}
+              </div>
+            );
+          }
+
+          const displayText = resolveFieldText(field, payload);
+          const rotation = field.rotation || 0;
+
+          return (
+            <div
+              key={field.id}
+              onPointerDown={(e) => {
+                if (!editable) return;
+                e.stopPropagation();
+                onSelectField?.(field.id);
+                dragOriginRef.current = {
+                  id: field.id,
+                  startClientX: e.clientX,
+                  startClientY: e.clientY,
+                  startX: field.x,
+                  startY: field.y,
+                };
+                setDraggingId(field.id);
+              }}
+              style={{
+                left: field.x,
+                top: field.y,
+                width: field.width,
+                transform: rotation ? `rotate(${rotation}deg)` : undefined,
+                transformOrigin: '0 0',
+                fontFamily: FONT_CSS_MAP[field.fontFamily] || FONT_CSS_MAP.Inter,
+                fontSize: field.fontSize,
+                fontWeight: field.fontWeight,
+                fontStyle: field.fontStyle,
+                color: field.color,
+                textAlign: field.align,
+                lineHeight: field.type === 'multiline' ? 1.42 : 1.15,
+              }}
+              className={`absolute ${
+                editable
+                  ? `cursor-move rounded px-1 -mx-1 ${
+                      isSelected
+                        ? 'ring-2 ring-blue-600 bg-blue-500/5'
+                        : 'hover:ring-1 hover:ring-blue-400'
+                    }`
+                  : ''
+              }`}
+            >
+              <div className={field.type === 'multiline' ? 'whitespace-pre-wrap' : 'whitespace-nowrap'}>
+                {displayText || (editable ? `[${field.label}]` : '')}
+              </div>
+              {field.underline && (
+                <div
+                  style={{
+                    backgroundColor: field.color || '#111111',
+                    width: '62%',
+                    marginLeft:
+                      field.align === 'center'
+                        ? 'auto'
+                        : field.align === 'right'
+                          ? 'auto'
+                          : '0',
+                    marginRight: field.align === 'center' ? 'auto' : '0',
+                  }}
+                  className="mt-2 h-[2px]"
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

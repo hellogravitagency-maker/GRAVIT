@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { Linkedin } from 'lucide-react';
-import { PHONE_DISPLAY, whatsappLink } from '../config/products';
+import { whatsappLink } from '../config/products';
 
 const XIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -119,6 +119,9 @@ export default function Footer() {
                   <Link to="/work" className={linkCls}>Work</Link>
                   <Link to="/services" className={linkCls}>Services</Link>
                   <Link to="/products" className={linkCls}>Products</Link>
+                  <Link to="/internships" className={linkCls}>Internships</Link>
+                  <Link to="/verify" className={linkCls}>Verify Credential</Link>
+                  <Link to="/admin" className={linkCls}>Admin Login</Link>
                   <Link to="/about" className={linkCls}>About</Link>
                   <Link to="/inex" className={linkCls}>INEX Studio</Link>
                   <Link to="/contact" className={linkCls}>Initiate Project</Link>
@@ -156,9 +159,8 @@ export default function Footer() {
               </div>
 
               <div className="flex items-center flex-wrap justify-center gap-2.5 sm:gap-3">
-                <a href={WA_PROJECT} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp (${PHONE_DISPLAY})`} className="h-10 px-3.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2 text-primary hover:bg-emerald-500/20 transition-all duration-300 backdrop-blur-sm active:scale-95">
-                  <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                  <span className="text-xs font-mono font-medium">{PHONE_DISPLAY}</span>
+                <a href={WA_PROJECT} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="Chat on WhatsApp" className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-[#25D366] hover:bg-emerald-500/20 transition-all duration-300 backdrop-blur-sm active:scale-95">
+                  <WhatsAppIcon className="w-4 h-4" />
                 </a>
                 <a href="https://www.linkedin.com/in/gravit-agency-235943427" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={iconBtn}><Linkedin className="w-4 h-4" /></a>
                 <a href="https://x.com/gravit_agency" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" className={iconBtn}><XIcon className="w-4 h-4" /></a>

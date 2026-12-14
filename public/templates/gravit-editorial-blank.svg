@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <!-- Dark panel gradients -->
+    <linearGradient id="darkBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A0A0D" />
+      <stop offset="48%" stop-color="#17171C" />
+      <stop offset="100%" stop-color="#07070A" />
+    </linearGradient>
+    <linearGradient id="darkRibbonBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#111116" />
+      <stop offset="50%" stop-color="#2D2D34" />
+      <stop offset="100%" stop-color="#121217" />
+    </linearGradient>
+    <linearGradient id="silverMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="28%" stop-color="#B8B8C0" />
+      <stop offset="55%" stop-color="#606068" />
+      <stop offset="80%" stop-color="#ECECF0" />
+      <stop offset="100%" stop-color="#8A8A94" />
+    </linearGradient>
+    <linearGradient id="silverStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAFAFC" />
+      <stop offset="50%" stop-color="#8E8E98" />
+      <stop offset="100%" stop-color="#E4E4EA" />
+    </linearGradient>
+    <radialGradient id="sealCore" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#2A2A32" />
+      <stop offset="100%" stop-color="#0D0D11" />
+    </radialGradient>
+
+    <!-- Top-right developer artwork gradients -->
+    <radialGradient id="artGlowPeach" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF7A45" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#FF7A45" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="artGlowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="artGlowPurple" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="codeWin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312E81" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <linearGradient id="dbCyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+    <linearGradient id="imgCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="miniUi" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF2FF" />
+      <stop offset="100%" stop-color="#C7D2FE" />
+    </linearGradient>
+
+    <clipPath id="leftSidebarClip">
+      <rect x="0" y="0" width="362" height="900" />
+    </clipPath>
+  </defs>
+
+  <!-- Right Pure White Background -->
+  <rect x="0" y="0" width="1200" height="900" fill="#FFFFFF" />
+
+  <!-- Left Dark Geometric Sidebar -->
+  <g clip-path="url(#leftSidebarClip)">
+    <rect x="0" y="0" width="362" height="900" fill="url(#darkBg)" />
+
+    <!-- Subtle faceted polygon overlay -->
+    <polygon points="0,0 362,0 362,210 215,90 0,210" fill="#FFFFFF" fill-opacity="0.025" />
+    <polygon points="215,90 362,210 250,355 120,255" fill="#FFFFFF" fill-opacity="0.03" />
+    <polygon points="0,380 250,355 362,560 0,680" fill="#000000" fill-opacity="0.24" />
+    <polygon points="180,620 362,480 362,900 40,900" fill="#FFFFFF" fill-opacity="0.02" />
+
+    <!-- Horizontal metallic band behind seal -->
+    <rect x="0" y="206" width="175" height="36" fill="url(#darkRibbonBar)" opacity="0.85" />
+    <line x1="0" y1="206" x2="175" y2="206" stroke="url(#silverStroke)" stroke-width="0.9" stroke-opacity="0.55" />
+    <line x1="0" y1="242" x2="175" y2="242" stroke="url(#silverStroke)" stroke-width="0.9" stroke-opacity="0.35" />
+
+    <!-- Geometric circuit lines -->
+    <polyline points="205,0 320,115 362,115" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.48" />
+    <polyline points="222,224 316,130 362,130" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.35" />
+    <polyline points="236,248 318,324 252,390 252,616 322,684 322,900" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-opacity="0.52" />
+    <polyline points="362,474 282,554 282,642" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.22" />
+
+    <!-- Bottom-right metallic diagonal stripes -->
+    <g transform="translate(292, 650)">
+      <polygon points="0,34 70,-16 70,-6 0,44" fill="url(#silverMetal)" opacity="0.9" />
+      <polygon points="0,62 70,12 70,26 0,76" fill="url(#silverMetal)" opacity="0.72" />
+      <polygon points="16,86 70,48 70,56 16,94" fill="url(#silverMetal)" opacity="0.45" />
+    </g>
+
+    <!-- Bottom-left sawtooth notch accent -->
+    <polygon points="0,680 46,706 0,732" fill="#050507" />
+    <polygon points="0,732 46,758 0,784" fill="#050507" />
+    <polygon points="0,784 46,810 0,836" fill="#050507" />
+
+    <!-- Metallic Rosette Seal & Ribbons -->
+    <g transform="translate(181, 224)">
+      <!-- Left & Right Ribbons -->
+      <polygon points="-40,56 -16,56 -48,136 -66,116 -86,128" fill="#141418" stroke="url(#silverStroke)" stroke-width="2.2" />
+      <polygon points="40,56 16,56 48,136 66,116 86,128" fill="#141418" stroke="url(#silverStroke)" stroke-width="2.2" />
+
+      <!-- Scalloped Silver Outer Medal (24-point starburst) -->
+      <path d="M0,-82 L10,-77 L21,-80 L29,-72 L41,-72 L47,-62 L58,-58 L61,-47 L71,-41 L71,-29 L79,-21 L76,-10 L82,0 L76,10 L79,21 L71,29 L71,41 L61,47 L58,58 L47,62 L41,72 L29,72 L21,80 L10,77 L0,82 L-10,77 L-21,80 L-29,72 L-41,72 L-47,62 L-58,58 L-61,47 L-71,41 L-71,29 L-79,21 L-76,10 L-82,0 L-76,-10 L-79,-21 L-71,-29 L-71,-41 L-61,-47 L-58,-58 L-47,-62 L-41,-72 L-29,-72 L-21,-80 L-10,-77 Z" fill="url(#silverMetal)" />
+
+      <!-- Inner Seal Rings -->
+      <circle cx="0" cy="0" r="61" fill="#18181D" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.7" />
+      <circle cx="0" cy="0" r="54" fill="url(#sealCore)" stroke="url(#silverStroke)" stroke-width="1.4" />
+      <circle cx="0" cy="0" r="35" fill="none" stroke="#FFFFFF" stroke-width="0.9" stroke-opacity="0.45" />
+
+      <!-- Top & Bottom Micro Stars -->
+      <g fill="#F4F4F5" opacity="0.92">
+        <circle cx="0" cy="-44" r="2.1" />
+        <circle cx="-13" cy="-42" r="1.9" />
+        <circle cx="13" cy="-42" r="1.9" />
+        <circle cx="-25" cy="-36" r="1.7" />
+        <circle cx="25" cy="-36" r="1.7" />
+        <circle cx="0" cy="44" r="2.1" />
+        <circle cx="-13" cy="42" r="1.9" />
+        <circle cx="13" cy="42" r="1.9" />
+        <circle cx="-25" cy="36" r="1.7" />
+        <circle cx="25" cy="36" r="1.7" />
+      </g>
+
+      <!-- Center GRAVIT G Mark -->
+      <g transform="translate(-22, -22) scale(0.22)">
+        <path d="M138 55 A55 55 0 1 0 138 145" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+        <line x1="138" y1="100" x2="102" y2="100" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+      </g>
+    </g>
+
+    <!-- Vertical Static Title inside Dark Panel -->
+    <g transform="translate(154, 792) rotate(-90)">
+      <text x="0" y="0" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="43" font-weight="300" letter-spacing="3.5">CERTIFICATE</text>
+      <text x="0" y="49" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="2.2">OF INTERNSHIP</text>
+    </g>
+
+    <!-- Bottom vertical accent tick under dynamic course slot -->
+    <line x1="234" y1="792" x2="234" y2="834" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.85" />
+  </g>
+
+  <!-- Crisp border separating left sidebar & white canvas -->
+  <line x1="362" y1="0" x2="362" y2="900" stroke="#E4E4E7" stroke-width="1" />
+
+  <!-- Top-Left Brand Lockup on White Canvas -->
+  <g transform="translate(466, 86)">
+    <g transform="translate(-4, -2) scale(0.21)">
+      <path d="M138 55 A55 55 0 1 0 138 145" fill="none" stroke="#111111" stroke-width="18" stroke-linecap="round" />
+      <line x1="138" y1="100" x2="102" y2="100" stroke="#111111" stroke-width="18" stroke-linecap="round" />
+    </g>
+    <text x="42" y="29" fill="#111111" font-family="Inter, system-ui, sans-serif" font-size="29" font-weight="700" letter-spacing="0.8">GRAVIT</text>
+    <text x="2" y="68" fill="#18181B" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0.9">INTERNSHIP COMPLETION CERTIFICATE</text>
+  </g>
+
+  <!-- Top-Right Modern Tech & Code Artwork -->
+  <g transform="translate(888, 52)">
+    <!-- Soft ambient glows -->
+    <circle cx="88" cy="138" r="82" fill="url(#artGlowPeach)" />
+    <circle cx="182" cy="70" r="68" fill="url(#artGlowBlue)" />
+    <circle cx="184" cy="170" r="78" fill="url(#artGlowPurple)" />
+
+    <!-- Cloud accent -->
+    <path d="M40,94 C26,94 16,84 16,71 C16,60 24,50 34,48 C38,34 51,25 66,25 C84,25 99,38 101,55 C112,57 120,66 120,77 C120,87 112,94 102,94 Z" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.2" opacity="0.92" />
+
+    <!-- Main Code Editor Window -->
+    <g transform="translate(56, 48)">
+      <rect x="0" y="0" width="152" height="114" rx="14" fill="url(#codeWin)" />
+      <!-- Window chrome -->
+      <circle cx="18" cy="15" r="3.4" fill="#FB7185" />
+      <circle cx="29" cy="15" r="3.4" fill="#FBBF24" />
+      <circle cx="40" cy="15" r="3.4" fill="#34D399" />
+      <!-- Top code badge -->
+      <rect x="11" y="27" width="38" height="22" rx="6" fill="#FB923C" />
+      <text x="30" y="42" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">&lt;/&gt;</text>
+      <!-- Code syntax lines -->
+      <rect x="60" y="34" width="34" height="5" rx="2.5" fill="#A5B4FC" />
+      <rect x="99" y="34" width="38" height="5" rx="2.5" fill="#F472B6" />
+      <rect x="60" y="48" width="56" height="5" rx="2.5" fill="#38BDF8" />
+      <rect x="22" y="64" width="44" height="5" rx="2.5" fill="#34D399" />
+      <rect x="72" y="64" width="60" height="5" rx="2.5" fill="#C7D2FE" opacity="0.85" />
+      <rect x="22" y="78" width="68" height="5" rx="2.5" fill="#FBBF24" />
+      <rect x="96" y="78" width="32" height="5" rx="2.5" fill="#818CF8" />
+      <rect x="22" y="92" width="48" height="5" rx="2.5" fill="#38BDF8" />
+      <rect x="76" y="92" width="42" height="5" rx="2.5" fill="#F472B6" />
+    </g>
+
+    <!-- Floating Image Card (Top Right) -->
+    <g transform="translate(174, 24)">
+      <rect x="0" y="0" width="60" height="44" rx="9" fill="url(#imgCard)" />
+      <circle cx="17" cy="15" r="4.5" fill="#FEF08A" />
+      <polygon points="10,36 26,20 38,31 46,24 52,36" fill="#E0F2FE" opacity="0.92" />
+    </g>
+
+    <!-- Floating Database Cylinder (Bottom Left) -->
+    <g transform="translate(26, 128)">
+      <rect x="0" y="10" width="52" height="48" rx="10" fill="url(#dbCyl)" />
+      <ellipse cx="26" cy="10" rx="26" ry="9" fill="#FDBA74" />
+      <path d="M0,26 Q26,35 52,26" fill="none" stroke="#FFF7ED" stroke-width="2" opacity="0.7" />
+      <path d="M0,41 Q26,50 52,41" fill="none" stroke="#FFF7ED" stroke-width="2" opacity="0.7" />
+    </g>
+
+    <!-- Floating Mini Dashboard Card (Bottom Right) -->
+    <g transform="translate(148, 134)">
+      <rect x="0" y="0" width="82" height="62" rx="12" fill="url(#miniUi)" stroke="#FFFFFF" stroke-width="2" />
+      <rect x="12" y="13" width="16" height="16" rx="4" fill="#6366F1" />
+      <rect x="34" y="15" width="36" height="4.5" rx="2.2" fill="#818CF8" />
+      <rect x="34" y="23" width="24" height="4" rx="2" fill="#A5B4FC" />
+      <rect x="12" y="38" width="26" height="12" rx="4" fill="#F59E0B" opacity="0.88" />
+      <rect x="44" y="38" width="26" height="12" rx="4" fill="#3B82F6" opacity="0.85" />
+    </g>
+
+    <!-- Floating </> badge -->
+    <text x="234" y="96" fill="#475569" font-family="monospace" font-size="14" font-weight="700">&lt;/&gt;</text>
+  </g>
+</svg>

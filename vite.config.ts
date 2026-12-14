@@ -1,3 +1,4 @@
+import { cloudflare } from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
@@ -18,7 +19,7 @@ const deferCssPlugin = () => {
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), deferCssPlugin()],
+    plugins: [react(), tailwindcss(), cloudflare(), deferCssPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -26,7 +27,7 @@ export default defineConfig(() => {
       },
     },
     esbuild: {
-      drop: ['console', 'debugger'],
+      drop: ['debugger'],
     },
     server: {
       port: 3000,

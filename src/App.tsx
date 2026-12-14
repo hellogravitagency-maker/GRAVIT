@@ -19,6 +19,9 @@ const ProductDetail = React.lazy(() => import('./pages/ProductDetail'));
 const Echo = React.lazy(() => import('./pages/Echo'));
 const EchoDownload = React.lazy(() => import('./pages/EchoDownload'));
 const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
+const Internships = React.lazy(() => import('./pages/Internships'));
+const InternshipApply = React.lazy(() => import('./pages/InternshipApply'));
+const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard'));
 
 // Standalone Concept Websites
 const RealEstateConcept = React.lazy(() => import('./pages/concepts/RealEstateConcept'));
@@ -41,7 +44,8 @@ export default function App() {
   useReveal();
   const isConceptMode = location.pathname.startsWith('/concepts/');
   const isInexMode = location.pathname.startsWith('/inex');
-  const hideGlobalChrome = isConceptMode || isInexMode;
+  const isAdminMode = location.pathname.startsWith('/admin');
+  const hideGlobalChrome = isConceptMode || isInexMode || isAdminMode;
 
   return (
     <>
@@ -65,6 +69,17 @@ export default function App() {
               <Route path="/echo" element={<PageTransition><Echo /></PageTransition>} />
               <Route path="/download/echo" element={<PageTransition><EchoDownload /></PageTransition>} />
               <Route path="/products/:slug" element={<PageTransition><ProductDetail /></PageTransition>} />
+              <Route path="/internships" element={<PageTransition><Internships /></PageTransition>} />
+              <Route path="/internships/apply" element={<PageTransition><InternshipApply /></PageTransition>} />
+              <Route path="/internships/apply/:slug" element={<PageTransition><InternshipApply /></PageTransition>} />
+              <Route path="/internships/verify" element={<PageTransition><Internships mode="verify" /></PageTransition>} />
+              <Route path="/verify" element={<PageTransition><Internships mode="verify" /></PageTransition>} />
+              <Route path="/verify/:certificateId" element={<PageTransition><Internships mode="verify" /></PageTransition>} />
+              <Route path="/certificate/:certificateId" element={<PageTransition><Internships mode="verify" /></PageTransition>} />
+              <Route path="/certificates/:certificateId" element={<PageTransition><Internships mode="verify" /></PageTransition>} />
+              <Route path="/internships.html" element={<Navigate to="/internships" replace />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/*" element={<AdminDashboard />} />
               <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
               <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
               <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />

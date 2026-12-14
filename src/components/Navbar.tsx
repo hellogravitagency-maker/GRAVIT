@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { label: 'Work', href: '/work' },
   { label: 'Services', href: '/services' },
   { label: 'Products', href: '/products' },
+  { label: 'Internships', href: '/internships' },
   { label: 'About', href: '/about' },
 ];
 
@@ -20,7 +21,13 @@ export default function Navbar() {
   const [isVisible, setIsVisible] = useState(true);
   const location = useLocation();
 
-  const isActive = (href: string) => (href === '/' ? location.pathname === '/' : location.pathname.startsWith(href));
+  const isActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    if (href === '/internships') {
+      return location.pathname.startsWith('/internships') || location.pathname.startsWith('/verify');
+    }
+    return location.pathname.startsWith(href);
+  };
 
   // Close the menu on route change
   useEffect(() => { setMobileMenuOpen(false); }, [location.pathname]);
