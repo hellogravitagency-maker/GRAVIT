@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { HonoAppEnv } from '../types';
 import { requireAdmin, writeAuditLog } from '../auth';
 import { buildCertificateId, generateUuid } from '../crypto';
+import { deleteAsset, getAsset, putAsset } from '../storage';
 import {
   COURSE_CERTIFICATE_SPECS,
   buildCourseTemplateFields,
@@ -76,7 +77,7 @@ adminRoutes.get('/stats', async (c) => {
   });
 });
 
-// ── R2 Asset Streaming (Protected Admin) ─────────────────────────────────
+// ── KV Asset Streaming (Protected Admin) ─────────────────────────────────
 adminRoutes.get('/assets/*', async (c) => {
   const prefix = '/api/admin/assets/';
   const path = new URL(c.req.url).pathname;
@@ -85,21 +86,17 @@ adminRoutes.get('/assets/*', async (c) => {
     return c.json({ error: 'Asset key missing' }, 400);
   }
 
-  const obj = await c.env.CERTS_BUCKET.get(key);
+  const obj = await getAsset(c.env, key);
   if (!obj) {
     return c.json({ error: 'Asset not found' }, 404);
   }
 
-  const headers = new Headers();
-  obj.writeHttpMetadata(headers);
-  if (!headers.get('Content-Type')) {
-    if (key.endsWith('.pdf')) headers.set('Content-Type', 'application/pdf');
-    else if (key.endsWith('.png')) headers.set('Content-Type', 'image/png');
-    else if (key.endsWith('.jpg') || key.endsWith('.jpeg')) headers.set('Content-Type', 'image/jpeg');
-    else if (key.endsWith('.svg')) headers.set('Content-Type', 'image/svg+xml');
-  }
-  headers.set('Cache-Control', 'private, max-age=3600');
-  return new Response(obj.body, { headers });
+  return new Response(obj.body, {
+    headers: {
+      'Content-Type': obj.contentType,
+      'Cache-Control': 'private, max-age=3600',
+    },
+  });
 });
 
 // ── Certificate Templates Management ─────────────────────────────────────
@@ -263,9 +260,7 @@ adminRoutes.post('/templates/upload', async (c) => {
           ? 'image/jpeg'
           : 'image/svg+xml';
 
-  await c.env.CERTS_BUCKET.put(key, bytes, {
-    httpMetadata: { contentType },
-  });
+  await putAsset(c.env, key, bytes, contentType);
 
   c.executionCtx.waitUntil(
     writeAuditLog(c.env.DB, admin.id, admin.email, 'template_file_uploaded', 'template_file', key, {
@@ -1101,19 +1096,11 @@ adminRoutes.post('/certificates', async (c) => {
   const qrKey = `qrcodes/${certCode}.png`;
 
   const uploads: Array<Promise<unknown>> = [
-    c.env.CERTS_BUCKET.put(pdfKey, await pdfFile.arrayBuffer(), {
-      httpMetadata: { contentType: 'application/pdf' },
-    }),
-    c.env.CERTS_BUCKET.put(qrKey, await qrFile.arrayBuffer(), {
-      httpMetadata: { contentType: 'image/png' },
-    }),
+    putAsset(c.env, pdfKey, await pdfFile.arrayBuffer(), 'application/pdf'),
+    putAsset(c.env, qrKey, await qrFile.arrayBuffer(), 'image/png'),
   ];
   if (pngFile instanceof File) {
-    uploads.push(
-      c.env.CERTS_BUCKET.put(pngKey, await pngFile.arrayBuffer(), {
-        httpMetadata: { contentType: 'image/png' },
-      })
-    );
+    uploads.push(putAsset(c.env, pngKey, await pngFile.arrayBuffer(), 'image/png'));
   }
   await Promise.all(uploads);
 
@@ -1169,9 +1156,9 @@ adminRoutes.post('/certificates', async (c) => {
   } catch (dbErr) {
     c.executionCtx.waitUntil(
       Promise.all([
-        c.env.CERTS_BUCKET.delete(pdfKey),
-        c.env.CERTS_BUCKET.delete(qrKey),
-        ...(pngFile instanceof File ? [c.env.CERTS_BUCKET.delete(pngKey)] : []),
+        deleteAsset(c.env, pdfKey),
+        deleteAsset(c.env, qrKey),
+        ...(pngFile instanceof File ? [deleteAsset(c.env, pngKey)] : []),
       ])
     );
     throw dbErr;
@@ -1269,7 +1256,7 @@ adminRoutes.get('/certificates/:id/pdf', async (c) => {
     return c.json({ error: 'PDF not found' }, 404);
   }
 
-  const obj = await c.env.CERTS_BUCKET.get(row.pdf_key);
+  const obj = await getAsset(c.env, row.pdf_key);
   if (!obj) {
     return c.json({ error: 'PDF object missing from storage' }, 404);
   }
@@ -1296,7 +1283,7 @@ adminRoutes.get('/certificates/:id/png', async (c) => {
     return c.json({ error: 'Certificate not found' }, 404);
   }
 
-  const obj = await c.env.CERTS_BUCKET.get(`certificates/${row.certificate_id}.png`);
+  const obj = await getAsset(c.env, `certificates/${row.certificate_id}.png`);
   if (!obj) {
     return c.json({ error: 'PNG not available for this certificate' }, 404);
   }
@@ -1323,7 +1310,7 @@ adminRoutes.get('/certificates/:id/qr', async (c) => {
     return c.json({ error: 'QR image not found' }, 404);
   }
 
-  const obj = await c.env.CERTS_BUCKET.get(row.qr_key);
+  const obj = await getAsset(c.env, row.qr_key);
   if (!obj) {
     return c.json({ error: 'QR object missing from storage' }, 404);
   }

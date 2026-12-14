@@ -4,7 +4,7 @@
 - **Frontend**: React 19 + TypeScript + Tailwind CSS v4 (`@cloudflare/vite-plugin` + Vite 6)
 - **Worker API**: Cloudflare Workers (`src/worker/index.ts`) using Hono v5 + Web Crypto PBKDF2-SHA256 authentication
 - **Database**: Cloudflare D1 (`gravit-certificates-db`) with SQL migrations in `migrations/`
-- **Storage**: Cloudflare R2 (`gravit-certificates` bucket) for uploaded PNG/JPG/SVG/PDF templates, finalized PDFs, and QR PNGs
+- **Storage**: Cloudflare Workers KV (`CERTS_KV` / `gravit_certificates_kv`) + D1 `asset_index` for uploaded PNG/JPG/SVG/PDF templates, finalized PDFs/PNGs, and QR PNGs (card-free Cloudflare Free tier alternative to R2)
 
 ---
 
@@ -20,7 +20,7 @@
    ADMIN_SESSION_SECRET=replace-with-a-random-64-char-hex-string
    ```
 
-3. Start local Vite + Cloudflare Workers runtime (with local D1 & R2):
+3. Start local Vite + Cloudflare Workers runtime (with local D1 & KV):
    ```bash
    npm run dev
    ```
@@ -31,12 +31,12 @@
 
 ## Production Cloudflare Deployment
 
-1. Create the remote D1 database and R2 bucket:
+1. Create the remote D1 database and Workers KV namespace:
    ```bash
    npx wrangler d1 create gravit-certificates-db
-   npx wrangler r2 bucket create gravit-certificates
+   npx wrangler kv namespace create gravit_certificates_kv
    ```
-   Copy the returned `database_id` into `wrangler.jsonc` under `d1_databases[0].database_id`.
+   Copy the returned `database_id` and KV `id` into `wrangler.jsonc`.
 
 2. Apply remote D1 migrations:
    ```bash

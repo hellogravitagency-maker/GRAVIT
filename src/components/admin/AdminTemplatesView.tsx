@@ -242,7 +242,7 @@ export default function AdminTemplatesView() {
       setUploadCourseId('');
       await loadData();
       openEditor(created.template);
-      setNotice('Uploaded template stored in R2. Drag fields to match your layout and save.');
+      setNotice('Uploaded template stored in Cloudflare KV. Drag fields to match your layout and save.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Template upload failed');
     } finally {

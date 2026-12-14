@@ -349,7 +349,7 @@ export default function AdminCertificatesView({
                       <button
                         type="button"
                         onClick={() => setPreviewCert(cert)}
-                        title="Preview from R2"
+                        title="Preview Certificate"
                         className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
                       >
                         <Eye className="w-3 h-3" />

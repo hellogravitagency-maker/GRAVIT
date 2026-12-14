@@ -16,10 +16,10 @@
       "migrations_dir": "./migrations"
     }
   ],
-  "r2_buckets": [
+  "kv_namespaces": [
     {
-      "binding": "CERTS_BUCKET",
-      "bucket_name": "gravit-certificates"
+      "binding": "CERTS_KV",
+      "id": "2db9828724614c1cb795d9c0b6a4a5f9"
     }
   ],
   "vars": {

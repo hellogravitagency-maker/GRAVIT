@@ -299,12 +299,12 @@ export default function CertificateVerifier({
               </div>
             </div>
 
-            {/* Online Certificate Visual Render from Cloudflare R2 */}
+            {/* Online Certificate Visual Render from Cloudflare Storage */}
             {(r2PreviewLoading || r2PreviewUrl) && (
               <div className="bg-surface border-b border-border-subtle p-4 sm:p-6">
                 {r2PreviewLoading ? (
                   <div className="aspect-[4/3] rounded-xl border border-border-subtle bg-background flex items-center justify-center text-xs font-mono text-secondary">
-                    Loading certificate from R2 storage…
+                    Loading certificate preview…
                   </div>
                 ) : (
                   <img

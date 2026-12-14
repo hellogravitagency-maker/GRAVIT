@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { HonoAppEnv } from '../types';
 import { checkRateLimit, generateUuid } from '../crypto';
+import { getAsset, hasAsset } from '../storage';
 
 export const publicRoutes = new Hono<HonoAppEnv>();
 
@@ -108,9 +109,9 @@ publicRoutes.get('/verify/:certificate_id', async (c) => {
     logVerification(c.env.DB, row.certificate_id, rawId, 'VERIFIED', source, userAgent)
   );
 
-  const [pdfHead, pngHead] = await Promise.all([
-    row.pdf_key ? c.env.CERTS_BUCKET.head(row.pdf_key) : Promise.resolve(null),
-    c.env.CERTS_BUCKET.head(`certificates/${row.certificate_id}.png`),
+  const [pdfAvailable, pngAvailable] = await Promise.all([
+    row.pdf_key ? hasAsset(c.env, row.pdf_key) : Promise.resolve(false),
+    hasAsset(c.env, `certificates/${row.certificate_id}.png`),
   ]);
 
   const encodedId = encodeURIComponent(row.certificate_id);
@@ -129,16 +130,16 @@ publicRoutes.get('/verify/:certificate_id', async (c) => {
       issuing_organization: 'GRAVIT',
       roll_number: row.show_roll_number === 1 ? row.roll_number : undefined,
       grade: row.show_grade === 1 ? row.grade : undefined,
-      pdf_download_url: pdfHead
+      pdf_download_url: pdfAvailable
         ? `/api/public/certificates/${encodedId}/pdf`
         : undefined,
-      pdf_view_url: pdfHead
+      pdf_view_url: pdfAvailable
         ? `/api/public/certificates/${encodedId}/pdf?view=1`
         : undefined,
-      image_url: pngHead
+      image_url: pngAvailable
         ? `/api/public/certificates/${encodedId}/png`
         : undefined,
-      png_download_url: pngHead
+      png_download_url: pngAvailable
         ? `/api/public/certificates/${encodedId}/png?download=1`
         : undefined,
     },
@@ -160,7 +161,7 @@ publicRoutes.get('/public/certificates/:certificate_id/pdf', async (c) => {
     return c.json({ error: 'Certificate has been revoked' }, 403);
   }
 
-  const obj = await c.env.CERTS_BUCKET.get(row.pdf_key);
+  const obj = await getAsset(c.env, row.pdf_key);
   if (!obj) {
     return c.json({ error: 'PDF object not found in storage' }, 404);
   }
@@ -192,9 +193,9 @@ publicRoutes.get('/public/certificates/:certificate_id/png', async (c) => {
     return c.json({ error: 'Certificate has been revoked' }, 403);
   }
 
-  const obj = await c.env.CERTS_BUCKET.get(`certificates/${row.certificate_id}.png`);
+  const obj = await getAsset(c.env, `certificates/${row.certificate_id}.png`);
   if (!obj) {
-    return c.json({ error: 'Certificate image not found in R2 storage' }, 404);
+    return c.json({ error: 'Certificate image not found in storage' }, 404);
   }
 
   const download = c.req.query('download') === '1';
