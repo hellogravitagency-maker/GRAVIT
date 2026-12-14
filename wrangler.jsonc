@@ -12,6 +12,7 @@
     {
       "binding": "DB",
       "database_name": "gravit-certificates-db",
+      "database_id": "0b835386-2749-462b-8235-dfdfffbf5cfc",
       "migrations_dir": "./migrations"
     }
   ],

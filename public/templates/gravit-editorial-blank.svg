@@ -2,30 +2,37 @@
   <defs>
     <!-- Dark panel gradients -->
     <linearGradient id="darkBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0A0A0D" />
-      <stop offset="48%" stop-color="#17171C" />
-      <stop offset="100%" stop-color="#07070A" />
+      <stop offset="0%" stop-color="#0A0A0C" />
+      <stop offset="48%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#070709" />
     </linearGradient>
     <linearGradient id="darkRibbonBar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#111116" />
-      <stop offset="50%" stop-color="#2D2D34" />
-      <stop offset="100%" stop-color="#121217" />
+      <stop offset="0%" stop-color="#121216" />
+      <stop offset="45%" stop-color="#282830" />
+      <stop offset="82%" stop-color="#585862" />
+      <stop offset="100%" stop-color="#383842" />
     </linearGradient>
     <linearGradient id="silverMetal" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="28%" stop-color="#B8B8C0" />
-      <stop offset="55%" stop-color="#606068" />
+      <stop offset="28%" stop-color="#C0C0C8" />
+      <stop offset="55%" stop-color="#62626C" />
       <stop offset="80%" stop-color="#ECECF0" />
-      <stop offset="100%" stop-color="#8A8A94" />
+      <stop offset="100%" stop-color="#90909A" />
+    </linearGradient>
+    <linearGradient id="silverSlash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4A4A54" stop-opacity="0.2" />
+      <stop offset="40%" stop-color="#C8C8D2" stop-opacity="0.88" />
+      <stop offset="78%" stop-color="#F8F8FC" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
     </linearGradient>
     <linearGradient id="silverStroke" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FAFAFC" />
-      <stop offset="50%" stop-color="#8E8E98" />
-      <stop offset="100%" stop-color="#E4E4EA" />
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="50%" stop-color="#9A9AA4" />
+      <stop offset="100%" stop-color="#F0F0F5" />
     </linearGradient>
-    <radialGradient id="sealCore" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#2A2A32" />
-      <stop offset="100%" stop-color="#0D0D11" />
+    <radialGradient id="sealCore" cx="50%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#24242B" />
+      <stop offset="100%" stop-color="#0A0A0E" />
     </radialGradient>
 
     <!-- Top-right developer artwork gradients -->
@@ -70,95 +77,166 @@
   <g clip-path="url(#leftSidebarClip)">
     <rect x="0" y="0" width="362" height="900" fill="url(#darkBg)" />
 
-    <!-- Subtle faceted polygon overlay -->
-    <polygon points="0,0 362,0 362,210 215,90 0,210" fill="#FFFFFF" fill-opacity="0.025" />
-    <polygon points="215,90 362,210 250,355 120,255" fill="#FFFFFF" fill-opacity="0.03" />
-    <polygon points="0,380 250,355 362,560 0,680" fill="#000000" fill-opacity="0.24" />
-    <polygon points="180,620 362,480 362,900 40,900" fill="#FFFFFF" fill-opacity="0.02" />
+    <!-- Subtle faceted polygon planes -->
+    <polygon points="0,0 247,0 247,122 163,190 0,208" fill="#FFFFFF" fill-opacity="0.02" />
+    <polygon points="247,0 362,0 362,84 232,192 247,122" fill="#000000" fill-opacity="0.28" />
+    <polygon points="362,84 362,394 232,326 163,190" fill="#FFFFFF" fill-opacity="0.025" />
+    <polygon points="0,350 232,326 319,394 319,598 0,636" fill="#000000" fill-opacity="0.22" />
+    <polygon points="260,550 362,480 362,900 120,900" fill="#FFFFFF" fill-opacity="0.015" />
 
     <!-- Horizontal metallic band behind seal -->
-    <rect x="0" y="206" width="175" height="36" fill="url(#darkRibbonBar)" opacity="0.85" />
-    <line x1="0" y1="206" x2="175" y2="206" stroke="url(#silverStroke)" stroke-width="0.9" stroke-opacity="0.55" />
-    <line x1="0" y1="242" x2="175" y2="242" stroke="url(#silverStroke)" stroke-width="0.9" stroke-opacity="0.35" />
+    <rect x="0" y="206" width="165" height="48" fill="url(#darkRibbonBar)" opacity="0.95" />
+    <line x1="0" y1="206" x2="165" y2="206" stroke="url(#silverStroke)" stroke-width="1.3" stroke-opacity="0.72" />
+    <line x1="0" y1="254" x2="165" y2="254" stroke="url(#silverStroke)" stroke-width="1.1" stroke-opacity="0.58" />
 
     <!-- Geometric circuit lines -->
-    <polyline points="205,0 320,115 362,115" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.48" />
-    <polyline points="222,224 316,130 362,130" fill="none" stroke="#FFFFFF" stroke-width="1.1" stroke-opacity="0.35" />
-    <polyline points="236,248 318,324 252,390 252,616 322,684 322,900" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-opacity="0.52" />
-    <polyline points="362,474 282,554 282,642" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.22" />
+    <polyline points="247,0 247,122" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.28" />
+    <polyline points="247,122 334,188 362,188" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.78" />
+    <polyline points="362,84 226,198" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.76" />
+    <polyline points="206,305 319,394 362,394" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.78" />
+    <polyline points="319,394 319,598 362,641" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.78" />
 
-    <!-- Bottom-right metallic diagonal stripes -->
-    <g transform="translate(292, 650)">
-      <polygon points="0,34 70,-16 70,-6 0,44" fill="url(#silverMetal)" opacity="0.9" />
-      <polygon points="0,62 70,12 70,26 0,76" fill="url(#silverMetal)" opacity="0.72" />
-      <polygon points="16,86 70,48 70,56 16,94" fill="url(#silverMetal)" opacity="0.45" />
-    </g>
+    <!-- Bottom-right metallic diagonal slashes -->
+    <polygon points="304,613 362,667 362,681 304,627" fill="url(#silverSlash)" />
+    <polygon points="304,645 362,699 362,713 304,659" fill="url(#silverSlash)" />
 
-    <!-- Bottom-left sawtooth notch accent -->
-    <polygon points="0,680 46,706 0,732" fill="#050507" />
-    <polygon points="0,732 46,758 0,784" fill="#050507" />
-    <polygon points="0,784 46,810 0,836" fill="#050507" />
+    <!-- Bottom-left sawtooth notch accents -->
+    <polygon points="0,636 56,694 0,694" fill="#030305" />
+    <polygon points="0,694 56,752 0,752" fill="#030305" />
+    <polygon points="0,752 56,810 0,810" fill="#030305" />
 
-    <!-- Metallic Rosette Seal & Ribbons -->
-    <g transform="translate(181, 224)">
+    <!-- Metallic Embossed Rosette Seal & Ribbons -->
+    <g transform="translate(163, 192)">
       <!-- Left & Right Ribbons -->
-      <polygon points="-40,56 -16,56 -48,136 -66,116 -86,128" fill="#141418" stroke="url(#silverStroke)" stroke-width="2.2" />
-      <polygon points="40,56 16,56 48,136 66,116 86,128" fill="#141418" stroke="url(#silverStroke)" stroke-width="2.2" />
+      <polygon points="-15,62 -46,62 -56,149 -31,125 -6,151" fill="#101014" stroke="url(#silverStroke)" stroke-width="2.6" stroke-linejoin="miter" />
+      <polygon points="15,62 46,62 56,149 31,125 6,151" fill="#101014" stroke="url(#silverStroke)" stroke-width="2.6" stroke-linejoin="miter" />
 
-      <!-- Scalloped Silver Outer Medal (24-point starburst) -->
-      <path d="M0,-82 L10,-77 L21,-80 L29,-72 L41,-72 L47,-62 L58,-58 L61,-47 L71,-41 L71,-29 L79,-21 L76,-10 L82,0 L76,10 L79,21 L71,29 L71,41 L61,47 L58,58 L47,62 L41,72 L29,72 L21,80 L10,77 L0,82 L-10,77 L-21,80 L-29,72 L-41,72 L-47,62 L-58,58 L-61,47 L-71,41 L-71,29 L-79,21 L-76,10 L-82,0 L-76,-10 L-79,-21 L-71,-29 L-71,-41 L-61,-47 L-58,-58 L-47,-62 L-41,-72 L-29,-72 L-21,-80 L-10,-77 Z" fill="url(#silverMetal)" />
+      <!-- 36-point Beveled Silver Outer Medal -->
+      <polygon points="0,0 -7.32,-83.68 0.00,-96.00" fill="#ececec" />
+      <polygon points="0,0 0.00,-96.00 7.32,-83.68" fill="#9d9d9d" />
+      <polygon points="0,0 7.32,-83.68 16.67,-94.54" fill="#c9c9c9" />
+      <polygon points="0,0 16.67,-94.54 21.74,-81.14" fill="#adadad" />
+      <polygon points="0,0 21.74,-81.14 32.83,-90.21" fill="#d7d7d7" />
+      <polygon points="0,0 32.83,-90.21 35.50,-76.13" fill="#8a8a8a" />
+      <polygon points="0,0 35.50,-76.13 48.00,-83.14" fill="#b1b1b1" />
+      <polygon points="0,0 48.00,-83.14 48.18,-68.81" fill="#999999" />
+      <polygon points="0,0 48.18,-68.81 61.71,-73.54" fill="#bebebe" />
+      <polygon points="0,0 61.71,-73.54 59.40,-59.40" fill="#757575" />
+      <polygon points="0,0 59.40,-59.40 73.54,-61.71" fill="#979797" />
+      <polygon points="0,0 73.54,-61.71 68.81,-48.18" fill="#828282" />
+      <polygon points="0,0 68.81,-48.18 83.14,-48.00" fill="#a4a4a4" />
+      <polygon points="0,0 83.14,-48.00 76.13,-35.50" fill="#5e5e5e" />
+      <polygon points="0,0 76.13,-35.50 90.21,-32.83" fill="#7e7e7e" />
+      <polygon points="0,0 90.21,-32.83 81.14,-21.74" fill="#6d6d6d" />
+      <polygon points="0,0 81.14,-21.74 94.54,-16.67" fill="#8c8c8c" />
+      <polygon points="0,0 94.54,-16.67 83.68,-7.32" fill="#4a4a4a" />
+      <polygon points="0,0 83.68,-7.32 96.00,0.00" fill="#696969" />
+      <polygon points="0,0 96.00,0.00 83.68,7.32" fill="#5a5a5a" />
+      <polygon points="0,0 83.68,7.32 94.54,16.67" fill="#7a7a7a" />
+      <polygon points="0,0 94.54,16.67 81.14,21.74" fill="#484848" />
+      <polygon points="0,0 81.14,21.74 90.21,32.83" fill="#5a5a5a" />
+      <polygon points="0,0 90.21,32.83 76.13,35.50" fill="#4d4d4d" />
+      <polygon points="0,0 76.13,35.50 83.14,48.00" fill="#6f6f6f" />
+      <polygon points="0,0 83.14,48.00 68.81,48.18" fill="#484848" />
+      <polygon points="0,0 68.81,48.18 73.54,61.71" fill="#535353" />
+      <polygon points="0,0 73.54,61.71 59.40,59.40" fill="#484848" />
+      <polygon points="0,0 59.40,59.40 61.71,73.54" fill="#6c6c6c" />
+      <polygon points="0,0 61.71,73.54 48.18,68.81" fill="#484848" />
+      <polygon points="0,0 48.18,68.81 48.00,83.14" fill="#565656" />
+      <polygon points="0,0 48.00,83.14 35.50,76.13" fill="#494949" />
+      <polygon points="0,0 35.50,76.13 32.83,90.21" fill="#737373" />
+      <polygon points="0,0 32.83,90.21 21.74,81.14" fill="#484848" />
+      <polygon points="0,0 21.74,81.14 16.67,94.54" fill="#616161" />
+      <polygon points="0,0 16.67,94.54 7.32,83.68" fill="#535353" />
+      <polygon points="0,0 7.32,83.68 0.00,96.00" fill="#828282" />
+      <polygon points="0,0 0.00,96.00 -7.32,83.68" fill="#484848" />
+      <polygon points="0,0 -7.32,83.68 -16.67,94.54" fill="#737373" />
+      <polygon points="0,0 -16.67,94.54 -21.74,81.14" fill="#636363" />
+      <polygon points="0,0 -21.74,81.14 -32.83,90.21" fill="#979797" />
+      <polygon points="0,0 -32.83,90.21 -35.50,76.13" fill="#545454" />
+      <polygon points="0,0 -35.50,76.13 -48.00,83.14" fill="#8b8b8b" />
+      <polygon points="0,0 -48.00,83.14 -48.18,68.81" fill="#777777" />
+      <polygon points="0,0 -48.18,68.81 -61.71,73.54" fill="#b0b0b0" />
+      <polygon points="0,0 -61.71,73.54 -59.40,59.40" fill="#696969" />
+      <polygon points="0,0 -59.40,59.40 -73.54,61.71" fill="#a5a5a5" />
+      <polygon points="0,0 -73.54,61.71 -68.81,48.18" fill="#8e8e8e" />
+      <polygon points="0,0 -68.81,48.18 -83.14,48.00" fill="#cacaca" />
+      <polygon points="0,0 -83.14,48.00 -76.13,35.50" fill="#808080" />
+      <polygon points="0,0 -76.13,35.50 -90.21,32.83" fill="#bebebe" />
+      <polygon points="0,0 -90.21,32.83 -81.14,21.74" fill="#a3a3a3" />
+      <polygon points="0,0 -81.14,21.74 -94.54,16.67" fill="#e2e2e2" />
+      <polygon points="0,0 -94.54,16.67 -83.68,7.32" fill="#949494" />
+      <polygon points="0,0 -83.68,7.32 -96.00,0.00" fill="#d3d3d3" />
+      <polygon points="0,0 -96.00,0.00 -83.68,-7.32" fill="#b6b6b6" />
+      <polygon points="0,0 -83.68,-7.32 -94.54,-16.67" fill="#f4f4f4" />
+      <polygon points="0,0 -94.54,-16.67 -81.14,-21.74" fill="#a4a4a4" />
+      <polygon points="0,0 -81.14,-21.74 -90.21,-32.83" fill="#e2e2e2" />
+      <polygon points="0,0 -90.21,-32.83 -76.13,-35.50" fill="#c3c3c3" />
+      <polygon points="0,0 -76.13,-35.50 -83.14,-48.00" fill="#fafafa" />
+      <polygon points="0,0 -83.14,-48.00 -68.81,-48.18" fill="#aeaeae" />
+      <polygon points="0,0 -68.81,-48.18 -73.54,-61.71" fill="#e9e9e9" />
+      <polygon points="0,0 -73.54,-61.71 -59.40,-59.40" fill="#c9c9c9" />
+      <polygon points="0,0 -59.40,-59.40 -61.71,-73.54" fill="#fafafa" />
+      <polygon points="0,0 -61.71,-73.54 -48.18,-68.81" fill="#b0b0b0" />
+      <polygon points="0,0 -48.18,-68.81 -48.00,-83.14" fill="#e6e6e6" />
+      <polygon points="0,0 -48.00,-83.14 -35.50,-76.13" fill="#c7c7c7" />
+      <polygon points="0,0 -35.50,-76.13 -32.83,-90.21" fill="#fafafa" />
+      <polygon points="0,0 -32.83,-90.21 -21.74,-81.14" fill="#aaaaaa" />
+      <polygon points="0,0 -21.74,-81.14 -16.67,-94.54" fill="#dbdbdb" />
+      <polygon points="0,0 -16.67,-94.54 -7.32,-83.68" fill="#bdbdbd" />
 
       <!-- Inner Seal Rings -->
-      <circle cx="0" cy="0" r="61" fill="#18181D" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.7" />
-      <circle cx="0" cy="0" r="54" fill="url(#sealCore)" stroke="url(#silverStroke)" stroke-width="1.4" />
-      <circle cx="0" cy="0" r="35" fill="none" stroke="#FFFFFF" stroke-width="0.9" stroke-opacity="0.45" />
+      <circle cx="0" cy="0" r="74" fill="#18181E" stroke="url(#silverStroke)" stroke-width="2.4" />
+      <circle cx="0" cy="0" r="67" fill="#0C0C10" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.82" />
+      <circle cx="0" cy="0" r="64" fill="url(#sealCore)" />
+      <circle cx="0" cy="0" r="40" fill="none" stroke="#FFFFFF" stroke-width="1.0" stroke-opacity="0.52" />
 
       <!-- Top & Bottom Micro Stars -->
-      <g fill="#F4F4F5" opacity="0.92">
-        <circle cx="0" cy="-44" r="2.1" />
-        <circle cx="-13" cy="-42" r="1.9" />
-        <circle cx="13" cy="-42" r="1.9" />
-        <circle cx="-25" cy="-36" r="1.7" />
-        <circle cx="25" cy="-36" r="1.7" />
-        <circle cx="0" cy="44" r="2.1" />
-        <circle cx="-13" cy="42" r="1.9" />
-        <circle cx="13" cy="42" r="1.9" />
-        <circle cx="-25" cy="36" r="1.7" />
-        <circle cx="25" cy="36" r="1.7" />
+      <g fill="#F4F4F5" opacity="0.95">
+        <polygon points="-34.79,-41.74 -34.03,-39.70 -31.85,-39.60 -33.56,-38.24 -32.97,-36.14 -34.79,-37.34 -36.62,-36.14 -36.03,-38.24 -37.74,-39.60 -35.56,-39.70" />
+        <polygon points="34.79,35.54 35.56,37.59 37.74,37.69 36.03,39.05 36.62,41.15 34.79,39.94 32.97,41.15 33.56,39.05 31.85,37.69 34.03,37.59" />
+        <polygon points="-18.64,-51.65 -17.87,-49.60 -15.69,-49.50 -17.40,-48.14 -16.81,-46.04 -18.64,-47.25 -20.46,-46.04 -19.87,-48.14 -21.58,-49.50 -19.40,-49.60" />
+        <polygon points="18.64,45.45 19.40,47.49 21.58,47.59 19.87,48.95 20.46,51.05 18.64,49.85 16.81,51.05 17.40,48.95 15.69,47.59 17.87,47.49" />
+        <polygon points="0.00,-55.10 0.76,-53.05 2.95,-52.96 1.24,-51.60 1.82,-49.49 0.00,-50.70 -1.82,-49.49 -1.24,-51.60 -2.95,-52.96 -0.76,-53.05" />
+        <polygon points="0.00,48.90 0.76,50.95 2.95,51.04 1.24,52.40 1.82,54.51 0.00,53.30 -1.82,54.51 -1.24,52.40 -2.95,51.04 -0.76,50.95" />
+        <polygon points="18.64,-51.65 19.40,-49.60 21.58,-49.50 19.87,-48.14 20.46,-46.04 18.64,-47.25 16.81,-46.04 17.40,-48.14 15.69,-49.50 17.87,-49.60" />
+        <polygon points="-18.64,45.45 -17.87,47.49 -15.69,47.59 -17.40,48.95 -16.81,51.05 -18.64,49.85 -20.46,51.05 -19.87,48.95 -21.58,47.59 -19.40,47.49" />
+        <polygon points="34.79,-41.74 35.56,-39.70 37.74,-39.60 36.03,-38.24 36.62,-36.14 34.79,-37.34 32.97,-36.14 33.56,-38.24 31.85,-39.60 34.03,-39.70" />
+        <polygon points="-34.79,35.54 -34.03,37.59 -31.85,37.69 -33.56,39.05 -32.97,41.15 -34.79,39.94 -36.62,41.15 -36.03,39.05 -37.74,37.69 -35.56,37.59" />
       </g>
 
       <!-- Center GRAVIT G Mark -->
-      <g transform="translate(-22, -22) scale(0.22)">
+      <g transform="translate(-25, -24.5) scale(0.245)">
         <path d="M138 55 A55 55 0 1 0 138 145" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
         <line x1="138" y1="100" x2="102" y2="100" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
       </g>
     </g>
 
-    <!-- Vertical Static Title inside Dark Panel -->
-    <g transform="translate(154, 792) rotate(-90)">
-      <text x="0" y="0" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="43" font-weight="300" letter-spacing="3.5">CERTIFICATE</text>
-      <text x="0" y="49" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="2.2">OF INTERNSHIP</text>
+    <!-- Vertical Static Title inside Dark Panel (aligned at y=810) -->
+    <g transform="translate(122, 810) rotate(-90)">
+      <text x="0" y="0" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="33" font-weight="300" letter-spacing="2.2">CERTIFICATE</text>
+      <text x="0" y="61" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="49" font-weight="700" letter-spacing="1.4">OF INTERNSHIP</text>
     </g>
 
-    <!-- Bottom vertical accent tick under dynamic course slot -->
-    <line x1="234" y1="792" x2="234" y2="834" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.85" />
+    <!-- Bottom vertical accent tick aligned at y=810 next to course name -->
+    <line x1="260" y1="774" x2="260" y2="810" stroke="#FFFFFF" stroke-width="2.2" stroke-opacity="0.88" />
   </g>
 
   <!-- Crisp border separating left sidebar & white canvas -->
   <line x1="362" y1="0" x2="362" y2="900" stroke="#E4E4E7" stroke-width="1" />
 
   <!-- Top-Left Brand Lockup on White Canvas -->
-  <g transform="translate(466, 86)">
-    <g transform="translate(-4, -2) scale(0.21)">
+  <g transform="translate(468, 92)">
+    <g transform="translate(-13, -6) scale(0.26)">
       <path d="M138 55 A55 55 0 1 0 138 145" fill="none" stroke="#111111" stroke-width="18" stroke-linecap="round" />
       <line x1="138" y1="100" x2="102" y2="100" stroke="#111111" stroke-width="18" stroke-linecap="round" />
     </g>
-    <text x="42" y="29" fill="#111111" font-family="Inter, system-ui, sans-serif" font-size="29" font-weight="700" letter-spacing="0.8">GRAVIT</text>
-    <text x="2" y="68" fill="#18181B" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0.9">INTERNSHIP COMPLETION CERTIFICATE</text>
+    <text x="41" y="30" fill="#111111" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="0.6">GRAVIT</text>
+    <text x="1" y="70" fill="#18181B" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="0.7">INTERNSHIP COMPLETION CERTIFICATE</text>
   </g>
 
   <!-- Top-Right Modern Tech & Code Artwork -->
-  <g transform="translate(888, 52)">
+  <g transform="translate(894, 48) scale(1.02)">
     <!-- Soft ambient glows -->
     <circle cx="88" cy="138" r="82" fill="url(#artGlowPeach)" />
     <circle cx="182" cy="70" r="68" fill="url(#artGlowBlue)" />

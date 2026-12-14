@@ -20,6 +20,65 @@ export const CERTIFICATE_FONT_CSS_MAP: Record<FieldFontFamily, string> = {
   'Times-Roman': '"Instrument Serif", "Times New Roman", Times, serif',
 };
 
+let measureCtxCache: CanvasRenderingContext2D | null = null;
+
+function getMeasureContext(): CanvasRenderingContext2D | null {
+  if (typeof document === 'undefined') return null;
+  if (!measureCtxCache) {
+    const c = document.createElement('canvas');
+    measureCtxCache = c.getContext('2d');
+  }
+  return measureCtxCache;
+}
+
+/**
+ * Scales down underlined single-line text (e.g. long student names) only when it would
+ * otherwise overflow field.width, keeping shorter names at full configured size.
+ */
+export function computeFittedFontSize(
+  text: string,
+  field: TemplateFieldConfig,
+  ctxOverride?: CanvasRenderingContext2D
+): number {
+  const baseSize = Math.max(8, field.fontSize || 16);
+  if (!text.trim() || field.type !== 'text' || !field.underline || field.width <= 40) {
+    return baseSize;
+  }
+  const ctx = ctxOverride || getMeasureContext();
+  if (!ctx) return baseSize;
+
+  const cssFamily = CERTIFICATE_FONT_CSS_MAP[field.fontFamily] || CERTIFICATE_FONT_CSS_MAP.Inter;
+  const fontStyle = field.fontStyle === 'italic' ? 'italic' : 'normal';
+  const fontWeight = field.fontWeight || '400';
+
+  ctx.save();
+  ctx.font = `${fontStyle} ${fontWeight} ${baseSize}px ${cssFamily}`;
+  const measured = ctx.measureText(text).width;
+  ctx.restore();
+
+  if (measured > field.width) {
+    return Math.max(18, Math.floor(baseSize * (field.width / measured)));
+  }
+  return baseSize;
+}
+
+/**
+ * Splits "Duration: ... • Grade: Outstanding" so the Grade segment can render
+ * inside the reference soft-gray pill badge.
+ */
+export function splitDurationAndGrade(
+  field: TemplateFieldConfig,
+  text: string
+): { prefix: string; gradeBadge: string } | null {
+  if (field.key !== 'duration_grade' || field.type !== 'text') return null;
+  const match = text.match(/^(.*?\s*[•·|]\s*)(Grade:\s*.+)$/i);
+  if (!match) return null;
+  return {
+    prefix: match[1],
+    gradeBadge: match[2].trim(),
+  };
+}
+
 export function resolveFieldText(
   field: TemplateFieldConfig,
   payload: CertificateRenderPayload
@@ -290,7 +349,7 @@ export async function renderCertificateToCanvas(
     const cssFamily = CERTIFICATE_FONT_CSS_MAP[field.fontFamily] || CERTIFICATE_FONT_CSS_MAP.Inter;
     const fontStyle = field.fontStyle === 'italic' ? 'italic' : 'normal';
     const fontWeight = field.fontWeight || '400';
-    const fontSize = Math.max(8, field.fontSize || 16);
+    const fontSize = computeFittedFontSize(displayText, field, ctx);
 
     ctx.save();
     ctx.translate(field.x, field.y);
@@ -303,6 +362,45 @@ export async function renderCertificateToCanvas(
     ctx.textBaseline = 'top';
     ctx.textAlign = field.align;
 
+    const lineHeight =
+      field.type === 'multiline'
+        ? fontSize * 1.44
+        : field.underline
+          ? fontSize * 1.08
+          : fontSize * 1.15;
+    const topOffset = field.type === 'multiline' ? fontSize * 0.16 : fontSize * 0.06;
+
+    const durationParts = splitDurationAndGrade(field, displayText);
+    if (durationParts) {
+      const prefixWidth = ctx.measureText(durationParts.prefix).width;
+      const badgeTextWidth = ctx.measureText(durationParts.gradeBadge).width;
+      const pillPadX = 11;
+      const pillW = badgeTextWidth + pillPadX * 2;
+      const pillH = fontSize + 10;
+      const totalWidth = prefixWidth + 2 + pillW;
+
+      const startX =
+        field.align === 'center'
+          ? (field.width - totalWidth) / 2
+          : field.align === 'right'
+            ? field.width - totalWidth
+            : 0;
+
+      ctx.textAlign = 'left';
+      ctx.fillText(durationParts.prefix, startX, topOffset);
+
+      const pillX = startX + prefixWidth + 2;
+      const pillY = topOffset - 4;
+      drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 6);
+      ctx.fillStyle = '#E8E8E8';
+      ctx.fill();
+
+      ctx.fillStyle = field.color || '#111111';
+      ctx.fillText(durationParts.gradeBadge, pillX + pillPadX, topOffset);
+      ctx.restore();
+      continue;
+    }
+
     const drawX =
       field.align === 'center' ? field.width / 2 : field.align === 'right' ? field.width : 0;
 
@@ -311,23 +409,21 @@ export async function renderCertificateToCanvas(
         ? wrapCanvasLines(ctx, displayText, Math.max(40, field.width))
         : [displayText];
 
-    const lineHeight = field.type === 'multiline' ? fontSize * 1.42 : fontSize * 1.15;
-    const topOffset = field.type === 'multiline' ? fontSize * 0.16 : fontSize * 0.06;
-
     lines.forEach((line, index) => {
       ctx.fillText(line, drawX, topOffset + index * lineHeight);
     });
 
     if (field.underline && displayText.trim()) {
-      const ulWidth = field.width * 0.62;
+      const maxLineWidth = Math.max(...lines.map((l) => ctx.measureText(l).width), 0);
+      const ulWidth = Math.min(field.width, maxLineWidth + 8);
       const ulX =
         field.align === 'center'
           ? (field.width - ulWidth) / 2
           : field.align === 'right'
             ? field.width - ulWidth
             : 0;
-      const ulY = topOffset + lines.length * lineHeight + 6;
-      ctx.fillRect(ulX, ulY, ulWidth, 2);
+      const ulY = topOffset + lines.length * lineHeight + 3;
+      ctx.fillRect(ulX, ulY, ulWidth, 2.5);
     }
 
     ctx.restore();

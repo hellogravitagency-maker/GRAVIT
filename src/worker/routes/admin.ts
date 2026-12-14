@@ -6,6 +6,7 @@ import { buildCertificateId, generateUuid } from '../crypto';
 import {
   COURSE_CERTIFICATE_SPECS,
   buildCourseTemplateFields,
+  buildEditorialTemplateFields,
 } from '../../config/courseCertificates';
 
 export const adminRoutes = new Hono<HonoAppEnv>();
@@ -115,55 +116,90 @@ const templateSchema = z.object({
   status: z.enum(['active', 'inactive']).default('active'),
 });
 
-async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
-  const row = await db
-    .prepare(
-      "SELECT COUNT(*) as c FROM certificate_templates WHERE id != 'tpl_gravit_editorial' AND id LIKE 'tpl_%'"
-    )
-    .first<{ c: number }>();
+function isLegacyBuiltinLayout(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  return (
+    raw.includes('"x":240') &&
+    raw.includes('"y":760') &&
+    raw.includes('"fontSize":64')
+  );
+}
 
-  if (Number(row?.c ?? 0) >= COURSE_CERTIFICATE_SPECS.length) {
-    return;
+async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
+  const { results: existingBuiltins } = await db
+    .prepare(
+      "SELECT id, field_configuration FROM certificate_templates WHERE id = 'tpl_gravit_editorial' OR id LIKE 'tpl_%'"
+    )
+    .all<{ id: string; field_configuration: string }>();
+
+  const existingById = new Map<string, string>();
+  for (const r of existingBuiltins || []) {
+    existingById.set(r.id, r.field_configuration);
   }
 
   const statements: D1PreparedStatement[] = [];
-  for (const spec of COURSE_CERTIFICATE_SPECS) {
+
+  const editorialCfg = existingById.get('tpl_gravit_editorial');
+  if (editorialCfg && isLegacyBuiltinLayout(editorialCfg)) {
     statements.push(
       db
         .prepare(
-          `INSERT OR IGNORE INTO certificate_templates (
-            id, template_name, course_id, file_type, template_file_key, template_file_url,
-            canvas_width, canvas_height, field_configuration, id_prefix, status
-          ) VALUES (?, ?, ?, 'svg', NULL, ?, 1200, 900, ?, ?, 'active')`
+          "UPDATE certificate_templates SET field_configuration = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 'tpl_gravit_editorial'"
         )
-        .bind(
-          spec.templateId,
-          spec.templateName,
-          spec.courseId,
-          spec.templateFileUrl,
-          JSON.stringify(buildCourseTemplateFields(spec)),
-          spec.idPrefix
-        )
-    );
-    statements.push(
-      db
-        .prepare(
-          `INSERT OR IGNORE INTO courses (
-            id, course_code, course_name, slug, description, duration, template_id, status
-          ) VALUES (?, ?, ?, ?, '', ?, ?, 'active')`
-        )
-        .bind(
-          spec.courseId,
-          spec.courseCode,
-          spec.courseName,
-          spec.slug,
-          spec.duration,
-          spec.templateId
-        )
+        .bind(JSON.stringify(buildEditorialTemplateFields()))
     );
   }
 
-  await db.batch(statements);
+  for (const spec of COURSE_CERTIFICATE_SPECS) {
+    const existingCfg = existingById.get(spec.templateId);
+    if (!existingCfg) {
+      statements.push(
+        db
+          .prepare(
+            `INSERT OR IGNORE INTO certificate_templates (
+              id, template_name, course_id, file_type, template_file_key, template_file_url,
+              canvas_width, canvas_height, field_configuration, id_prefix, status
+            ) VALUES (?, ?, ?, 'svg', NULL, ?, 1200, 900, ?, ?, 'active')`
+          )
+          .bind(
+            spec.templateId,
+            spec.templateName,
+            spec.courseId,
+            spec.templateFileUrl,
+            JSON.stringify(buildCourseTemplateFields(spec)),
+            spec.idPrefix
+          )
+      );
+      statements.push(
+        db
+          .prepare(
+            `INSERT OR IGNORE INTO courses (
+              id, course_code, course_name, slug, description, duration, template_id, status
+            ) VALUES (?, ?, ?, ?, '', ?, ?, 'active')`
+          )
+          .bind(
+            spec.courseId,
+            spec.courseCode,
+            spec.courseName,
+            spec.slug,
+            spec.duration,
+            spec.templateId
+          )
+      );
+    } else if (isLegacyBuiltinLayout(existingCfg)) {
+      statements.push(
+        db
+          .prepare(
+            "UPDATE certificate_templates SET field_configuration = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+          )
+          .bind(JSON.stringify(buildCourseTemplateFields(spec)), spec.templateId)
+      );
+    }
+  }
+
+  if (statements.length > 0) {
+    await db.batch(statements);
+  }
 }
 
 adminRoutes.get('/templates', async (c) => {

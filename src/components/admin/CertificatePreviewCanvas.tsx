@@ -8,9 +8,11 @@ import type {
 import { parseFieldConfiguration } from '../../lib/certificateTypes';
 import {
   CERTIFICATE_FONT_CSS_MAP,
+  computeFittedFontSize,
   generateQrAssets,
   renderPdfUrlToDataUrl,
   resolveFieldText,
+  splitDurationAndGrade,
 } from '../../lib/certificatePdf';
 
 interface CertificatePreviewCanvasProps {
@@ -41,6 +43,7 @@ export default function CertificatePreviewCanvas({
   const [bgPreviewUrl, setBgPreviewUrl] = useState<string>(template.template_file_url);
   const [qrUrl, setQrUrl] = useState<string>('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [, setFontsReadyTick] = useState(0);
 
   const dragOriginRef = useRef<{
     id: string;
@@ -88,6 +91,21 @@ export default function CertificatePreviewCanvas({
       cancelled = true;
     };
   }, [template.file_type, template.template_file_url]);
+
+  // Trigger a clean re-measure once Google Fonts (Instrument Serif / Inter) finish loading
+  useEffect(() => {
+    let cancelled = false;
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready
+        .then(() => {
+          if (!cancelled) setFontsReadyTick((v) => v + 1);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Live QR preview reflecting payload.verify_url
   useEffect(() => {
@@ -248,6 +266,9 @@ export default function CertificatePreviewCanvas({
 
           const displayText = resolveFieldText(field, payload);
           const rotation = field.rotation || 0;
+          const textForMeasure = displayText || (editable ? `[${field.label}]` : '');
+          const effectiveFontSize = computeFittedFontSize(textForMeasure, field);
+          const durationParts = splitDurationAndGrade(field, displayText);
 
           return (
             <div
@@ -272,12 +293,13 @@ export default function CertificatePreviewCanvas({
                 transform: rotation ? `rotate(${rotation}deg)` : undefined,
                 transformOrigin: '0 0',
                 fontFamily: FONT_CSS_MAP[field.fontFamily] || FONT_CSS_MAP.Inter,
-                fontSize: field.fontSize,
+                fontSize: effectiveFontSize,
                 fontWeight: field.fontWeight,
                 fontStyle: field.fontStyle,
                 color: field.color,
                 textAlign: field.align,
-                lineHeight: field.type === 'multiline' ? 1.42 : 1.15,
+                lineHeight:
+                  field.type === 'multiline' ? 1.44 : field.underline ? 1.08 : 1.15,
               }}
               className={`absolute ${
                 editable
@@ -289,24 +311,42 @@ export default function CertificatePreviewCanvas({
                   : ''
               }`}
             >
-              <div className={field.type === 'multiline' ? 'whitespace-pre-wrap' : 'whitespace-nowrap'}>
-                {displayText || (editable ? `[${field.label}]` : '')}
-              </div>
-              {field.underline && (
+              {durationParts ? (
+                <div className="whitespace-nowrap">
+                  <span className="whitespace-pre">{durationParts.prefix}</span>
+                  <span
+                    style={{ backgroundColor: '#E8E8E8' }}
+                    className="inline-block rounded-[6px] px-[11px] py-[3px] leading-none"
+                  >
+                    {durationParts.gradeBadge}
+                  </span>
+                </div>
+              ) : (
                 <div
-                  style={{
-                    backgroundColor: field.color || '#111111',
-                    width: '62%',
-                    marginLeft:
-                      field.align === 'center'
-                        ? 'auto'
-                        : field.align === 'right'
-                          ? 'auto'
-                          : '0',
-                    marginRight: field.align === 'center' ? 'auto' : '0',
-                  }}
-                  className="mt-2 h-[2px]"
-                />
+                  style={
+                    field.underline
+                      ? {
+                          display: 'inline-block',
+                          maxWidth: '100%',
+                          paddingRight: textForMeasure.trim() ? 8 : 0,
+                        }
+                      : undefined
+                  }
+                >
+                  <div
+                    className={
+                      field.type === 'multiline' ? 'whitespace-pre-wrap' : 'whitespace-nowrap'
+                    }
+                  >
+                    {textForMeasure}
+                  </div>
+                  {field.underline && textForMeasure.trim() && (
+                    <div
+                      style={{ backgroundColor: field.color || '#111111' }}
+                      className="mt-1 h-[2.5px] w-full"
+                    />
+                  )}
+                </div>
               )}
             </div>
           );
