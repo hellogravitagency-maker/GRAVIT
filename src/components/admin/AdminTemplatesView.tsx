@@ -751,13 +751,11 @@ export default function AdminTemplatesView() {
                     </div>
                     <div className="flex items-center gap-2.5">
                       {spec && (
-                        <span className="h-7 w-7 rounded-lg bg-white border border-border-subtle p-0.5 shrink-0 flex items-center justify-center">
-                          <img
-                            src={spec.iconUrl}
-                            alt=""
-                            className="h-full w-full object-contain"
-                          />
-                        </span>
+                        <img
+                          src={spec.iconUrl}
+                          alt=""
+                          className="h-7 w-7 shrink-0 object-contain"
+                        />
                       )}
                       <div className="min-w-0">
                         <h2 className="text-base font-semibold tracking-[-0.02em] text-primary truncate">

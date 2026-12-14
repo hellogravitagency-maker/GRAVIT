@@ -389,13 +389,11 @@ export default function AdminGeneratorView({
                         : 'bg-background text-primary border-border-subtle hover:border-border'
                     }`}
                   >
-                    <span className="h-5 w-5 rounded-md bg-white p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
-                      <img
-                        src={spec.iconUrl}
-                        alt=""
-                        className="h-full w-full object-contain"
-                      />
-                    </span>
+                    <img
+                      src={spec.iconUrl}
+                      alt=""
+                      className="h-5 w-5 shrink-0 object-contain"
+                    />
                     <span className="truncate">{spec.shortLabel}</span>
                   </button>
                 );
@@ -740,7 +738,7 @@ export default function AdminGeneratorView({
                   <img
                     src={activeSpec.iconUrl}
                     alt=""
-                    className="h-4 w-4 rounded-sm bg-white object-contain"
+                    className="h-4 w-4 shrink-0 object-contain"
                   />
                 )}
                 <span>{activeTemplate?.template_name || 'Live Preview'}</span>
