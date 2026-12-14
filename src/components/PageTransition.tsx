@@ -14,32 +14,39 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     let cancelled = false;
     let revert = () => {};
 
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('gsap/SplitText')]).then(
-      ([{ gsap }, { ScrollTrigger }, { SplitText }]) => {
-        if (cancelled || !ref.current) return;
-        gsap.registerPlugin(ScrollTrigger, SplitText);
+    const hasHeadingSplit = Boolean(
+      ref.current?.querySelector('h1.page-title, h2.display-editorial, h2.font-heading')
+    );
 
-        const ctx = gsap.context(() => {
-          const q = gsap.utils.selector(ref);
+    Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+      hasHeadingSplit ? import('gsap/SplitText') : Promise.resolve(null),
+    ]).then(([{ gsap }, { ScrollTrigger }, splitMod]) => {
+      if (cancelled || !ref.current) return;
+      const SplitText = splitMod?.SplitText;
+      gsap.registerPlugin(...(SplitText ? [ScrollTrigger, SplitText] : [ScrollTrigger]));
 
-          gsap.from(ref.current, { opacity: 0, duration: 0.6, ease: 'power2.out' });
+      const ctx = gsap.context(() => {
+        const q = gsap.utils.selector(ref);
 
-          // Hero: whole lines fade and settle, then pin while the product stage grows
-          const hero = q('.hero')[0];
-          if (hero) {
-            gsap.timeline({ defaults: { ease: 'power3.out', duration: 1 }, delay: 0.05 })
-              .from(q('.hero-eyebrow, .hero-line'), { opacity: 0, y: 18, filter: 'blur(14px)', stagger: 0.1, clearProps: 'filter' })
-              .from(q('.hero-subtitle, .hero-ctas, .hero-stack'), { opacity: 0, y: 14, stagger: 0.07 }, '<0.25')
-              .from(q('.hero-stage-inner'), { opacity: 0, y: 60, scale: 0.97, duration: 1.4, ease: EASE }, '<0.1');
+        // Hero: whole lines settle without expensive CSS blur filters, then pin while the stage grows
+        const hero = q('.hero')[0];
+        if (hero) {
+          gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.85 }, delay: 0.04 })
+            .from(q('.hero-eyebrow, .hero-line'), { opacity: 0, y: 16, stagger: 0.08 })
+            .from(q('.hero-subtitle, .hero-ctas, .hero-stack'), { opacity: 0, y: 12, stagger: 0.06 }, '<0.2')
+            .from(q('.hero-stage-inner'), { opacity: 0, y: 40, scale: 0.98, duration: 1.0, ease: EASE }, '<0.08');
 
-            gsap.timeline({
-              scrollTrigger: { trigger: hero, start: 'top top', end: '+=70%', scrub: true, pin: true },
-            })
-              .to(q('.hero-content'), { y: -120, opacity: 0, ease: 'none' }, 0)
-              .fromTo(q('.hero-stage'), { scale: 0.84 }, { scale: 1, y: -140, ease: 'none' }, 0);
-          }
+          gsap.timeline({
+            scrollTrigger: { trigger: hero, start: 'top top', end: '+=70%', scrub: true, pin: true },
+          })
+            .to(q('.hero-content'), { y: -120, opacity: 0, ease: 'none' }, 0)
+            .fromTo(q('.hero-stage'), { scale: 0.84 }, { scale: 1, y: -140, ease: 'none' }, 0);
+        }
 
-          // Section headings: masked line-rise
+        // Section headings: masked line-rise (loaded only when route contains heading targets)
+        if (SplitText) {
           q('h1.page-title, h2.display-editorial, h2.font-heading').forEach((h) => {
             const owner = h.closest('[style*="opacity"]');
             if ((owner && owner !== ref.current) || h.querySelector('.text-gradient-accent')) return;
@@ -51,6 +58,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
               }),
             });
           });
+        }
 
           // Groups whose children fade up one after another
           q('.gsap-stagger').forEach((el) => {

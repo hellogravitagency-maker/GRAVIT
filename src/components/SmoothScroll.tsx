@@ -1,69 +1,66 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useScrollStore } from '../store/useScrollStore';
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<any>(null);
   const location = useLocation();
+  const isNativeScrollRoute =
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/concepts/') ||
+    location.pathname.startsWith('/inex');
 
   useEffect(() => {
-    // Disable smooth scroll & heavy GSAP on mobile devices for better performance
-    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) return;
+    if (isNativeScrollRoute || typeof window === 'undefined') return;
+    // Respect reduced motion and keep native scroll on touch/small viewports
+    if (
+      window.matchMedia('(max-width: 767px)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
 
+    let cancelled = false;
     let cleanup = () => {};
 
     Promise.all([
       import('lenis'),
       import('gsap'),
-      import('gsap/ScrollTrigger')
+      import('gsap/ScrollTrigger'),
     ]).then(([{ default: Lenis }, { gsap }, { ScrollTrigger }]) => {
+      if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
 
       const lenis = new Lenis({
-        duration: 1.5,
+        duration: 0.75,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
- orientation: 'vertical',
- gestureOrientation: 'vertical',
- smoothWheel: true,
- wheelMultiplier: 1.2,
- touchMultiplier: 2,
- });
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1.0,
+        touchMultiplier: 2,
+      });
 
- lenisRef.current = lenis;
+      lenisRef.current = lenis;
 
+      // Connect Lenis to GSAP ScrollTrigger without redundant store allocations
+      lenis.on('scroll', ScrollTrigger.update);
 
- // Connect Lenis to GSAP ScrollTrigger
- lenis.on('scroll', (e: any) => {
- ScrollTrigger.update();
- useScrollStore.getState().setVelocity(e.velocity);
- });
- 
- // Create a global scroll trigger to update our Zustand store
- const globalTrigger = ScrollTrigger.create({
- trigger: document.body,
- start: 'top top',
- end: 'bottom bottom',
- onUpdate: ({ progress }) => {
- useScrollStore.getState().setProgress(progress);
- },
- });
+      const ticker = gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
 
- // Run Lenis within GSAP ticker for perfect sync
- const ticker = gsap.ticker.add((time) => {
- lenis.raf(time * 1000);
- });
- 
- gsap.ticker.lagSmoothing(0);
+      cleanup = () => {
+        lenis.destroy();
+        if (lenisRef.current === lenis) lenisRef.current = null;
+        gsap.ticker.remove(ticker);
+      };
+    });
 
- cleanup = () => {
- lenis.destroy();
- gsap.ticker.remove(ticker);
- globalTrigger.kill();
- };
- });
-
- return () => cleanup();
- }, []);
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [isNativeScrollRoute]);
 
   useEffect(() => {
     window.scrollTo(0, 0);

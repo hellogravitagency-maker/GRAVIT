@@ -63,7 +63,7 @@ export default function Footer() {
         style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 20%, rgba(255,255,255,0) 100%)' }}
       >
         {/* Inner Glass Surface */}
-        <div className="w-full rounded-[27px] sm:rounded-[35px] md:rounded-[43px] bg-background/60 backdrop-blur-3xl px-5 py-8 sm:px-8 sm:py-12 md:px-12 md:py-14 lg:px-16 lg:py-16 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),_inset_0_-1px_1.5px_rgba(0,0,0,0.5)] border border-white/5">
+        <div className="w-full rounded-[27px] sm:rounded-[35px] md:rounded-[43px] bg-background/60 backdrop-blur-xl px-5 py-8 sm:px-8 sm:py-12 md:px-12 md:py-14 lg:px-16 lg:py-16 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),_inset_0_-1px_1.5px_rgba(0,0,0,0.5)] border border-white/5">
           <div className="w-full max-w-[1700px] mx-auto">
 
             {/* Top Row */}

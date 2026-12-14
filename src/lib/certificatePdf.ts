@@ -1,7 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
 import QRCode from 'qrcode';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {
   CertificateRenderPayload,
   CertificateTemplateRecord,
@@ -10,7 +7,19 @@ import type {
 } from './certificateTypes';
 import { parseFieldConfiguration } from './certificateTypes';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+let pdfjsLoaded: Promise<typeof import('pdfjs-dist')> | null = null;
+async function getPdfJs() {
+  if (!pdfjsLoaded) {
+    pdfjsLoaded = Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]).then(([pdfjsLib, workerMod]) => {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
+      return pdfjsLib;
+    });
+  }
+  return pdfjsLoaded;
+}
 
 export const CERTIFICATE_FONT_CSS_MAP: Record<FieldFontFamily, string> = {
   Inter: '"Inter", system-ui, sans-serif',
@@ -32,8 +41,8 @@ function getMeasureContext(): CanvasRenderingContext2D | null {
 }
 
 /**
- * Scales down underlined single-line text (e.g. long student names) only when it would
- * otherwise overflow field.width, keeping shorter names at full configured size.
+ * Scales down single-line text fields (including underlined names, vertical sidebar titles,
+ * and duration + grade badges) when they would overflow field.width, preventing collisions.
  */
 export function computeFittedFontSize(
   text: string,
@@ -41,7 +50,7 @@ export function computeFittedFontSize(
   ctxOverride?: CanvasRenderingContext2D
 ): number {
   const baseSize = Math.max(8, field.fontSize || 16);
-  if (!text.trim() || field.type !== 'text' || !field.underline || field.width <= 40) {
+  if (!text.trim() || field.type !== 'text' || field.width <= 40) {
     return baseSize;
   }
   const ctx = ctxOverride || getMeasureContext();
@@ -53,13 +62,54 @@ export function computeFittedFontSize(
 
   ctx.save();
   ctx.font = `${fontStyle} ${fontWeight} ${baseSize}px ${cssFamily}`;
-  const measured = ctx.measureText(text).width;
+  const durationParts = splitDurationAndGrade(field, text);
+  const measured = durationParts
+    ? ctx.measureText(durationParts.prefix).width +
+      ctx.measureText(durationParts.gradeBadge).width +
+      24
+    : ctx.measureText(text).width + (field.underline ? 8 : 0);
   ctx.restore();
 
-  if (measured > field.width) {
-    return Math.max(18, Math.floor(baseSize * (field.width / measured)));
+  const available = Math.max(32, field.width - 2);
+  if (measured > available) {
+    const minFloor = field.underline ? 18 : 11;
+    return Math.max(minFloor, Math.floor(baseSize * (available / measured)));
   }
   return baseSize;
+}
+
+/**
+ * Scales down multiline text slightly only when wrapped lines exceed field.height,
+ * preventing completion statements from overlapping adjacent fields below.
+ */
+export function computeFittedMultilineFontSize(
+  text: string,
+  field: TemplateFieldConfig,
+  ctxOverride?: CanvasRenderingContext2D
+): number {
+  const baseSize = Math.max(8, field.fontSize || 16);
+  if (!text.trim() || field.type !== 'multiline' || !field.height || field.height <= 24) {
+    return baseSize;
+  }
+  const ctx = ctxOverride || getMeasureContext();
+  if (!ctx) return baseSize;
+
+  const cssFamily = CERTIFICATE_FONT_CSS_MAP[field.fontFamily] || CERTIFICATE_FONT_CSS_MAP.Inter;
+  const fontStyle = field.fontStyle === 'italic' ? 'italic' : 'normal';
+  const fontWeight = field.fontWeight || '400';
+  const maxWidth = Math.max(40, field.width);
+
+  let size = baseSize;
+  ctx.save();
+  while (size > 12) {
+    ctx.font = `${fontStyle} ${fontWeight} ${size}px ${cssFamily}`;
+    const lines = wrapCanvasLines(ctx, text, maxWidth);
+    const totalHeight = size * 0.16 + lines.length * (size * 1.44);
+    if (totalHeight <= field.height) break;
+    size -= 1;
+  }
+  ctx.restore();
+  return size;
 }
 
 /**
@@ -115,11 +165,19 @@ export function resolveFieldText(
   return out;
 }
 
+const qrAssetCache = new Map<
+  string,
+  { qrDataUrl: string; qrBlob: Blob; qrBytes: Uint8Array }
+>();
+
 export async function generateQrAssets(verifyUrl: string): Promise<{
   qrDataUrl: string;
   qrBlob: Blob;
   qrBytes: Uint8Array;
 }> {
+  const cached = qrAssetCache.get(verifyUrl);
+  if (cached) return cached;
+
   const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
     width: 640,
     margin: 1,
@@ -133,12 +191,18 @@ export async function generateQrAssets(verifyUrl: string): Promise<{
   const res = await fetch(qrDataUrl);
   const qrBlob = await res.blob();
   const qrBytes = new Uint8Array(await qrBlob.arrayBuffer());
-  return { qrDataUrl, qrBlob, qrBytes };
+  const entry = { qrDataUrl, qrBlob, qrBytes };
+  if (qrAssetCache.size > 40) {
+    qrAssetCache.clear();
+  }
+  qrAssetCache.set(verifyUrl, entry);
+  return entry;
 }
 
 export async function renderPdfUrlToDataUrl(
   source: string | ArrayBuffer
 ): Promise<{ dataUrl: string; width: number; height: number }> {
+  const pdfjsLib = await getPdfJs();
   let data: ArrayBuffer;
   if (typeof source === 'string') {
     const res = await fetch(source, { credentials: 'include' });
@@ -349,7 +413,10 @@ export async function renderCertificateToCanvas(
     const cssFamily = CERTIFICATE_FONT_CSS_MAP[field.fontFamily] || CERTIFICATE_FONT_CSS_MAP.Inter;
     const fontStyle = field.fontStyle === 'italic' ? 'italic' : 'normal';
     const fontWeight = field.fontWeight || '400';
-    const fontSize = computeFittedFontSize(displayText, field, ctx);
+    const fontSize =
+      field.type === 'multiline'
+        ? computeFittedMultilineFontSize(displayText, field, ctx)
+        : computeFittedFontSize(displayText, field, ctx);
 
     ctx.save();
     ctx.translate(field.x, field.y);
@@ -453,6 +520,7 @@ export async function generateCertificatePackage(
   });
 
   const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+  const { PDFDocument } = await import('pdf-lib');
   const pdfDoc = await PDFDocument.create();
   const page = pdfDoc.addPage([template.canvas_width, template.canvas_height]);
   const embeddedPng = await pdfDoc.embedPng(pngBytes);

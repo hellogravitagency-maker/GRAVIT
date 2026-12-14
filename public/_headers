@@ -35,3 +35,21 @@
 
 /og-image.*
   Cache-Control: public, max-age=86400
+
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/film/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/mockups/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/certificates/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/templates/*.svg
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

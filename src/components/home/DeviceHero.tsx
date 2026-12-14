@@ -11,10 +11,27 @@ export default function DeviceHero() {
   const row = useRef<HTMLDivElement>(null);
   const site = SHOWCASE[i];
 
-  // Warm the next site's screenshots so switching feels instant
+  // Warm the next site's screenshots once idle so switching feels instant without blocking hero paint
   useEffect(() => {
     const n = SHOWCASE[(i + 1) % SHOWCASE.length];
-    [shot(n.slug, 'phone'), shot(n.slug, 'desktop')].forEach((src) => { const im = new Image(); im.src = src; });
+    const warm = () => {
+      [shot(n.slug, 'phone'), shot(n.slug, 'desktop')].forEach((src) => {
+        const im = new Image();
+        im.src = src;
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let timerId: number | undefined;
+    let idleId: number | undefined;
+    if (w.requestIdleCallback) {
+      idleId = w.requestIdleCallback(warm, { timeout: i === 0 ? 1500 : 400 });
+    } else {
+      timerId = window.setTimeout(warm, i === 0 ? 800 : 120);
+    }
+
     // Centre the active chip inside its own row. Never scrollIntoView: that moved the
     // whole page down to this section on load.
     const r = row.current, c = chips.current[i];
@@ -22,6 +39,11 @@ export default function DeviceHero() {
       const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect();
       r.scrollTo({ left: r.scrollLeft + (cr.left - rr.left) - (rr.width - cr.width) / 2, behavior: 'smooth' });
     }
+
+    return () => {
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
   }, [i]);
 
   const pick = (k: number) => setI(k);

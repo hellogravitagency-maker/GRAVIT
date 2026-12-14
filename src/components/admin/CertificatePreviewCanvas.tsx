@@ -9,6 +9,7 @@ import { parseFieldConfiguration } from '../../lib/certificateTypes';
 import {
   CERTIFICATE_FONT_CSS_MAP,
   computeFittedFontSize,
+  computeFittedMultilineFontSize,
   generateQrAssets,
   renderPdfUrlToDataUrl,
   resolveFieldText,
@@ -179,6 +180,8 @@ export default function CertificatePreviewCanvas({
           <img
             src={bgPreviewUrl}
             alt={template.template_name}
+            loading={editable ? 'eager' : 'lazy'}
+            decoding="async"
             draggable={false}
             className="absolute inset-0 h-full w-full object-fill pointer-events-none"
           />
@@ -267,7 +270,10 @@ export default function CertificatePreviewCanvas({
           const displayText = resolveFieldText(field, payload);
           const rotation = field.rotation || 0;
           const textForMeasure = displayText || (editable ? `[${field.label}]` : '');
-          const effectiveFontSize = computeFittedFontSize(textForMeasure, field);
+          const effectiveFontSize =
+            field.type === 'multiline'
+              ? computeFittedMultilineFontSize(textForMeasure, field)
+              : computeFittedFontSize(textForMeasure, field);
           const durationParts = splitDurationAndGrade(field, displayText);
 
           return (
@@ -328,7 +334,14 @@ export default function CertificatePreviewCanvas({
                       ? {
                           display: 'inline-block',
                           maxWidth: '100%',
-                          paddingRight: textForMeasure.trim() ? 8 : 0,
+                          paddingLeft: field.align === 'center' ? 4 : field.align === 'right' ? 8 : 0,
+                          paddingRight: textForMeasure.trim()
+                            ? field.align === 'center'
+                              ? 4
+                              : field.align === 'left'
+                                ? 8
+                                : 0
+                            : 0,
                         }
                       : undefined
                   }

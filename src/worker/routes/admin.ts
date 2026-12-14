@@ -115,11 +115,15 @@ const templateSchema = z.object({
 
 function isLegacyBuiltinLayout(raw: string | null | undefined): boolean {
   if (!raw) return false;
-  return (
+  const isV1 =
     raw.includes('"x":240') &&
     raw.includes('"y":760') &&
-    raw.includes('"fontSize":64')
-  );
+    raw.includes('"fontSize":64');
+  const isV2 =
+    raw.includes('"x":213') &&
+    raw.includes('"y":810') &&
+    raw.includes('"fontSize":88');
+  return isV1 || isV2;
 }
 
 async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {

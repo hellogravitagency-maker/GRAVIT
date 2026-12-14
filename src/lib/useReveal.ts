@@ -20,8 +20,19 @@ export function useReveal() {
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
     );
 
-    const scan = (node: ParentNode) =>
+    const inViewIo = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          e.target.setAttribute('data-inview', e.isIntersecting ? 'true' : 'false');
+        }
+      },
+      { rootMargin: '120px 0px' }
+    );
+
+    const scan = (node: ParentNode) => {
       node.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => io.observe(el));
+      node.querySelectorAll('.device-screen, .device-float').forEach((el) => inViewIo.observe(el));
+    };
 
     scan(document);
     root.classList.add('reveal-ready');
@@ -31,6 +42,7 @@ export function useReveal() {
         r.addedNodes.forEach((n) => {
           if (!(n instanceof Element)) return;
           if (n.matches('[data-reveal]:not(.is-in)')) io.observe(n);
+          if (n.matches('.device-screen, .device-float')) inViewIo.observe(n);
           scan(n);
         });
       }
@@ -39,6 +51,7 @@ export function useReveal() {
 
     return () => {
       io.disconnect();
+      inViewIo.disconnect();
       mo.disconnect();
       root.classList.remove('reveal-ready');
     };

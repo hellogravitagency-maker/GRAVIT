@@ -4,22 +4,9 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-const deferCssPlugin = () => {
-  return {
-    name: 'defer-css',
-    enforce: 'post' as const,
-    transformIndexHtml(html: string) {
-      return html.replace(
-        /<link rel="stylesheet"(.*?) href="(.*?\.css)">/g,
-        `<link rel="preload" as="style" href="$2">\n    <link rel="stylesheet" href="$2" media="print" onload="this.media='all'">\n    <noscript><link rel="stylesheet" href="$2"></noscript>`
-      );
-    },
-  };
-};
-
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), cloudflare(), deferCssPlugin()],
+    plugins: [react(), tailwindcss(), cloudflare()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

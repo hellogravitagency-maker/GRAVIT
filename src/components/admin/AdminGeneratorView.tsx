@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   Copy,
   Download,
   ExternalLink,
@@ -27,6 +28,7 @@ import type {
   CourseRecord,
   IssuedCertificateRecord,
 } from '../../lib/certificateTypes';
+import CertificateDateField, { formatCertificateDate } from './CertificateDateField';
 import CertificatePreviewCanvas from './CertificatePreviewCanvas';
 import { getOfficialVerifyUrl } from './CertificateQrModal';
 
@@ -36,12 +38,7 @@ interface AdminGeneratorViewProps {
   onOpenRegistry?: () => void;
 }
 
-const formatIssueDate = () =>
-  new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: '2-digit',
-    year: 'numeric',
-  });
+const formatIssueDate = () => formatCertificateDate(new Date());
 
 const DEFAULT_SPEC =
   COURSE_CERTIFICATE_SPECS.find((s) => s.slug === 'full-stack-development') ||
@@ -234,8 +231,16 @@ export default function AdminGeneratorView({
       setError('No active certificate template found.');
       return;
     }
-    if (!studentName.trim() || !rollNumber.trim() || !courseName.trim() || !certId.trim()) {
-      setError('Enter Student Name, Roll Number, Course, and Credential ID.');
+    if (
+      !studentName.trim() ||
+      !rollNumber.trim() ||
+      !courseName.trim() ||
+      !certId.trim() ||
+      !startDate.trim() ||
+      !endDate.trim() ||
+      !issueDate.trim()
+    ) {
+      setError('Enter Student Name, Roll Number, Course, Credential ID, and all Dates.');
       return;
     }
 
@@ -523,87 +528,90 @@ export default function AdminGeneratorView({
             </div>
           </div>
 
-          {/* Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label htmlFor="start-date" className="block text-[11px] font-medium text-secondary mb-1.5">
-                Start Date *
-              </label>
-              <input
-                id="start-date"
-                type="text"
-                required
-                value={startDate}
-                onChange={(e) => {
-                  setStartDate(e.target.value);
-                  setIssuedCert(null);
-                }}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label htmlFor="end-date" className="block text-[11px] font-medium text-secondary mb-1.5">
-                Completion Date *
-              </label>
-              <input
-                id="end-date"
-                type="text"
-                required
-                value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  setIssuedCert(null);
-                }}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label htmlFor="issue-date" className="block text-[11px] font-medium text-secondary mb-1.5">
-                Issue Date *
-              </label>
-              <input
-                id="issue-date"
-                type="text"
-                required
-                value={issueDate}
-                onChange={(e) => {
-                  setIssueDate(e.target.value);
-                  setIssuedCert(null);
-                }}
-                className={inputCls}
-              />
-            </div>
+          {/* Dates (Dropdown Calendar & Presets) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <CertificateDateField
+              id="start-date"
+              label="Start Date"
+              required
+              mode="start"
+              value={startDate}
+              onChange={(val) => {
+                setStartDate(val);
+                setIssuedCert(null);
+              }}
+            />
+            <CertificateDateField
+              id="end-date"
+              label="Completion Date"
+              required
+              mode="end"
+              align="right"
+              referenceDate={startDate}
+              recommendedDuration={activeSpec?.duration}
+              value={endDate}
+              onChange={(val) => {
+                setEndDate(val);
+                setIssuedCert(null);
+              }}
+            />
           </div>
 
-          {/* Template selector (allows picking custom uploaded templates too) */}
-          {templates.length > 1 && (
-            <div>
-              <label htmlFor="template-select" className="block text-[11px] font-medium text-secondary mb-1.5">
-                Template
-              </label>
-              <select
-                id="template-select"
-                value={templateId}
-                onChange={(e) => {
-                  const nextTpl = templates.find((t) => t.id === e.target.value);
-                  setTemplateId(e.target.value);
-                  setIssuedCert(null);
-                  const spec = findCourseCertificateSpec({ templateId: nextTpl?.id });
-                  if (spec) setCourseName(spec.courseName);
-                  if (nextTpl?.id_prefix) {
-                    void allocateFreshId(nextTpl.id_prefix);
-                  }
-                }}
-                className={inputCls}
-              >
-                {templates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.template_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div
+            className={`grid grid-cols-1 ${templates.length > 1 ? 'sm:grid-cols-2' : ''} gap-3`}
+          >
+            <CertificateDateField
+              id="issue-date"
+              label="Issue Date"
+              required
+              mode="issue"
+              referenceDate={endDate}
+              value={issueDate}
+              onChange={(val) => {
+                setIssueDate(val);
+                setIssuedCert(null);
+              }}
+            />
+
+            {/* Template selector (allows picking custom uploaded templates too) */}
+            {templates.length > 1 && (
+              <div>
+                <label
+                  htmlFor="template-select"
+                  className="block text-[11px] font-medium text-secondary mb-1.5"
+                >
+                  Template
+                </label>
+                <div className="relative">
+                  <select
+                    id="template-select"
+                    value={templateId}
+                    onChange={(e) => {
+                      const nextTpl = templates.find((t) => t.id === e.target.value);
+                      setTemplateId(e.target.value);
+                      setIssuedCert(null);
+                      const spec = findCourseCertificateSpec({ templateId: nextTpl?.id });
+                      if (spec) setCourseName(spec.courseName);
+                      if (nextTpl?.id_prefix) {
+                        void allocateFreshId(nextTpl.id_prefix);
+                      }
+                    }}
+                    className={`${inputCls} appearance-none pr-9 cursor-pointer hover:border-primary/45`}
+                  >
+                    {templates.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.template_name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="w-3.5 h-3.5 text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Actions */}
           <div className="pt-2 space-y-2.5">

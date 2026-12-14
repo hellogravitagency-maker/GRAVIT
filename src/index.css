@@ -339,15 +339,15 @@
 /* Translucent chrome: content scrolls under it; no hard divider, a hairline only */
 .glass-nav {
   background: var(--app-material);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
   border-bottom: 1px solid var(--app-border-subtle);
 }
 
 .glass-panel {
   background: var(--app-material);
-  backdrop-filter: saturate(180%) blur(30px);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
   border: 1px solid var(--app-border-subtle);
   border-radius: 1rem;
   box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.18);
@@ -560,7 +560,8 @@
 
 /* ── Device mockups: real screenshots scroll slowly, like someone browsing ── */
 .device-screen { container-type: size; }
-.live-screen { will-change: transform; }
+.device-screen[data-inview="true"] .live-screen[data-live="true"] { will-change: transform; }
+.device-screen[data-inview="false"] .live-screen { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: no-preference) {
   .live-screen[data-live="true"] { animation: live-scroll var(--dur, 26s) cubic-bezier(0.45, 0, 0.55, 1) 1.2s infinite alternate; }
 }
@@ -570,7 +571,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .live-screen { animation: none !important; } }
 
-/* Hero phone floats a few px — slow, calm */
+/* Hero phone floats a few px — slow, calm; pauses when offscreen */
+.device-float[data-inview="false"] { animation-play-state: paused; }
 @media (prefers-reduced-motion: no-preference) {
   .device-float { animation: device-float 6s ease-in-out infinite; }
 }
@@ -605,7 +607,7 @@
   .hover-scroll .live-screen[data-hover="true"] { animation: live-scroll var(--dur, 18s) cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; animation-play-state: paused; }
   .hover-scroll:hover .live-screen[data-hover="true"],
   .hover-scroll:focus-visible .live-screen[data-hover="true"],
-  .hover-scroll:focus-within .live-screen[data-hover="true"] { animation-play-state: running; }
+  .hover-scroll:focus-within .live-screen[data-hover="true"] { animation-play-state: running; will-change: transform; }
 }
 /* Devices ease in from their side as the row enters */
 @media (prefers-reduced-motion: no-preference) {
@@ -614,24 +616,24 @@
 }
 @media (prefers-reduced-motion: no-preference) { .type-caret { animation: hc-blink 1.1s steps(2, jump-none) infinite; } }
 
-/* ── Kinetic type (from the brand film): each word blurs into focus on its own beat ── */
+/* ── Kinetic type (from the brand film): each word settles cleanly on its own beat ── */
 @media (prefers-reduced-motion: no-preference) {
   .reveal-ready .kinetic-line[data-reveal]:not(.is-in) { opacity: 1; transform: none; }
   .reveal-ready .kinetic-line .kinetic-word {
-    opacity: 0; filter: blur(14px); transform: translateY(0.18em);
-    transition: opacity 0.9s var(--ease-out-quint), filter 0.9s var(--ease-out-quint), transform 0.9s var(--ease-out-quint);
+    opacity: 0; transform: translateY(0.18em);
+    transition: opacity 0.8s var(--ease-out-quint), transform 0.8s var(--ease-out-quint);
     transition-delay: calc(var(--w, 0) * 110ms);
   }
-  .reveal-ready .kinetic-line.is-in .kinetic-word { opacity: 1; filter: blur(0); transform: none; }
+  .reveal-ready .kinetic-line.is-in .kinetic-word { opacity: 1; transform: none; }
 }
 
-/* Phones (no GSAP): hero lines blur into focus on load */
+/* Phones (no GSAP): hero lines settle cleanly on load */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .hero-eyebrow, .hero .hero-line { animation: blur-in 0.9s var(--ease-out-quint) both; }
+  .hero-eyebrow, .hero .hero-line { animation: blur-in 0.75s var(--ease-out-quint) both; }
   .hero .hero-line:nth-of-type(1) { animation-delay: 0.08s; }
   .hero .hero-line:nth-of-type(2) { animation-delay: 0.2s; }
 }
-@keyframes blur-in { from { opacity: 0; filter: blur(14px); transform: translateY(10px); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes blur-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* ── Dotted logo ring (from the film's logo reveal) ── */
 .logo-ring circle { stroke-dasharray: 0 3.125; stroke-linecap: round; }

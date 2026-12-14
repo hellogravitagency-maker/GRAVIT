@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SEO from './SEO';
 import CtaPanel from './CtaPanel';
@@ -24,6 +24,40 @@ function useIsDesktop() {
     return () => mq.removeEventListener('change', on);
   }, []);
   return desktop;
+}
+
+/** Defers heavy below-the-fold chunks & images until the user scrolls near them. */
+function NearViewport({
+  children,
+  fallback,
+  rootMargin = '800px 0px',
+}: {
+  children: ReactNode;
+  fallback: ReactNode;
+  rootMargin?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(() =>
+    typeof window !== 'undefined' &&
+    (Boolean(window.location.hash) || !('IntersectionObserver' in window))
+  );
+
+  useEffect(() => {
+    if (shown || !ref.current) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin }
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [shown, rootMargin]);
+
+  return shown ? <>{children}</> : <div ref={ref}>{fallback}</div>;
 }
 
 // Plain facts for the hero. ₹ figure = lowest budget band in the contact form.
@@ -90,21 +124,27 @@ export default function Home() {
       </section>
 
       {desktop ? (
-        <Suspense fallback={<div className="h-[900px]" />}>
-          <WorkShowcase section="clients" />
-        </Suspense>
+        <NearViewport fallback={<div className="h-[900px]" aria-hidden="true" />}>
+          <Suspense fallback={<div className="h-[900px]" aria-hidden="true" />}>
+            <WorkShowcase section="clients" />
+          </Suspense>
+        </NearViewport>
       ) : (
         <MobileWork section="clients" />
       )}
 
-      <Suspense fallback={<div className="surface-canvas h-[560px]" aria-hidden="true" />}>
-        <EchoShowcase />
-      </Suspense>
+      <NearViewport fallback={<div className="surface-canvas h-[560px]" aria-hidden="true" />}>
+        <Suspense fallback={<div className="surface-canvas h-[560px]" aria-hidden="true" />}>
+          <EchoShowcase />
+        </Suspense>
+      </NearViewport>
 
       {desktop ? (
-        <Suspense fallback={<div className="h-[720px]" />}>
-          <WorkShowcase section="concepts" />
-        </Suspense>
+        <NearViewport fallback={<div className="h-[720px]" aria-hidden="true" />}>
+          <Suspense fallback={<div className="h-[720px]" aria-hidden="true" />}>
+            <WorkShowcase section="concepts" />
+          </Suspense>
+        </NearViewport>
       ) : (
         <MobileWork section="concepts" />
       )}

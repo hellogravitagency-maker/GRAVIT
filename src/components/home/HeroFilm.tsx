@@ -59,7 +59,7 @@ export default function HeroFilm() {
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           className="absolute inset-0 h-full w-full object-cover"
