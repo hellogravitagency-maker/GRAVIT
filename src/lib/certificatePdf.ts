@@ -134,7 +134,11 @@ export function resolveFieldText(
   payload: CertificateRenderPayload
 ): string {
   const rawTemplate = field.templateText ?? '';
-  const firstName = payload.student_name.trim().split(/\s+/)[0] || payload.student_name;
+  const nameTokens = payload.student_name.trim().split(/\s+/).filter(Boolean);
+  const firstName =
+    nameTokens.find((t) => !/^(mr|mrs|ms|miss|mx|dr|prof|shri|smt|kumari)\.?$/i.test(t)) ||
+    nameTokens[0] ||
+    payload.student_name;
 
   const replacements: Record<string, string> = {
     student_name: payload.student_name,
