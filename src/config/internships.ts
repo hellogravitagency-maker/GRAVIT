@@ -16,6 +16,8 @@ export interface InternshipTrack {
   stack: string[];
   summary: string;
   deliverables: string[];
+  audience: string;
+  sprintOutcome: string;
 }
 
 export const TRACK_CATEGORIES: TrackCategory[] = [
@@ -34,7 +36,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Engineering',
     duration: '6 Weeks',
     mode: 'Remote',
-    icon: '/assets/internships/python-development.webp',
+    icon: '/assets/certificates/python-development.png',
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'Pytest'],
     summary:
       'Build clean Python services, typed REST endpoints, data automation scripts, and comprehensive test suites ready for production.',
@@ -42,6 +44,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Modular FastAPI service with Pydantic validation & OpenAPI docs',
       'Relational PostgreSQL migration & automated Pytest suite',
     ],
+    audience: 'CS & engineering students focused on clean APIs',
+    sprintOutcome: 'Production-tested Python repo & Swagger spec',
   },
   {
     code: 'GRV-TRK-02',
@@ -50,7 +54,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Engineering',
     duration: '6 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/java-development.webp',
+    icon: '/assets/certificates/java-development.png',
     stack: ['Java 21', 'Spring Boot', 'PostgreSQL', 'Maven'],
     summary:
       'Engineer resilient enterprise backends, role-based REST APIs, and layered domain services using modern Java and Spring Boot.',
@@ -58,6 +62,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Spring Boot microservice with JWT auth & repository unit tests',
       'Containerized PostgreSQL persistence & structured API docs',
     ],
+    audience: 'Students targeting structured backend & enterprise roles',
+    sprintOutcome: 'Dockerized Spring Boot service with auth tests',
   },
   {
     code: 'GRV-TRK-03',
@@ -66,7 +72,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Engineering',
     duration: '8 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/full-stack-development.webp',
+    icon: '/assets/certificates/full-stack-development.png',
     stack: ['Next.js', 'TypeScript', 'Tailwind v4', 'Supabase'],
     summary:
       'Architect end-to-end web applications, edge APIs, and role-based administrative portals built to production speed budgets.',
@@ -74,6 +80,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Typed React/Next.js module with Supabase persistence',
       'Core Web Vitals & WCAG 2.2 AA verification pass',
     ],
+    audience: 'Builders shipping complete database-backed web products',
+    sprintOutcome: 'Deployed full-stack app + live Lighthouse pass',
   },
   {
     code: 'GRV-TRK-04',
@@ -82,7 +90,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Engineering',
     duration: '4 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/frontend-development.webp',
+    icon: '/assets/certificates/frontend-development.png',
     stack: ['React 19', 'TypeScript', 'Tailwind v4', 'GSAP'],
     summary:
       'Craft high-speed, accessible web frontends with optical typography, restrained spring choreography, and zero layout shift.',
@@ -90,6 +98,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Interactive React UI module respecting reduced-motion',
       'Bundle audit & zero-jank 60fps scroll choreography',
     ],
+    audience: 'UI-minded coders who care about speed and motion craft',
+    sprintOutcome: 'Accessible 60fps React module & motion kit',
   },
   {
     code: 'GRV-TRK-05',
@@ -98,7 +108,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Engineering',
     duration: '6 Weeks',
     mode: 'Remote',
-    icon: '/assets/internships/backend-development.webp',
+    icon: '/assets/certificates/backend-development.png',
     stack: ['Node.js', 'PostgreSQL', 'Redis', 'Docker'],
     summary:
       'Design scalable API gateways, relational data schemas, caching layers, and resilient asynchronous background workers.',
@@ -106,6 +116,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Rate-limited REST API with RBAC middleware & audit logs',
       'Containerized service stack & end-to-end integration tests',
     ],
+    audience: 'Developers focused on concurrency, caching & schemas',
+    sprintOutcome: 'RBAC API gateway with Redis rate-limiting',
   },
   {
     code: 'GRV-TRK-06',
@@ -114,7 +126,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'AI & Data',
     duration: '6 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/ai-machine-learning.webp',
+    icon: '/assets/certificates/ai-machine-learning.png',
     stack: ['Python', 'PyTorch', 'Scikit-Learn', 'MLflow'],
     summary:
       'Train, evaluate, and serve predictive machine learning models with reproducible feature pipelines and benchmark tracking.',
@@ -122,6 +134,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Reproducible training & cross-validation pipeline with eval report',
       'Validated inference API endpoint with latency telemetry',
     ],
+    audience: 'Students moving from notebooks to real inference APIs',
+    sprintOutcome: 'Benchmarked model pipeline + live endpoint',
   },
   {
     code: 'GRV-TRK-07',
@@ -130,7 +144,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'AI & Data',
     duration: '6 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/gen-ai-agents.webp',
+    icon: '/assets/certificates/gen-ai-agents.png',
     stack: ['Python', 'LangGraph', 'n8n', 'pgvector'],
     summary:
       'Build deterministic multi-step AI agent pipelines, RAG retrieval workflows, and webhook-driven structured automations.',
@@ -138,6 +152,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Citation-grounded RAG & tool-calling workflow with retries',
       'Structured JSON schema validation & evaluation harness',
     ],
+    audience: 'Builders engineering reliable LLM workflows & tools',
+    sprintOutcome: 'Evaluated RAG & tool-calling agent workflow',
   },
   {
     code: 'GRV-TRK-08',
@@ -146,7 +162,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'AI & Data',
     duration: '6 Weeks',
     mode: 'Remote',
-    icon: '/assets/internships/data-science-analytics.webp',
+    icon: '/assets/certificates/data-science-analytics.png',
     stack: ['Python', 'Pandas', 'SQL', 'Telemetry'],
     summary:
       'Transform raw operational datasets into cleaned analytical models, cohort metrics, and decision-ready executive dashboards.',
@@ -154,6 +170,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Reproducible SQL & Python ETL pipeline for product telemetry',
       'Interactive KPI & cohort analysis report with documented insights',
     ],
+    audience: 'Analysts turning raw product telemetry into clarity',
+    sprintOutcome: 'Automated ETL pipeline & cohort telemetry deck',
   },
   {
     code: 'GRV-TRK-09',
@@ -162,7 +180,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Design & Growth',
     duration: '4 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/ui-ux-design.webp',
+    icon: '/assets/certificates/ui-ux-design.png',
     stack: ['Figma', 'Design Tokens', 'Prototyping', 'WCAG AA'],
     summary:
       'Design clean editorial interfaces, token-driven component libraries, and accessible user flows that translate straight to code.',
@@ -170,6 +188,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Tokenized Figma variable kit & component specs',
       'Interactive mobile-first click-through prototype',
     ],
+    audience: 'Product designers shipping dev-ready design systems',
+    sprintOutcome: 'Tokenized Figma library & clickable flow',
   },
   {
     code: 'GRV-TRK-10',
@@ -178,7 +198,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Cloud & Security',
     duration: '6 Weeks',
     mode: 'Remote',
-    icon: '/assets/internships/cybersecurity.webp',
+    icon: '/assets/certificates/cybersecurity.png',
     stack: ['OWASP Top 10', 'AppSec', 'Auth & CSP', 'Auditing'],
     summary:
       'Harden modern web applications and APIs through threat modeling, strict security header policies, and vulnerability testing.',
@@ -186,6 +206,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'OWASP Top 10 audit & authenticated session hardening report',
       'Automated dependency scan, strict CSP & input validation fixes',
     ],
+    audience: 'Students learning practical AppSec & defensive hardening',
+    sprintOutcome: 'Signed OWASP audit & hardened header policy',
   },
   {
     code: 'GRV-TRK-11',
@@ -194,7 +216,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Cloud & Security',
     duration: '6 Weeks',
     mode: 'Remote',
-    icon: '/assets/internships/cloud-devops.webp',
+    icon: '/assets/certificates/cloud-devops.png',
     stack: ['Cloudflare Workers', 'Docker', 'CI/CD', 'Linux'],
     summary:
       'Deploy edge middleware, automated GitHub preview pipelines, security headers, and zero-downtime static and API releases.',
@@ -202,6 +224,8 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Automated CI build, type-check & preview workflow',
       'Edge worker routing & strict CSP header policy',
     ],
+    audience: 'Engineers automating builds, containers & edge deploys',
+    sprintOutcome: 'Zero-downtime CI/CD pipeline on edge',
   },
   {
     code: 'GRV-TRK-12',
@@ -210,7 +234,7 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
     category: 'Design & Growth',
     duration: '4 Weeks',
     mode: 'Remote / Hybrid',
-    icon: '/assets/internships/digital-marketing.webp',
+    icon: '/assets/certificates/digital-marketing.png',
     stack: ['Technical SEO', 'GA4 & UTM', 'Content Ops', 'CRO'],
     summary:
       'Execute technical SEO audits, structured product launch campaigns, funnel attribution tracking, and conversion experiments.',
@@ -218,6 +242,31 @@ export const INTERNSHIP_TRACKS: InternshipTrack[] = [
       'Technical SEO, schema markup & landing page conversion audit',
       'Multi-channel launch campaign playbook with UTM attribution',
     ],
+    audience: 'Growth learners mastering measurable launch ops',
+    sprintOutcome: 'Technical SEO audit & UTM attribution playbook',
+  },
+];
+
+export const WEEKLY_RHYTHM = [
+  {
+    day: 'Mon',
+    phase: 'Sprint Spec',
+    detail: 'Pick your scoped studio issue, schema, or Figma brief with clear acceptance checks.',
+  },
+  {
+    day: 'Wed',
+    phase: 'Build & Push',
+    detail: 'Commit modular code or prototypes to GitHub and open a draft pull request.',
+  },
+  {
+    day: 'Fri',
+    phase: 'Senior Review',
+    detail: 'Line-by-line feedback on types, edge cases, UI spacing, and performance.',
+  },
+  {
+    day: 'Sun',
+    phase: 'Ship & Log',
+    detail: 'Merge cleanly, update your build log, and lock milestone sign-off for your record.',
   },
 ];
 

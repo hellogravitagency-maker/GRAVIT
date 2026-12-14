@@ -224,6 +224,16 @@
   button, a, input, select, textarea {
     touch-action: manipulation;
   }
+
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
+  select.appearance-none::-ms-expand {
+    display: none;
+  }
   
   html, body {
     @apply bg-background text-primary font-sans;
@@ -643,3 +653,50 @@
 }
 @keyframes ring-spin { to { transform: rotate(360deg); } }
 @keyframes ring-in { from { opacity: 0; transform: rotate(-90deg) scale(0.8); } to { opacity: 1; transform: rotate(0) scale(1); } }
+
+/* ── Internships: GPU specular sheen, verification scan & hover-gated lift ── */
+@keyframes intern-scan {
+  0% { transform: translateY(-10%); opacity: 0; }
+  15%, 85% { opacity: 0.75; }
+  100% { transform: translateY(380%); opacity: 0; }
+}
+@keyframes intern-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intern-scan-beam {
+    animation: intern-scan 4.2s var(--ease-apple) infinite;
+  }
+  .intern-float {
+    animation: intern-float 5s ease-in-out infinite;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .intern-track-card {
+    transition: transform 280ms var(--ease-out-quint), background-color 220ms var(--ease-apple), border-color 220ms var(--ease-apple);
+  }
+  .intern-track-card:hover {
+    transform: translateY(-3px);
+  }
+  .intern-track-card:active {
+    transform: scale(0.985);
+    transition-duration: 120ms;
+  }
+  .intern-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .intern-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.14) 50%, transparent 65%);
+    transform: translateX(-130%);
+    transition: transform 680ms var(--ease-out-quint);
+  }
+  .intern-sheen:hover::after {
+    transform: translateX(130%);
+  }
+}

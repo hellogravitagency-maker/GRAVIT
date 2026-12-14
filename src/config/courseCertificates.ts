@@ -29,7 +29,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/python-development.png',
     templateFileUrl: '/templates/python-development.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across Python services, APIs, and backend automation.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across Python services, APIs, and backend automation.',
   },
   {
     slug: 'java-development',
@@ -44,7 +44,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/java-development.png',
     templateFileUrl: '/templates/java-development.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across enterprise Java, Spring Boot, and backend engineering.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across enterprise Java, Spring Boot, and backend engineering.',
   },
   {
     slug: 'full-stack-development',
@@ -59,7 +59,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/full-stack-development.png',
     templateFileUrl: '/templates/full-stack-development.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across both frontend and backend technologies.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across both frontend and backend technologies.',
   },
   {
     slug: 'frontend-development',
@@ -74,7 +74,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/frontend-development.png',
     templateFileUrl: '/templates/frontend-development.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across modern UI engineering, React, and responsive web interfaces.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across modern UI engineering, React, and responsive web interfaces.',
   },
   {
     slug: 'backend-development',
@@ -89,7 +89,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/backend-development.png',
     templateFileUrl: '/templates/backend-development.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across scalable APIs, relational databases, and server architecture.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across scalable APIs, relational databases, and server architecture.',
   },
   {
     slug: 'ai-machine-learning',
@@ -104,7 +104,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/ai-machine-learning.png',
     templateFileUrl: '/templates/ai-machine-learning.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across predictive modeling, feature pipelines, and applied machine learning.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across predictive modeling, feature pipelines, and applied machine learning.',
   },
   {
     slug: 'gen-ai-agents',
@@ -119,7 +119,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/gen-ai-agents.png',
     templateFileUrl: '/templates/gen-ai-agents.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across autonomous agent workflows, RAG retrieval, and generative AI systems.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across autonomous agent workflows, RAG retrieval, and generative AI systems.',
   },
   {
     slug: 'data-science-analytics',
@@ -134,7 +134,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/data-science-analytics.png',
     templateFileUrl: '/templates/data-science-analytics.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across analytical modeling, data pipelines, and actionable insights.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across analytical modeling, data pipelines, and actionable insights.',
   },
   {
     slug: 'ui-ux-design',
@@ -149,7 +149,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/ui-ux-design.png',
     templateFileUrl: '/templates/ui-ux-design.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across design systems, user flows, and accessible interface engineering.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across design systems, user flows, and accessible interface engineering.',
   },
   {
     slug: 'cybersecurity',
@@ -164,7 +164,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/cybersecurity.png',
     templateFileUrl: '/templates/cybersecurity.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across threat modeling, application hardening, and security auditing.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across threat modeling, application hardening, and security auditing.',
   },
   {
     slug: 'cloud-devops',
@@ -179,7 +179,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/cloud-devops.png',
     templateFileUrl: '/templates/cloud-devops.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across cloud infrastructure, CI/CD automation, and edge deployment.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across cloud infrastructure, CI/CD automation, and edge deployment.',
   },
   {
     slug: 'digital-marketing',
@@ -194,7 +194,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     iconUrl: '/assets/certificates/digital-marketing.png',
     templateFileUrl: '/templates/digital-marketing.svg',
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across technical SEO, campaign attribution, and growth optimization.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across technical SEO, campaign attribution, and growth optimization.',
   },
 ];
 
@@ -401,7 +401,7 @@ export function buildCourseTemplateFields(
 export function buildEditorialTemplateFields(): TemplateFieldConfig[] {
   return buildCourseTemplateFields({
     completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{first_name}} demonstrated exceptional skill, dedication, and technical competence across both frontend and backend technologies.',
+      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across both frontend and backend technologies.',
   });
 }
 
