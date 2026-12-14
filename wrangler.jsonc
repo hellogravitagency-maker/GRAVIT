@@ -25,6 +25,12 @@
   "vars": {
     "PUBLIC_BASE_URL": "https://gravit.agency"
   },
+  "routes": [
+    {
+      "pattern": "gravit.agency/*",
+      "zone_name": "gravit.agency"
+    }
+  ],
   "observability": {
     "enabled": true,
     "logs": {
