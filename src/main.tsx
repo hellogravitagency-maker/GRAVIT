@@ -2,6 +2,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { reloadOnceForChunkError } from './lib/lazyWithRetry';
 
 // Robust ResizeObserver monkey-patch to prevent "ResizeObserver loop completed with undelivered notifications."
 // This defers the callback to the next animation frame, completely bypassing the synchronous layout loop limit.
@@ -17,10 +18,10 @@ if (typeof window !== 'undefined') {
     }
   };
 
-  // Automatically recover if a user has a stale HTML file requesting older chunk hashes
-  window.addEventListener('vite:preloadError', (event) => {
-    event.preventDefault();
-    window.location.reload();
+  // Recover cleanly from stale HTML chunk hashes without calling event.preventDefault(),
+  // which would otherwise make Vite resolve React.lazy imports to undefined.
+  window.addEventListener('vite:preloadError', () => {
+    reloadOnceForChunkError();
   });
 }
 

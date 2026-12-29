@@ -60,14 +60,17 @@
     </script>
     <script>
       window.onerror = function(msg, url, line, col, error) {
-        // Ignore errors from Instagram/Facebook in-app browser injected scripts
+        // Ignore errors during chunk reload recovery or from in-app browser injected scripts
         if (
+          window.__gravitReloading ||
           (url && typeof url === 'string' && url.includes('iabjs://')) ||
           (msg && typeof msg === 'string' && msg.includes('Java exception was raised')) ||
           (msg && typeof msg === 'string' && msg.includes('navigation_performance_logger')) ||
           (error && error.stack && error.stack.includes('iabjs://'))
         ) {
-          console.warn('Ignored in-app browser script error:', msg);
+          if (!window.__gravitReloading) {
+            console.warn('Ignored in-app browser script error:', msg);
+          }
           return true; // return true prevents the error from bubbling up
         }
 

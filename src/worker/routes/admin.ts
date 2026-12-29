@@ -152,7 +152,11 @@ async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
   const statements: D1PreparedStatement[] = [];
 
   const editorialCfg = existingById.get('tpl_gravit_editorial');
-  if (editorialCfg && isLegacyBuiltinLayout(editorialCfg)) {
+  if (
+    editorialCfg &&
+    (isLegacyBuiltinLayout(editorialCfg) ||
+      editorialCfg.includes('"templateText":"{{institution}}"'))
+  ) {
     statements.push(
       db
         .prepare(
@@ -180,7 +184,8 @@ async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
     );
   } else if (
     msmeCfg.includes('"f_brand_mark"') ||
-    (msmeCfg.includes('"y":396') && msmeCfg.includes('"y":444'))
+    (msmeCfg.includes('"y":396') && msmeCfg.includes('"y":444')) ||
+    msmeCfg.includes('"templateText":"{{institution}}"')
   ) {
     statements.push(
       db
@@ -232,7 +237,8 @@ async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
       !existingCfg.includes('"f_msme_logo"') ||
       (existingCfg.includes('"f_msme_logo"') &&
         existingCfg.includes('"x":653') &&
-        existingCfg.includes('"y":716'))
+        existingCfg.includes('"y":716')) ||
+      existingCfg.includes('"templateText":"{{institution}}"')
     ) {
       statements.push(
         db

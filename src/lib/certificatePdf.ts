@@ -76,17 +76,30 @@ export function computeFittedFontSize(
   const fontWeight = field.fontWeight || '400';
 
   ctx.save();
-  ctx.font = `${fontStyle} ${fontWeight} ${baseSize}px ${cssFamily}`;
   const ctxWithSpacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
   if ('letterSpacing' in ctxWithSpacing) {
     ctxWithSpacing.letterSpacing = field.letterSpacing ? `${field.letterSpacing}px` : '0px';
   }
   const durationParts = splitDurationAndGrade(field, text);
-  const measured = durationParts
-    ? ctx.measureText(durationParts.prefix).width +
+  const labelParts = !durationParts ? splitLabelPrefixValue(field, text) : null;
+  let measured: number;
+  if (durationParts) {
+    ctx.font = `${fontStyle} ${fontWeight} ${baseSize}px ${cssFamily}`;
+    measured =
+      ctx.measureText(durationParts.prefix).width +
       ctx.measureText(durationParts.gradeBadge).width +
-      24
-    : ctx.measureText(text).width + (field.underline ? 8 : 0);
+      24;
+  } else if (labelParts) {
+    const valWeight = fontWeight === '300' ? '300' : '400';
+    ctx.font = `${fontStyle} 700 ${baseSize}px ${cssFamily}`;
+    const prefixW = ctx.measureText(labelParts.prefix).width;
+    ctx.font = `${fontStyle} ${valWeight} ${baseSize}px ${cssFamily}`;
+    const valW = ctx.measureText(labelParts.value).width;
+    measured = prefixW + valW + (field.underline ? 8 : 0);
+  } else {
+    ctx.font = `${fontStyle} ${fontWeight} ${baseSize}px ${cssFamily}`;
+    measured = ctx.measureText(text).width + (field.underline ? 8 : 0);
+  }
   ctx.restore();
 
   const available = Math.max(32, field.width - 2);
@@ -148,11 +161,43 @@ export function splitDurationAndGrade(
   };
 }
 
+export function splitLabelPrefixValue(
+  field: TemplateFieldConfig,
+  text: string
+): { prefix: string; value: string } | null {
+  if (
+    field.type !== 'text' ||
+    (field.key !== 'institution' && field.key !== 'roll_number')
+  ) {
+    return null;
+  }
+  const match = text.match(/^([^:\r\n]+:\s*)(.+)$/);
+  if (!match) return null;
+  return {
+    prefix: match[1],
+    value: match[2],
+  };
+}
+
 export function resolveFieldText(
   field: TemplateFieldConfig,
   payload: CertificateRenderPayload
 ): string {
   const rawTemplate = field.templateText ?? '';
+  if (
+    field.key === 'institution' &&
+    /\{\{\s*institution\s*\}\}/.test(rawTemplate) &&
+    !payload.institution.trim()
+  ) {
+    return '';
+  }
+  if (
+    field.key === 'roll_number' &&
+    /\{\{\s*roll_number\s*\}\}/.test(rawTemplate) &&
+    !payload.roll_number.trim()
+  ) {
+    return '';
+  }
   const fullName = payload.student_name.trim();
   const nameTokens = fullName.split(/\s+/).filter(Boolean);
   const firstName =
@@ -583,6 +628,33 @@ export async function renderCertificateToCanvas(
 
       ctx.fillStyle = field.color || '#111111';
       ctx.fillText(durationParts.gradeBadge, pillX + pillPadX, topOffset);
+      ctx.restore();
+      continue;
+    }
+
+    const labelParts = splitLabelPrefixValue(field, displayText);
+    if (labelParts) {
+      const valueWeight = fontWeight === '300' ? '300' : '400';
+      ctx.font = `${fontStyle} 700 ${fontSize}px ${cssFamily}`;
+      const prefixWidth = ctx.measureText(labelParts.prefix).width;
+      ctx.font = `${fontStyle} ${valueWeight} ${fontSize}px ${cssFamily}`;
+      const valueWidth = ctx.measureText(labelParts.value).width;
+      const totalWidth = prefixWidth + valueWidth;
+
+      const startX =
+        field.align === 'center'
+          ? (field.width - totalWidth) / 2
+          : field.align === 'right'
+            ? field.width - totalWidth
+            : 0;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = field.color || '#111111';
+      ctx.font = `${fontStyle} 700 ${fontSize}px ${cssFamily}`;
+      ctx.fillText(labelParts.prefix, startX, topOffset);
+
+      ctx.font = `${fontStyle} ${valueWeight} ${fontSize}px ${cssFamily}`;
+      ctx.fillText(labelParts.value, startX + prefixWidth, topOffset);
       ctx.restore();
       continue;
     }

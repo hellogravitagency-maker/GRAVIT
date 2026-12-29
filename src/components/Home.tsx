@@ -1,5 +1,6 @@
-import React, { ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { lazyWithRetry } from '../lib/lazyWithRetry';
 import SEO from './SEO';
 import CtaPanel from './CtaPanel';
 import ProcessSection from './home/ProcessSection';
@@ -11,8 +12,8 @@ import WhatWeDo from './home/WhatWeDo';
 
 // Long, image/animation-heavy sections are desktop-only and lazy: phones never download them.
 // Desktop work showcase is lazy: phones get the lighter MobileWork carousel instead.
-const WorkShowcase = lazy(() => import('./home/WorkShowcase'));
-const EchoShowcase = lazy(() => import('./home/EchoShowcase'));
+const WorkShowcase = lazyWithRetry(() => import('./home/WorkShowcase'));
+const EchoShowcase = lazyWithRetry(() => import('./home/EchoShowcase'));
 
 const DESKTOP = '(min-width: 768px)';
 function useIsDesktop() {

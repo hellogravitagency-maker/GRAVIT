@@ -17,6 +17,7 @@ import {
   resolveCertificateAssetUrl,
   resolveFieldText,
   splitDurationAndGrade,
+  splitLabelPrefixValue,
 } from '../../lib/certificatePdf';
 
 interface CertificatePreviewCanvasProps {
@@ -430,6 +431,7 @@ export default function CertificatePreviewCanvas({
               ? computeFittedMultilineFontSize(textForMeasure, field)
               : computeFittedFontSize(textForMeasure, field);
           const durationParts = splitDurationAndGrade(field, displayText);
+          const labelParts = !durationParts ? splitLabelPrefixValue(field, textForMeasure) : null;
 
           return (
             <div
@@ -469,6 +471,17 @@ export default function CertificatePreviewCanvas({
                     className="inline-block rounded-[6px] px-[11px] py-[3px] leading-none"
                   >
                     {durationParts.gradeBadge}
+                  </span>
+                </div>
+              ) : labelParts ? (
+                <div className="whitespace-nowrap">
+                  <span className="font-bold whitespace-pre">{labelParts.prefix}</span>
+                  <span
+                    style={{
+                      fontWeight: field.fontWeight === '300' ? 300 : 400,
+                    }}
+                  >
+                    {labelParts.value}
                   </span>
                 </div>
               ) : (
