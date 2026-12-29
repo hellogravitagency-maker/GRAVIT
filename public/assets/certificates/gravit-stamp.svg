@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280">
+  <defs>
+    <path id="stampTopArc" d="M 46,140 A 94,94 0 1,1 234,140" />
+    <path id="stampBottomArc" d="M 34,140 A 106,106 0 1,0 246,140" />
+  </defs>
+
+  <circle cx="140" cy="140" r="130" fill="none" stroke="#18181B" stroke-width="4.2" />
+  <circle cx="140" cy="140" r="121" fill="none" stroke="#18181B" stroke-width="1.8" />
+  <circle cx="140" cy="140" r="76" fill="none" stroke="#18181B" stroke-width="1.8" />
+
+  <text fill="#18181B" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24.5" font-weight="600" letter-spacing="2.2">
+    <textPath href="#stampTopArc" startOffset="50%" text-anchor="middle">GRAVIT</textPath>
+  </text>
+
+  <text fill="#18181B" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="0.9">
+    <textPath href="#stampBottomArc" startOffset="50%" text-anchor="middle">BENGALURU, KARNATAKA, INDIA</textPath>
+  </text>
+
+  <g transform="translate(107, 74) scale(0.33)">
+    <path d="M138 55 A55 55 0 1 0 138 145" fill="none" stroke="#18181B" stroke-width="20" stroke-linecap="round" />
+    <line x1="138" y1="100" x2="102" y2="100" stroke="#18181B" stroke-width="20" stroke-linecap="round" />
+  </g>
+
+  <text x="140" y="154" text-anchor="middle" fill="#18181B" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="1.1">GRAVIT</text>
+  <line x1="88" y1="176" x2="192" y2="176" stroke="#18181B" stroke-width="1.2" stroke-opacity="0.7" />
+  <text x="140" y="198" text-anchor="middle" fill="#18181B" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.5">ESTD. 2026</text>
+</svg>

@@ -22,7 +22,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-01',
     courseName: 'Python Development',
     shortLabel: 'Python',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_python_development',
     templateName: 'Python Development Certificate',
     idPrefix: 'GRV-PYT',
@@ -37,7 +37,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-02',
     courseName: 'Java Development',
     shortLabel: 'Java',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_java_development',
     templateName: 'Java Development Certificate',
     idPrefix: 'GRV-JAV',
@@ -52,7 +52,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-03',
     courseName: 'Full Stack Development',
     shortLabel: 'Full Stack',
-    duration: '8 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_full_stack_development',
     templateName: 'Full Stack Development Certificate',
     idPrefix: 'GRV-FSD',
@@ -67,7 +67,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-04',
     courseName: 'Frontend Development',
     shortLabel: 'Frontend',
-    duration: '4 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_frontend_development',
     templateName: 'Frontend Development Certificate',
     idPrefix: 'GRV-FED',
@@ -82,7 +82,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-05',
     courseName: 'Backend Development',
     shortLabel: 'Backend',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_backend_development',
     templateName: 'Backend Development Certificate',
     idPrefix: 'GRV-BED',
@@ -97,7 +97,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-06',
     courseName: 'AI & Machine Learning',
     shortLabel: 'AI & ML',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_ai_machine_learning',
     templateName: 'AI & Machine Learning Certificate',
     idPrefix: 'GRV-AIM',
@@ -112,7 +112,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-07',
     courseName: 'Gen AI & AI Agents',
     shortLabel: 'Gen AI',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_gen_ai_agents',
     templateName: 'Gen AI & AI Agents Certificate',
     idPrefix: 'GRV-GAI',
@@ -127,7 +127,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-08',
     courseName: 'Data Science & Analytics',
     shortLabel: 'Data Science',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_data_science_analytics',
     templateName: 'Data Science & Analytics Certificate',
     idPrefix: 'GRV-DSA',
@@ -142,7 +142,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-09',
     courseName: 'UI/UX Design',
     shortLabel: 'UI/UX',
-    duration: '4 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_ui_ux_design',
     templateName: 'UI/UX Design Certificate',
     idPrefix: 'GRV-UXD',
@@ -157,7 +157,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-10',
     courseName: 'Cybersecurity',
     shortLabel: 'Security',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_cybersecurity',
     templateName: 'Cybersecurity Certificate',
     idPrefix: 'GRV-SEC',
@@ -172,7 +172,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-11',
     courseName: 'Cloud & DevOps',
     shortLabel: 'Cloud & DevOps',
-    duration: '6 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_cloud_devops',
     templateName: 'Cloud & DevOps Certificate',
     idPrefix: 'GRV-CLD',
@@ -187,7 +187,7 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
     courseCode: 'GRV-TRK-12',
     courseName: 'Digital Marketing',
     shortLabel: 'Marketing',
-    duration: '4 Weeks',
+    duration: '6 Months · 26 Weeks',
     templateId: 'tpl_digital_marketing',
     templateName: 'Digital Marketing Certificate',
     idPrefix: 'GRV-MKT',
@@ -198,29 +198,80 @@ export const COURSE_CERTIFICATE_SPECS: CourseCertificateSpec[] = [
   },
 ];
 
-export function buildCourseTemplateFields(
-  spec: Pick<CourseCertificateSpec, 'completionStatement'>
+function buildAffiliationLogoFields(
+  placement: 'header' | 'track-header' | 'footer'
 ): TemplateFieldConfig[] {
+  const layout =
+    placement === 'header'
+      ? {
+          msme: { x: 868, y: 76, width: 112, height: 106 },
+          aicte: { x: 1016, y: 76, width: 109, height: 109 },
+        }
+      : placement === 'track-header'
+        ? {
+            msme: { x: 816, y: 84, width: 88, height: 83 },
+            aicte: { x: 920, y: 82, width: 86, height: 86 },
+          }
+        : {
+            msme: { x: 653, y: 716, width: 96, height: 90 },
+            aicte: { x: 773, y: 714, width: 94, height: 94 },
+          };
+
   return [
     {
-      id: 'f_vcourse',
-      key: 'course_name',
-      label: 'Sidebar Vertical Course',
-      type: 'text',
-      x: 214,
-      y: 812,
-      width: 420,
+      id: 'f_msme_logo',
+      key: 'msme_logo',
+      label: 'MSME Logo',
+      type: 'image',
+      x: layout.msme.x,
+      y: layout.msme.y,
+      width: layout.msme.width,
+      height: layout.msme.height,
       fontFamily: 'Inter',
-      fontSize: 18,
-      fontWeight: '500',
+      fontSize: 12,
+      fontWeight: '400',
       fontStyle: 'normal',
-      color: '#E4E4E7',
-      align: 'left',
-      rotation: -90,
-      uppercase: true,
-      templateText: '{{course_name}}',
+      color: '#111111',
+      align: 'center',
+      rotation: 0,
+      imageUrl: '/assets/certificates/msme-logo.png',
+      opacity: 1,
       visible: true,
     },
+    {
+      id: 'f_aicte_logo',
+      key: 'aicte_logo',
+      label: 'AICTE Logo',
+      type: 'image',
+      x: layout.aicte.x,
+      y: layout.aicte.y,
+      width: layout.aicte.width,
+      height: layout.aicte.height,
+      fontFamily: 'Inter',
+      fontSize: 12,
+      fontWeight: '400',
+      fontStyle: 'normal',
+      color: '#111111',
+      align: 'center',
+      rotation: 0,
+      imageUrl: '/assets/certificates/aicte-logo.png',
+      opacity: 1,
+      visible: true,
+    },
+  ];
+}
+
+function buildCourseBodyAndFooterFields({
+  completionStatement,
+  affiliationPlacement,
+}: {
+  completionStatement: string;
+  affiliationPlacement: 'header' | 'track-header' | 'footer';
+}): TemplateFieldConfig[] {
+  const footerAffiliations =
+    affiliationPlacement === 'footer' ? buildAffiliationLogoFields('footer') : [];
+
+  return [
     {
       id: 'f_intro',
       key: 'custom_intro',
@@ -246,7 +297,7 @@ export function buildCourseTemplateFields(
       label: 'Student Name',
       type: 'text',
       x: 468,
-      y: 298,
+      y: 296,
       width: 650,
       fontFamily: 'Instrument Serif',
       fontSize: 64,
@@ -256,6 +307,7 @@ export function buildCourseTemplateFields(
       align: 'left',
       rotation: 0,
       underline: true,
+      underlineWidth: 564,
       uppercase: false,
       templateText: '{{student_name}}',
       visible: true,
@@ -266,10 +318,10 @@ export function buildCourseTemplateFields(
       label: 'College / University',
       type: 'text',
       x: 468,
-      y: 398,
+      y: 394,
       width: 640,
       fontFamily: 'Inter',
-      fontSize: 20,
+      fontSize: 19,
       fontWeight: '700',
       fontStyle: 'normal',
       color: '#111111',
@@ -285,13 +337,13 @@ export function buildCourseTemplateFields(
       label: 'Roll Number',
       type: 'text',
       x: 468,
-      y: 444,
+      y: 426,
       width: 580,
       fontFamily: 'Inter',
-      fontSize: 18,
+      fontSize: 17,
       fontWeight: '700',
       fontStyle: 'normal',
-      color: '#111111',
+      color: '#27272A',
       align: 'left',
       rotation: 0,
       uppercase: false,
@@ -304,9 +356,9 @@ export function buildCourseTemplateFields(
       label: 'Completion Statement',
       type: 'multiline',
       x: 468,
-      y: 500,
-      width: 610,
-      height: 124,
+      y: 480,
+      width: 590,
+      height: 128,
       fontFamily: 'Inter',
       fontSize: 18,
       fontWeight: '400',
@@ -315,7 +367,7 @@ export function buildCourseTemplateFields(
       align: 'left',
       rotation: 0,
       uppercase: false,
-      templateText: spec.completionStatement,
+      templateText: completionStatement,
       visible: true,
     },
     {
@@ -324,8 +376,8 @@ export function buildCourseTemplateFields(
       label: 'Duration & Grade',
       type: 'text',
       x: 468,
-      y: 644,
-      width: 650,
+      y: 632,
+      width: 660,
       fontFamily: 'Inter',
       fontSize: 18,
       fontWeight: '700',
@@ -343,7 +395,7 @@ export function buildCourseTemplateFields(
       label: 'Issue Date',
       type: 'text',
       x: 468,
-      y: 766,
+      y: 682,
       width: 480,
       fontFamily: 'Inter',
       fontSize: 13,
@@ -357,15 +409,35 @@ export function buildCourseTemplateFields(
       visible: false,
     },
     {
+      id: 'f_qr',
+      key: 'qr_code',
+      label: 'Verification QR Code',
+      type: 'qr',
+      x: 468,
+      y: 706,
+      width: 96,
+      height: 96,
+      fontFamily: 'Inter',
+      fontSize: 12,
+      fontWeight: '500',
+      fontStyle: 'normal',
+      color: '#52525B',
+      align: 'center',
+      rotation: 0,
+      qrBorder: false,
+      templateText: 'Scan to Verify',
+      visible: true,
+    },
+    {
       id: 'f_cid',
       key: 'certificate_id',
       label: 'Certificate ID',
       type: 'text',
       x: 468,
-      y: 806,
-      width: 500,
+      y: 842,
+      width: 420,
       fontFamily: 'Inter',
-      fontSize: 18,
+      fontSize: 15,
       fontWeight: '500',
       fontStyle: 'normal',
       color: '#18181B',
@@ -375,34 +447,246 @@ export function buildCourseTemplateFields(
       templateText: 'Unique ID: {{certificate_id}}',
       visible: true,
     },
+    ...footerAffiliations,
     {
-      id: 'f_qr',
-      key: 'qr_code',
-      label: 'Verification QR Code',
-      type: 'qr',
-      x: 1004,
-      y: 716,
-      width: 124,
-      height: 124,
+      id: 'f_stamp',
+      key: 'official_stamp',
+      label: 'GRAVIT Official Seal',
+      type: 'image',
+      x: 974,
+      y: 702,
+      width: 132,
+      height: 132,
       fontFamily: 'Inter',
       fontSize: 12,
-      fontWeight: '500',
+      fontWeight: '400',
       fontStyle: 'normal',
-      color: '#52525B',
+      color: '#18181B',
       align: 'center',
       rotation: 0,
-      uppercase: false,
-      templateText: 'Scan to Verify',
+      imageUrl: '/assets/certificates/gravit-stamp.png',
+      opacity: 0.95,
+      visible: true,
+    },
+    {
+      id: 'f_signature',
+      key: 'founder_signature',
+      label: 'Founder Signature',
+      type: 'image',
+      x: 938,
+      y: 692,
+      width: 204,
+      height: 152,
+      fontFamily: 'Inter',
+      fontSize: 12,
+      fontWeight: '400',
+      fontStyle: 'normal',
+      color: '#0A24C8',
+      align: 'center',
+      rotation: 0,
+      imageUrl: '/assets/certificates/founder-signature.png',
+      opacity: 1,
+      visible: true,
+    },
+    {
+      id: 'f_founder_label',
+      key: 'signatory_title',
+      label: 'Signatory Label',
+      type: 'text',
+      x: 952,
+      y: 842,
+      width: 176,
+      fontFamily: 'Inter',
+      fontSize: 16,
+      fontWeight: '700',
+      fontStyle: 'normal',
+      color: '#111111',
+      align: 'center',
+      rotation: 0,
+      uppercase: true,
+      templateText: 'FOUNDER OF GRAVIT',
       visible: true,
     },
   ];
 }
 
+export function buildCourseTemplateFields(
+  spec: Pick<CourseCertificateSpec, 'completionStatement'>,
+  options?: { affiliationPlacement?: 'track-header' | 'footer' }
+): TemplateFieldConfig[] {
+  const affiliationPlacement = options?.affiliationPlacement ?? 'track-header';
+  return [
+    {
+      id: 'f_vcourse',
+      key: 'course_name',
+      label: 'Sidebar Vertical Course',
+      type: 'text',
+      x: 214,
+      y: 812,
+      width: 420,
+      fontFamily: 'Inter',
+      fontSize: 18,
+      fontWeight: '500',
+      fontStyle: 'normal',
+      color: '#E4E4E7',
+      align: 'left',
+      rotation: -90,
+      uppercase: true,
+      templateText: '{{course_name}}',
+      visible: true,
+    },
+    ...(affiliationPlacement === 'track-header'
+      ? buildAffiliationLogoFields('track-header')
+      : []),
+    ...buildCourseBodyAndFooterFields({
+      completionStatement: spec.completionStatement,
+      affiliationPlacement,
+    }),
+  ];
+}
+
+export const MSME_AICTE_TEMPLATE_ID = 'tpl_gravit_msme_aicte';
+
+export function buildMsmeAicteTemplateFields(
+  completionStatement = 'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across design systems, user flows, and accessible interface engineering.'
+): TemplateFieldConfig[] {
+  return [
+    {
+      id: 'f_side_kicker',
+      key: 'sidebar_kicker',
+      label: 'Sidebar Kicker',
+      type: 'text',
+      x: 92,
+      y: 812,
+      width: 380,
+      fontFamily: 'Inter',
+      fontSize: 34,
+      fontWeight: '300',
+      fontStyle: 'normal',
+      color: '#F4F4F5',
+      align: 'left',
+      rotation: -90,
+      letterSpacing: 2.4,
+      uppercase: true,
+      templateText: 'CERTIFICATE',
+      visible: true,
+    },
+    {
+      id: 'f_side_title',
+      key: 'sidebar_title',
+      label: 'Sidebar Main Title',
+      type: 'text',
+      x: 138,
+      y: 812,
+      width: 460,
+      fontFamily: 'Inter',
+      fontSize: 50,
+      fontWeight: '700',
+      fontStyle: 'normal',
+      color: '#FFFFFF',
+      align: 'left',
+      rotation: -90,
+      letterSpacing: 1.4,
+      uppercase: true,
+      templateText: 'OF INTERNSHIP',
+      visible: true,
+    },
+    {
+      id: 'f_vcourse',
+      key: 'course_name',
+      label: 'Sidebar Vertical Course',
+      type: 'text',
+      x: 214,
+      y: 812,
+      width: 420,
+      fontFamily: 'Inter',
+      fontSize: 18,
+      fontWeight: '500',
+      fontStyle: 'normal',
+      color: '#E4E4E7',
+      align: 'left',
+      rotation: -90,
+      uppercase: true,
+      templateText: '{{course_name}}',
+      visible: true,
+    },
+    {
+      id: 'f_brand_logo',
+      key: 'brand_logo',
+      label: 'GRAVIT Wordmark Logo',
+      type: 'image',
+      x: 468,
+      y: 100,
+      width: 222,
+      height: 32,
+      fontFamily: 'Inter',
+      fontSize: 14,
+      fontWeight: '400',
+      fontStyle: 'normal',
+      color: '#111111',
+      align: 'left',
+      rotation: 0,
+      imageUrl: '/assets/certificates/gravit-wordmark-dark.png',
+      opacity: 1,
+      visible: true,
+    },
+    {
+      id: 'f_cert_subtitle',
+      key: 'certificate_subtitle',
+      label: 'Certificate Header Title',
+      type: 'text',
+      x: 468,
+      y: 148,
+      width: 460,
+      fontFamily: 'Inter',
+      fontSize: 16,
+      fontWeight: '500',
+      fontStyle: 'normal',
+      color: '#18181B',
+      align: 'left',
+      rotation: 0,
+      letterSpacing: 0.7,
+      uppercase: true,
+      templateText: 'INTERNSHIP COMPLETION CERTIFICATE',
+      visible: true,
+    },
+    ...buildAffiliationLogoFields('header'),
+    ...buildCourseBodyAndFooterFields({
+      completionStatement,
+      affiliationPlacement: 'header',
+    }),
+  ];
+}
+
 export function buildEditorialTemplateFields(): TemplateFieldConfig[] {
-  return buildCourseTemplateFields({
-    completionStatement:
-      'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across both frontend and backend technologies.',
-  });
+  return buildCourseTemplateFields(
+    {
+      completionStatement:
+        'For successfully completing an intensive internship in {{course_name}} at Gravit. During the internship, {{student_name}} demonstrated exceptional skill, dedication, and technical competence across both frontend and backend technologies.',
+    },
+    { affiliationPlacement: 'footer' }
+  );
+}
+
+export type CertificateDesignEdition = 'track' | 'msme' | 'other';
+
+export function classifyCertificateDesign(query: {
+  templateId?: string | null;
+  templateFileUrl?: string | null;
+}): CertificateDesignEdition {
+  const id = (query.templateId || '').trim();
+  const cleanUrl = (query.templateFileUrl || '').trim().toLowerCase().split('?')[0];
+  if (id === MSME_AICTE_TEMPLATE_ID || cleanUrl.includes('gravit-msme-aicte')) {
+    return 'msme';
+  }
+  if (
+    COURSE_CERTIFICATE_SPECS.some(
+      (s) => s.templateId === id || (cleanUrl && s.templateFileUrl.toLowerCase() === cleanUrl)
+    )
+  ) {
+    return 'track';
+  }
+  return 'other';
 }
 
 export function findCourseCertificateSpec(query: {

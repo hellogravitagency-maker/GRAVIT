@@ -143,6 +143,7 @@
   --ease-gravit: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
   --ease-spring: linear(0, 0.0185, 0.0698, 0.1476, 0.2441, 0.3519, 0.4642, 0.5751, 0.6797, 0.7745, 0.8569, 0.9256, 0.9798, 1.0199, 1.0466, 1.0613, 1.0657, 1.0619, 1.0521, 1.0384, 1.0228, 1.007, 0.9926, 0.9806, 0.9715, 0.9661, 0.9643, 0.9656, 0.9693, 0.9746, 0.9805, 0.9864, 0.9917, 0.9961, 0.9993, 1.0012, 1.0021, 1.0021, 1.0014, 1.0004, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Tiny-signal colour */
@@ -565,8 +566,18 @@
   -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent);
   mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent);
 }
-.tap { transition: transform 0.1s ease-out, background-color 0.2s var(--ease-apple); -webkit-tap-highlight-color: transparent; }
+.tap {
+  transition: transform 150ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
 .tap:active { transform: scale(0.97); }
+
+/* Touch-safe hover image zoom — never triggers sticky hover on phones */
+.hover-zoom { transition: transform 240ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .hover-zoom,
+  .hover-zoom:hover { transform: scale(1.02); }
+}
 
 /* ── Device mockups: real screenshots scroll slowly, like someone browsing ── */
 .device-screen { container-type: size; }

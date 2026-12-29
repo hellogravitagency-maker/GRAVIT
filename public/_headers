@@ -49,7 +49,23 @@
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 /assets/certificates/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/assets/brochures/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+/assets/courses/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/brochures/*.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
+
+/brochures/*/*.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+  Cache-Control: public, max-age=86400, stale-while-revalidate=3600
+
 /templates/*.svg
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=60, must-revalidate

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { LaptopFrame, PhoneFrame } from '../ui/Interactive';
 import { SHOWCASE, shot } from '../../config/mockups';
 
-// A laptop and a phone showing the same real site, screens scrolling like someone
-// is browsing. The viewer picks the site with the chips (no auto-advance).
+// A laptop and a phone showing the same real site — client sites play their real
+// showcase videos directly inside the frames; concept demos smoothly scroll.
 export default function DeviceHero() {
   const [i, setI] = useState(0);
   const chips = useRef<Array<HTMLButtonElement | null>>([]);
@@ -15,7 +15,8 @@ export default function DeviceHero() {
   useEffect(() => {
     const n = SHOWCASE[(i + 1) % SHOWCASE.length];
     const warm = () => {
-      [shot(n.slug, 'phone'), shot(n.slug, 'desktop')].forEach((src) => {
+      [shot(n.slug, 'phone'), shot(n.slug, 'desktop'), n.desktopPoster].forEach((src) => {
+        if (!src) return;
         const im = new Image();
         im.src = src;
       });
@@ -49,18 +50,27 @@ export default function DeviceHero() {
   const pick = (k: number) => setI(k);
 
   return (
-    <div
-      className="relative mx-auto w-full max-w-[1100px] px-4 sm:px-6"
-    >
-
+    <div className="relative mx-auto w-full max-w-[1100px] px-4 sm:px-6">
       <div className="relative pb-[6%] sm:pb-[4%]">
         <div key={`l-${site.slug}`} className="showcase-in mx-auto w-[88%] sm:w-[80%]">
-          <LaptopFrame src={shot(site.slug, 'desktop')} alt={`${site.name} website on a laptop`} eager={i === 0} />
+          <LaptopFrame
+            src={shot(site.slug, 'desktop')}
+            videoSrc={site.desktopVideo}
+            poster={site.desktopPoster}
+            hasAudio={site.hasAudio}
+            alt={`${site.name} website on a laptop`}
+            eager={i === 0}
+          />
         </div>
         <div className="absolute bottom-0 right-[2%] sm:right-[6%] w-[30%] sm:w-[20%] max-w-[230px]">
           <div className="device-float">
             <div key={`p-${site.slug}`} className="showcase-in">
-              <PhoneFrame src={shot(site.slug, 'phone')} alt={`${site.name} website on a phone`} eager={i === 0} />
+              <PhoneFrame
+                src={shot(site.slug, 'phone')}
+                videoSrc={site.mobileVideo}
+                alt={`${site.name} website on a phone`}
+                eager={i === 0}
+              />
             </div>
           </div>
         </div>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <radialGradient id="aicteGearGrad" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#FFE055" />
+      <stop offset="55%" stop-color="#FFA812" />
+      <stop offset="100%" stop-color="#FF6D00" />
+    </radialGradient>
+    <radialGradient id="aicteInnerGrad" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#FFFDF0" />
+      <stop offset="75%" stop-color="#FFF2C2" />
+      <stop offset="100%" stop-color="#FFE28A" />
+    </radialGradient>
+    <linearGradient id="aicteFlameGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FF4500" />
+      <stop offset="55%" stop-color="#FF9E00" />
+      <stop offset="100%" stop-color="#FFE600" />
+    </linearGradient>
+    <path id="aicteTextArc" d="M 94.34,261.00 A 122.0,122.0 0 1,1 305.66,261.00" />
+  </defs>
+
+  <polygon points="361.68,189.83 387.87,193.11 387.87,206.89 361.68,210.17 358.80,232.02 383.26,241.97 379.69,255.28 353.54,251.67 345.11,272.03 366.15,287.97 359.26,299.90 334.93,289.65 321.52,307.13 337.72,327.98 327.98,337.72 307.13,321.52 289.65,334.93 299.90,359.26 287.97,366.15 272.03,345.11 251.67,353.54 255.28,379.69 241.97,383.26 232.02,358.80 210.17,361.68 206.89,387.87 193.11,387.87 189.83,361.68 167.98,358.80 158.03,383.26 144.72,379.69 148.33,353.54 127.97,345.11 112.03,366.15 100.10,359.26 110.35,334.93 92.87,321.52 72.02,337.72 62.28,327.98 78.48,307.13 65.07,289.65 40.74,299.90 33.85,287.97 54.89,272.03 46.46,251.67 20.31,255.28 16.74,241.97 41.20,232.02 38.32,210.17 12.13,206.89 12.13,193.11 38.32,189.83 41.20,167.98 16.74,158.03 20.31,144.72 46.46,148.33 54.89,127.97 33.85,112.03 40.74,100.10 65.07,110.35 78.48,92.87 62.28,72.02 72.02,62.28 92.87,78.48 110.35,65.07 100.10,40.74 112.03,33.85 127.97,54.89 148.33,46.46 144.72,20.31 158.03,16.74 167.98,41.20 189.83,38.32 193.11,12.13 206.89,12.13 210.17,38.32 232.02,41.20 241.97,16.74 255.28,20.31 251.67,46.46 272.03,54.89 287.97,33.85 299.90,40.74 289.65,65.07 307.13,78.48 327.98,62.28 337.72,72.02 321.52,92.87 334.93,110.35 359.26,100.10 366.15,112.03 345.11,127.97 353.54,148.33 379.69,144.72 383.26,158.03 358.80,167.98" fill="url(#aicteGearGrad)" stroke="#231204" stroke-width="4" stroke-linejoin="round" />
+  <circle cx="200" cy="200" r="144" fill="url(#aicteGearGrad)" stroke="#231204" stroke-width="3.5" />
+  <circle cx="200" cy="200" r="110" fill="url(#aicteInnerGrad)" stroke="#231204" stroke-width="3.5" />
+
+  <text fill="#231204" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="0.35">
+    <textPath href="#aicteTextArc" startOffset="50%" text-anchor="middle">All India Council for Technical Education</textPath>
+  </text>
+
+  <text x="200" y="178" text-anchor="middle" fill="#DC1F1F" stroke="#231204" stroke-width="2" paint-order="stroke" font-family="Arial Black, Segoe UI, sans-serif" font-size="52" font-weight="900" letter-spacing="1.2">AICTE</text>
+  <text x="200" y="212" text-anchor="middle" fill="#18181B" font-family="Nirmala UI, Noto Sans Devanagari, Arial, sans-serif" font-size="20.5" font-weight="600">योगः कर्मसु कौशलम्</text>
+
+  <ellipse cx="200" cy="264" rx="43" ry="37" fill="#0B5ED7" stroke="#231204" stroke-width="3" />
+  <ellipse cx="200" cy="264" rx="37" ry="31" fill="none" stroke="#60A5FA" stroke-width="1.2" stroke-opacity="0.55" />
+  <path d="M 177,274 Q 200,282 223,274 Q 219,290 200,292 Q 181,290 177,274 Z" fill="#18100C" />
+  <ellipse cx="200" cy="274" rx="23" ry="4.5" fill="#2D1D14" />
+  <path d="M 200,231 C 210,247 212,262 200,273 C 188,262 190,247 200,231 Z" fill="url(#aicteFlameGrad)" stroke="#7C2D12" stroke-width="1" />
+  <path d="M 200,245 C 205,254 206,264 200,270 C 194,264 195,254 200,245 Z" fill="#FEF08A" />
+</svg>

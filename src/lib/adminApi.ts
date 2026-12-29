@@ -129,6 +129,9 @@ export const adminApi = {
     payload: Partial<{
       template_name: string;
       course_id: string | null;
+      file_type: 'svg' | 'png' | 'jpg' | 'pdf';
+      template_file_key: string | null;
+      template_file_url: string;
       canvas_width: number;
       canvas_height: number;
       field_configuration: TemplateFieldConfig[];
@@ -273,6 +276,7 @@ export const adminApi = {
     q?: string;
     course_id?: string;
     status?: string;
+    design?: 'track' | 'msme' | '';
     issue_date?: string;
     page?: number;
     limit?: number;
@@ -281,12 +285,14 @@ export const adminApi = {
     if (params?.q) qs.set('q', params.q);
     if (params?.course_id) qs.set('course_id', params.course_id);
     if (params?.status) qs.set('status', params.status);
+    if (params?.design) qs.set('design', params.design);
     if (params?.issue_date) qs.set('issue_date', params.issue_date);
     if (params?.page) qs.set('page', String(params.page));
     if (params?.limit) qs.set('limit', String(params.limit));
     return apiFetch<{
       certificates: IssuedCertificateRecord[];
       pagination: { page: number; limit: number; total: number };
+      designCounts?: { all: number; track: number; msme: number };
     }>(`/api/admin/certificates?${qs.toString()}`);
   },
 

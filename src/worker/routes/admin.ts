@@ -6,8 +6,10 @@ import { buildCertificateId, generateUuid } from '../crypto';
 import { deleteAsset, getAsset, putAsset } from '../storage';
 import {
   COURSE_CERTIFICATE_SPECS,
+  MSME_AICTE_TEMPLATE_ID,
   buildCourseTemplateFields,
   buildEditorialTemplateFields,
+  buildMsmeAicteTemplateFields,
 } from '../../config/courseCertificates';
 
 export const adminRoutes = new Hono<HonoAppEnv>();
@@ -123,7 +125,16 @@ function isLegacyBuiltinLayout(raw: string | null | undefined): boolean {
     raw.includes('"x":213') &&
     raw.includes('"y":810') &&
     raw.includes('"fontSize":88');
-  return isV1 || isV2;
+  const isV3 =
+    raw.includes('"y":398') &&
+    raw.includes('"y":444') &&
+    raw.includes('"y":500');
+  const isPreSignatureV4 =
+    !raw.includes('"f_stamp"') &&
+    raw.includes('"f_vcourse"') &&
+    raw.includes('"x":1004') &&
+    raw.includes('"y":716');
+  return isV1 || isV2 || isV3 || isPreSignatureV4;
 }
 
 async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
@@ -148,6 +159,35 @@ async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
           "UPDATE certificate_templates SET field_configuration = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 'tpl_gravit_editorial'"
         )
         .bind(JSON.stringify(buildEditorialTemplateFields()))
+    );
+  }
+
+  const msmeCfg = existingById.get(MSME_AICTE_TEMPLATE_ID);
+  if (!msmeCfg) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT OR IGNORE INTO certificate_templates (
+            id, template_name, course_id, file_type, template_file_key, template_file_url,
+            canvas_width, canvas_height, field_configuration, id_prefix, status
+          ) VALUES (?, ?, NULL, 'svg', NULL, '/templates/gravit-msme-aicte.svg', 1200, 900, ?, 'GRV-INT', 'active')`
+        )
+        .bind(
+          MSME_AICTE_TEMPLATE_ID,
+          'GRAVIT Official Internship (MSME · AICTE)',
+          JSON.stringify(buildMsmeAicteTemplateFields())
+        )
+    );
+  } else if (
+    msmeCfg.includes('"f_brand_mark"') ||
+    (msmeCfg.includes('"y":396') && msmeCfg.includes('"y":444'))
+  ) {
+    statements.push(
+      db
+        .prepare(
+          "UPDATE certificate_templates SET field_configuration = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+        )
+        .bind(JSON.stringify(buildMsmeAicteTemplateFields()), MSME_AICTE_TEMPLATE_ID)
     );
   }
 
@@ -187,7 +227,13 @@ async function ensureCourseTemplatesSeeded(db: D1Database): Promise<void> {
             spec.templateId
           )
       );
-    } else if (isLegacyBuiltinLayout(existingCfg)) {
+    } else if (
+      isLegacyBuiltinLayout(existingCfg) ||
+      !existingCfg.includes('"f_msme_logo"') ||
+      (existingCfg.includes('"f_msme_logo"') &&
+        existingCfg.includes('"x":653') &&
+        existingCfg.includes('"y":716'))
+    ) {
       statements.push(
         db
           .prepare(
@@ -353,6 +399,9 @@ adminRoutes.patch('/templates/:id', async (c) => {
     `UPDATE certificate_templates SET
       template_name = COALESCE(?, template_name),
       course_id = CASE WHEN ? THEN ? ELSE course_id END,
+      file_type = COALESCE(?, file_type),
+      template_file_key = CASE WHEN ? THEN ? ELSE template_file_key END,
+      template_file_url = COALESCE(?, template_file_url),
       canvas_width = COALESCE(?, canvas_width),
       canvas_height = COALESCE(?, canvas_height),
       field_configuration = COALESCE(?, field_configuration),
@@ -365,6 +414,10 @@ adminRoutes.patch('/templates/:id', async (c) => {
       d.template_name ?? null,
       d.course_id !== undefined ? 1 : 0,
       d.course_id ?? null,
+      d.file_type ?? null,
+      d.template_file_key !== undefined ? 1 : 0,
+      d.template_file_key ?? null,
+      d.template_file_url ?? null,
       d.canvas_width ?? null,
       d.canvas_height ?? null,
       d.field_configuration ? JSON.stringify(d.field_configuration) : null,
@@ -852,42 +905,76 @@ adminRoutes.get('/certificates', async (c) => {
   const q = (c.req.query('q') || '').trim();
   const courseId = (c.req.query('course_id') || '').trim();
   const status = (c.req.query('status') || '').trim();
+  const design = (c.req.query('design') || '').trim().toLowerCase();
   const issueDate = (c.req.query('issue_date') || '').trim();
   const page = Math.max(1, Number(c.req.query('page') || 1));
   const limit = Math.min(100, Math.max(1, Number(c.req.query('limit') || 20)));
   const offset = (page - 1) * limit;
 
-  const where: string[] = [];
-  const params: unknown[] = [];
+  const baseWhere: string[] = [];
+  const baseParams: unknown[] = [];
 
   if (q) {
-    where.push('(cert.certificate_id LIKE ? OR cert.student_name LIKE ? OR cert.roll_number LIKE ?)');
+    baseWhere.push('(cert.certificate_id LIKE ? OR cert.student_name LIKE ? OR cert.roll_number LIKE ?)');
     const like = `%${q}%`;
-    params.push(like, like, like);
+    baseParams.push(like, like, like);
   }
   if (courseId) {
-    where.push('cert.course_id = ?');
-    params.push(courseId);
+    baseWhere.push('cert.course_id = ?');
+    baseParams.push(courseId);
   }
   if (status === 'active' || status === 'revoked') {
-    where.push('cert.status = ?');
-    params.push(status);
+    baseWhere.push('cert.status = ?');
+    baseParams.push(status);
   }
   if (issueDate) {
-    where.push('cert.issue_date = ?');
-    params.push(issueDate);
+    baseWhere.push('cert.issue_date = ?');
+    baseParams.push(issueDate);
+  }
+
+  const trackIds = COURSE_CERTIFICATE_SPECS.map((s) => s.templateId);
+  const trackUrls = COURSE_CERTIFICATE_SPECS.map((s) => s.templateFileUrl.toLowerCase());
+  const msmeCondition =
+    "(cert.template_id = ? OR LOWER(COALESCE(tpl.template_file_url, '')) LIKE '%gravit-msme-aicte%')";
+  const trackCondition = `(cert.template_id IN (${trackIds.map(() => '?').join(', ')}) OR LOWER(COALESCE(tpl.template_file_url, '')) IN (${trackUrls.map(() => '?').join(', ')}))`;
+
+  const baseWhereClause = baseWhere.length > 0 ? `WHERE ${baseWhere.join(' AND ')}` : '';
+  const countsRow = await c.env.DB.prepare(
+    `SELECT
+       COUNT(*) as all_count,
+       SUM(CASE WHEN ${trackCondition} THEN 1 ELSE 0 END) as track_count,
+       SUM(CASE WHEN ${msmeCondition} THEN 1 ELSE 0 END) as msme_count
+     FROM certificates cert
+     LEFT JOIN certificate_templates tpl ON tpl.id = cert.template_id
+     ${baseWhereClause}`
+  )
+    .bind(...trackIds, ...trackUrls, MSME_AICTE_TEMPLATE_ID, ...baseParams)
+    .first<{ all_count: number; track_count: number | null; msme_count: number | null }>();
+
+  const where = [...baseWhere];
+  const params = [...baseParams];
+  if (design === 'msme') {
+    where.push(msmeCondition);
+    params.push(MSME_AICTE_TEMPLATE_ID);
+  } else if (design === 'track') {
+    where.push(trackCondition);
+    params.push(...trackIds, ...trackUrls);
   }
 
   const whereClause = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
   const totalRow = await c.env.DB.prepare(
-    `SELECT COUNT(*) as c FROM certificates cert ${whereClause}`
+    `SELECT COUNT(*) as c
+     FROM certificates cert
+     LEFT JOIN certificate_templates tpl ON tpl.id = cert.template_id
+     ${whereClause}`
   )
     .bind(...params)
     .first<{ c: number }>();
 
   const { results } = await c.env.DB.prepare(
-    `SELECT cert.*, a.name as issued_by_name
+    `SELECT cert.*, tpl.template_name, tpl.template_file_url, a.name as issued_by_name
      FROM certificates cert
+     LEFT JOIN certificate_templates tpl ON tpl.id = cert.template_id
      LEFT JOIN admins a ON a.id = cert.issued_by
      ${whereClause}
      ORDER BY cert.created_at DESC
@@ -902,6 +989,11 @@ adminRoutes.get('/certificates', async (c) => {
       page,
       limit,
       total: Number(totalRow?.c ?? 0),
+    },
+    designCounts: {
+      all: Number(countsRow?.all_count ?? 0),
+      track: Number(countsRow?.track_count ?? 0),
+      msme: Number(countsRow?.msme_count ?? 0),
     },
   });
 });

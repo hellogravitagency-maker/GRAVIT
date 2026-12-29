@@ -21,6 +21,7 @@ const EchoDownload = React.lazy(() => import('./pages/EchoDownload'));
 const ServiceDetail = React.lazy(() => import('./pages/ServiceDetail'));
 const Internships = React.lazy(() => import('./pages/Internships'));
 const InternshipApply = React.lazy(() => import('./pages/InternshipApply'));
+const CourseDetail = React.lazy(() => import('./pages/CourseDetail'));
 const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard'));
 
 // Standalone Concept Websites
@@ -70,6 +71,10 @@ export default function App() {
               <Route path="/download/echo" element={<PageTransition><EchoDownload /></PageTransition>} />
               <Route path="/products/:slug" element={<PageTransition><ProductDetail /></PageTransition>} />
               <Route path="/internships" element={<PageTransition><Internships /></PageTransition>} />
+              <Route path="/internships/courses" element={<Navigate to="/internships#tracks" replace />} />
+              <Route path="/internships/courses/:slug" element={<PageTransition><CourseDetail /></PageTransition>} />
+              <Route path="/courses" element={<Navigate to="/internships#tracks" replace />} />
+              <Route path="/courses/:slug" element={<PageTransition><CourseDetail /></PageTransition>} />
               <Route path="/internships/apply" element={<PageTransition><InternshipApply /></PageTransition>} />
               <Route path="/internships/apply/:slug" element={<PageTransition><InternshipApply /></PageTransition>} />
               <Route path="/internships/verify" element={<PageTransition><Internships mode="verify" /></PageTransition>} />

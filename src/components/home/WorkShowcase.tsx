@@ -4,8 +4,9 @@ import { clients, concepts } from '../../config/work';
 import { CLIENT_SHOT, CONCEPT_SHOT, shot } from '../../config/mockups';
 import { BrowserFrame, LaptopFrame, PhoneFrame } from '../ui/Interactive';
 
-// Our work, Apple-calm: real clients first as large live device scenes that
-// alternate sides, then concept demos as a grid whose screen scrolls on hover.
+// Our work, Apple-calm: real clients first in the classic laptop + floating phone
+// mockup composition with showcase videos playing live inside the device screens,
+// then concept demos as a grid whose screen scrolls on hover.
 export default function WorkShowcase({
   heading = true,
   section = 'all',
@@ -35,7 +36,7 @@ export default function WorkShowcase({
           </div>
         )}
 
-        {/* Clients */}
+        {/* Clients — classic laptop + floating phone with videos playing inside */}
         {showClients && (
           <ol className={`${heading ? 'mt-12 sm:mt-16' : ''} flex flex-col gap-20 sm:gap-28`}>
             {clients.map((c, i) => {
@@ -44,10 +45,27 @@ export default function WorkShowcase({
               return (
                 <li key={c.slug} data-reveal className="grid items-center gap-8 md:grid-cols-12 md:gap-12">
                   <div className={`relative md:col-span-7 ${flip ? 'md:order-2 slide-in-r' : 'slide-in-l'}`} data-reveal>
-                    <a href={c.link} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${c.name} (opens the live site)`} className="block pb-[8%]">
-                      <LaptopFrame src={shot(s, 'desktop')} alt={`${c.name} website on a laptop`} className="w-[88%]" />
+                    <a
+                      href={c.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${c.name} (opens the live site)`}
+                      className="block pb-[8%]"
+                    >
+                      <LaptopFrame
+                        src={shot(s, 'desktop')}
+                        videoSrc={c.desktopVideo ?? c.video}
+                        poster={c.poster}
+                        hasAudio={c.hasAudio && !c.desktopVideo?.includes('desktop-loop')}
+                        alt={`${c.name} website walkthrough on a laptop`}
+                        className="w-[88%]"
+                      />
                       <div className="absolute bottom-0 right-0 w-[24%]">
-                        <PhoneFrame src={shot(s, 'phone')} alt={`${c.name} website on a phone`} />
+                        <PhoneFrame
+                          src={shot(s, 'phone')}
+                          videoSrc={c.mobileVideo}
+                          alt={`${c.name} website on a phone`}
+                        />
                       </div>
                     </a>
                   </div>
@@ -56,16 +74,24 @@ export default function WorkShowcase({
                       <span className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-emerald-500 align-middle" aria-hidden="true" />
                       Live client site · {c.tag}
                     </p>
-                    <h3 className="mt-2 text-[32px] sm:text-[40px] font-semibold leading-[1.08] tracking-[-0.028em] text-primary">{c.name}</h3>
+                    <h3 className="mt-2 text-[32px] sm:text-[40px] font-semibold leading-[1.08] tracking-[-0.028em] text-primary">
+                      {c.name}
+                    </h3>
                     <p className="mt-3 text-[17px] sm:text-[19px] leading-[1.45] text-secondary">{c.result}</p>
                     <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
                       {c.stack.map((t) => (
-                        <li key={t} className="rounded-full bg-surface px-3 py-1 text-[13px] text-secondary">{t}</li>
+                        <li key={t} className="rounded-full bg-surface px-3 py-1 text-[13px] text-secondary ring-1 ring-border-subtle">
+                          {t}
+                        </li>
                       ))}
                     </ul>
                     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-                      <a href={c.link} target="_blank" rel="noopener noreferrer" className="link-chevron">Visit live site</a>
-                      <Link to={`/work/${c.slug}`} className="link-chevron">Read the case study</Link>
+                      <a href={c.link} target="_blank" rel="noopener noreferrer" className="link-chevron">
+                        Visit live site
+                      </a>
+                      <Link to={`/work/${c.slug}`} className="link-chevron">
+                        Read the case study
+                      </Link>
                     </div>
                   </div>
                 </li>

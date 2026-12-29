@@ -7,8 +7,23 @@ import type {
 } from './certificateTypes';
 import { parseFieldConfiguration } from './certificateTypes';
 
+export const CERTIFICATE_ASSET_VERSION = '20261229-3';
+
+/**
+ * Appends a version query parameter to built-in static template/certificate assets
+ * so updated SVG layouts, seals, signatures, and logos bypass stale browser caches.
+ */
+export function resolveCertificateAssetUrl(url: string, version?: string): string {
+  if (!url || !url.startsWith('/') || url.startsWith('/api/')) {
+    return url;
+  }
+  const tag = (version || CERTIFICATE_ASSET_VERSION).replace(/[^a-zA-Z0-9._-]/g, '_');
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}v=${tag}`;
+}
+
 let pdfjsLoaded: Promise<typeof import('pdfjs-dist')> | null = null;
-async function getPdfJs() {
+export async function getPdfJs() {
   if (!pdfjsLoaded) {
     pdfjsLoaded = Promise.all([
       import('pdfjs-dist'),
@@ -62,6 +77,10 @@ export function computeFittedFontSize(
 
   ctx.save();
   ctx.font = `${fontStyle} ${fontWeight} ${baseSize}px ${cssFamily}`;
+  const ctxWithSpacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+  if ('letterSpacing' in ctxWithSpacing) {
+    ctxWithSpacing.letterSpacing = field.letterSpacing ? `${field.letterSpacing}px` : '0px';
+  }
   const durationParts = splitDurationAndGrade(field, text);
   const measured = durationParts
     ? ctx.measureText(durationParts.prefix).width +
@@ -135,10 +154,15 @@ export function resolveFieldText(
 ): string {
   const rawTemplate = field.templateText ?? '';
   const fullName = payload.student_name.trim();
+  const nameTokens = fullName.split(/\s+/).filter(Boolean);
+  const firstName =
+    nameTokens.find((t) => !/^(mr|mrs|ms|miss|mx|dr|prof|shri|smt|kumari)\.?$/i.test(t)) ||
+    nameTokens[0] ||
+    fullName;
 
   const replacements: Record<string, string> = {
     student_name: fullName,
-    first_name: fullName,
+    first_name: firstName,
     roll_number: payload.roll_number,
     institution: payload.institution,
     course_name: payload.course_name,
@@ -155,7 +179,7 @@ export function resolveFieldText(
     return replacements[cleanKey] ?? replacements[key] ?? '';
   });
 
-  if (!rawTemplate && field.key !== 'qr_code') {
+  if (!rawTemplate && field.key !== 'qr_code' && field.type !== 'image') {
     out = replacements[field.key] ?? '';
   }
 
@@ -163,6 +187,41 @@ export function resolveFieldText(
     out = out.toUpperCase();
   }
   return out;
+}
+
+export function resolveArrangedFields(
+  fields: TemplateFieldConfig[],
+  payload: CertificateRenderPayload,
+  editable = false
+): TemplateFieldConfig[] {
+  const instField = fields.find((f) => f.key === 'institution');
+  const rollField = fields.find((f) => f.key === 'roll_number');
+  if (!instField || !rollField || rollField.y <= instField.y) {
+    return fields;
+  }
+
+  const instText = resolveFieldText(instField, payload).trim();
+  const shouldCollapseInst = editable ? !instField.visible : !instField.visible || !instText;
+  if (!shouldCollapseInst) {
+    return fields;
+  }
+
+  const rollShift = instField.y - rollField.y;
+  const bodyShift = Math.round(rollShift * 0.65);
+  const bodyField = fields.find((f) => f.key === 'body_text');
+
+  return fields.map((f) => {
+    if (f.id === instField.id) {
+      return editable ? f : { ...f, visible: false };
+    }
+    if (f.id === rollField.id) {
+      return { ...f, y: f.y + rollShift };
+    }
+    if (bodyField && f.id === bodyField.id && f.y > rollField.y) {
+      return { ...f, y: f.y + bodyShift };
+    }
+    return f;
+  });
 }
 
 const qrAssetCache = new Map<
@@ -250,7 +309,7 @@ async function ensureFontsLoaded(fields: TemplateFieldConfig[]): Promise<void> {
 
   const loads: Array<Promise<FontFace[]>> = [];
   for (const field of fields) {
-    if (!field.visible || field.type === 'qr') continue;
+    if (!field.visible || field.type === 'qr' || field.type === 'image') continue;
     const family = CERTIFICATE_FONT_CSS_MAP[field.fontFamily] || CERTIFICATE_FONT_CSS_MAP.Inter;
     const style = field.fontStyle || 'normal';
     const weight = field.fontWeight || '400';
@@ -313,6 +372,29 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
+async function loadAssetImage(url: string): Promise<HTMLImageElement> {
+  if (url.startsWith('data:')) {
+    return loadImageElement(url);
+  }
+  const res = await fetch(url, { credentials: 'include' });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch certificate asset (${res.status}): ${url}`);
+  }
+  const contentType = (res.headers.get('Content-Type') || '').toLowerCase();
+  if (url.toLowerCase().split('?')[0].endsWith('.svg') || contentType.includes('svg')) {
+    const svgText = await res.text();
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+    return loadImageElement(dataUrl);
+  }
+  const blob = await res.blob();
+  const objUrl = URL.createObjectURL(blob);
+  try {
+    return await loadImageElement(objUrl);
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+}
+
 async function drawTemplateBackground(
   ctx: CanvasRenderingContext2D,
   template: CertificateTemplateRecord,
@@ -329,27 +411,14 @@ async function drawTemplateBackground(
     return;
   }
 
-  const res = await fetch(template.template_file_url, { credentials: 'include' });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch certificate template (${res.status})`);
-  }
-
-  if (template.file_type === 'svg') {
-    const svgText = await res.text();
-    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
-    const img = await loadImageElement(dataUrl);
-    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-    return;
-  }
-
-  const blob = await res.blob();
-  const objUrl = URL.createObjectURL(blob);
-  try {
-    const img = await loadImageElement(objUrl);
-    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-  } finally {
-    URL.revokeObjectURL(objUrl);
-  }
+  const bgUrl = resolveCertificateAssetUrl(
+    template.template_file_url,
+    template.updated_at
+      ? `${CERTIFICATE_ASSET_VERSION}-${template.updated_at}`
+      : CERTIFICATE_ASSET_VERSION
+  );
+  const img = await loadAssetImage(bgUrl);
+  ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 }
 
 export async function renderCertificateToCanvas(
@@ -357,8 +426,22 @@ export async function renderCertificateToCanvas(
   payload: CertificateRenderPayload,
   qrDataUrl: string
 ): Promise<HTMLCanvasElement> {
-  const fields = parseFieldConfiguration(template.field_configuration);
+  const rawFields = parseFieldConfiguration(template.field_configuration);
+  const fields = resolveArrangedFields(rawFields, payload, false);
   await ensureFontsLoaded(fields);
+
+  // Preload all visible image layers in parallel
+  const imageAssets = new Map<string, HTMLImageElement>();
+  const imageFields = fields.filter(
+    (f): f is TemplateFieldConfig & { imageUrl: string } =>
+      Boolean(f.visible && f.type === 'image' && f.imageUrl)
+  );
+  await Promise.allSettled(
+    imageFields.map(async (f) => {
+      const img = await loadAssetImage(resolveCertificateAssetUrl(f.imageUrl));
+      imageAssets.set(f.id, img);
+    })
+  );
 
   // Render at high-DPI 2.5x scale (capped at 3600px wide) so fonts and SVG artwork match 1:1
   const renderScale = Math.min(2.5, Math.max(1.5, 3000 / template.canvas_width));
@@ -379,18 +462,50 @@ export async function renderCertificateToCanvas(
   for (const field of fields) {
     if (!field.visible) continue;
 
+    if (field.type === 'image') {
+      const img = imageAssets.get(field.id);
+      if (!img) continue;
+      const boxW = field.width;
+      const boxH = field.height ?? field.width;
+      const natW = img.naturalWidth || boxW;
+      const natH = img.naturalHeight || boxH;
+      const ratio = Math.min(boxW / natW, boxH / natH);
+      const drawW = natW * ratio;
+      const drawH = natH * ratio;
+      const offsetX =
+        field.align === 'left'
+          ? 0
+          : field.align === 'right'
+            ? boxW - drawW
+            : (boxW - drawW) / 2;
+      const offsetY = (boxH - drawH) / 2;
+
+      ctx.save();
+      ctx.globalAlpha = typeof field.opacity === 'number' ? Math.max(0, Math.min(1, field.opacity)) : 1;
+      ctx.translate(field.x, field.y);
+      if (field.rotation) {
+        ctx.rotate((field.rotation * Math.PI) / 180);
+      }
+      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      ctx.restore();
+      continue;
+    }
+
     if (field.type === 'qr') {
       const boxW = field.width;
       const boxH = field.height ?? field.width;
-      const pad = Math.max(4, Math.round(boxW * 0.075));
+      const showBorder = field.qrBorder !== false;
+      const pad = showBorder ? Math.max(4, Math.round(boxW * 0.075)) : 0;
 
       ctx.save();
-      drawRoundedRectPath(ctx, field.x, field.y, boxW, boxH, 8);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#D4D4D8';
-      ctx.stroke();
+      if (showBorder) {
+        drawRoundedRectPath(ctx, field.x, field.y, boxW, boxH, 8);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#D4D4D8';
+        ctx.stroke();
+      }
 
       ctx.drawImage(qrImg, field.x + pad, field.y + pad, boxW - pad * 2, boxH - pad * 2);
 
@@ -425,6 +540,10 @@ export async function renderCertificateToCanvas(
     }
 
     ctx.font = `${fontStyle} ${fontWeight} ${fontSize}px ${cssFamily}`;
+    const ctxWithSpacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+    if ('letterSpacing' in ctxWithSpacing) {
+      ctxWithSpacing.letterSpacing = field.letterSpacing ? `${field.letterSpacing}px` : '0px';
+    }
     ctx.fillStyle = field.color || '#111111';
     ctx.textBaseline = 'top';
     ctx.textAlign = field.align;
@@ -482,7 +601,10 @@ export async function renderCertificateToCanvas(
 
     if (field.underline && displayText.trim()) {
       const maxLineWidth = Math.max(...lines.map((l) => ctx.measureText(l).width), 0);
-      const ulWidth = Math.min(field.width, maxLineWidth + 8);
+      const ulWidth = Math.min(
+        field.width,
+        Math.max(maxLineWidth + 8, field.underlineWidth || 0)
+      );
       const ulX =
         field.align === 'center'
           ? (field.width - ulWidth) / 2
@@ -539,6 +661,33 @@ export async function generateCertificatePackage(
   const pdfBlob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
 
   return { pdfBlob, pngBlob, qrBlob, qrDataUrl };
+}
+
+export async function detectTemplateFileDimensions(
+  file: File
+): Promise<{ width: number; height: number }> {
+  if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+    const buf = await file.arrayBuffer();
+    const preview = await renderPdfUrlToDataUrl(buf);
+    return { width: preview.width, height: preview.height };
+  }
+  const dataUrl = await new Promise<string>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+  if (!dataUrl) return { width: 1200, height: 900 };
+  return await new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () =>
+      resolve({
+        width: img.naturalWidth || 1200,
+        height: img.naturalHeight || 900,
+      });
+    img.onerror = () => resolve({ width: 1200, height: 900 });
+    img.src = dataUrl;
+  });
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

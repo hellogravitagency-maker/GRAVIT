@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Award, FileSpreadsheet, LogOut, Sparkles } from 'lucide-react';
+import { Award, FileSpreadsheet, LogOut, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { Logo } from '../Logo';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import type { AdminProfile } from '../../lib/certificateTypes';
 
-export type AdminTab = 'generate' | 'certificates' | 'templates';
+export type AdminTab = 'generate' | 'certificates' | 'templates' | 'editor';
 
 interface AdminShellProps {
   admin: AdminProfile;
@@ -19,6 +19,7 @@ const NAV_ITEMS: Array<{ id: AdminTab; label: string; icon: typeof Sparkles }> =
   { id: 'generate', label: 'Issue', icon: Sparkles },
   { id: 'certificates', label: 'Registry', icon: Award },
   { id: 'templates', label: 'Templates', icon: FileSpreadsheet },
+  { id: 'editor', label: 'Editor', icon: SlidersHorizontal },
 ];
 
 export default function AdminShell({
@@ -28,11 +29,15 @@ export default function AdminShell({
   onLogout,
   children,
 }: AdminShellProps) {
+  const isWideEditor = activeTab === 'editor';
+
   return (
     <div className="min-h-screen bg-background text-primary flex flex-col">
       {/* Clean Sticky Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-border-subtle bg-background/85 backdrop-blur-md">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+        <div
+          className={`${isWideEditor ? 'max-w-[1640px]' : 'max-w-[1360px]'} mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4`}
+        >
           {/* Left: Brand */}
           <div className="flex items-center gap-3 shrink-0">
             <Link
@@ -49,7 +54,7 @@ export default function AdminShell({
             </span>
           </div>
 
-          {/* Center: 3 Focused Views (Desktop) */}
+          {/* Center: 4 Focused Views (Desktop) */}
           <nav
             aria-label="Admin workspace"
             className="hidden md:inline-flex items-center rounded-full bg-surface border border-border-subtle p-1 gap-0.5"
@@ -98,7 +103,7 @@ export default function AdminShell({
         <div className="md:hidden border-t border-border-subtle px-4 py-2 bg-background">
           <nav
             aria-label="Admin workspace mobile"
-            className="grid grid-cols-3 rounded-full bg-surface border border-border-subtle p-1 gap-1"
+            className="grid grid-cols-4 rounded-full bg-surface border border-border-subtle p-1 gap-1"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -126,7 +131,9 @@ export default function AdminShell({
 
       {/* Main Content */}
       <div className="flex-1">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
+        <div
+          className={`${isWideEditor ? 'max-w-[1640px]' : 'max-w-[1360px]'} mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8`}
+        >
           {children}
         </div>
       </div>

@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  Award,
   CheckCircle2,
+  Clock,
   FileCheck2,
   GitMerge,
   GraduationCap,
@@ -19,10 +21,10 @@ interface StudentArtifactsBentoProps {
 }
 
 export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifactsBentoProps) {
-  const [activeDayIdx, setActiveDayIdx] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
   const reduceMotion = useReducedMotion();
   const uid = useId();
-  const activeBeat = WEEKLY_RHYTHM[activeDayIdx] ?? WEEKLY_RHYTHM[0];
+  const activeBeat = WEEKLY_RHYTHM[activeIdx] ?? WEEKLY_RHYTHM[0];
 
   return (
     <section
@@ -32,18 +34,18 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
     >
       <div className="max-w-[1400px] mx-auto">
         <div className="max-w-2xl mb-10 sm:mb-12">
-          <p className="eyebrow mb-2">Built for campus &amp; career</p>
+          <p className="eyebrow mb-2">Dual certification &amp; outcomes</p>
           <h2 id="outcomes-heading" className="display-section text-primary">
             What you actually leave with.
           </h2>
           <p className="mt-3 text-[15px] sm:text-[17px] text-secondary leading-[1.48]">
-            Every cohort produces concrete proof you can show both your college department and
-            future engineering teams—merged repositories, review logs, and verifiable credentials.
+            Every 6-month course pairs 12 mini projects, a deployed final capstone, and a
+            mentor-led internship track—culminating in two QR-verifiable certificates.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-          {/* Tile 1 (7 cols · Dark Anchor): QR-Verified Credential Proof */}
+          {/* Tile 1 (7 cols · Dark Anchor): Dual Certificates + QR Registry */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -57,20 +59,41 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3 py-1 font-mono text-[11px] text-white/85">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                      <span>Cloudflare D1 Public Registry</span>
+                      <span>Two Certificates · Live D1 Registry</span>
                     </span>
                     <span className="font-mono text-[11px] text-white/50">
-                      PDF + PNG + QR Seal
+                      Unique ID + QR Proof
                     </span>
                   </div>
 
                   <h3 className="mt-5 text-[24px] sm:text-[28px] font-semibold tracking-[-0.024em] text-white">
-                    Course-specific certificates with instant QR verification.
+                    One for the course. One for the internship.
                   </h3>
-                  <p className="mt-2 text-[14.5px] sm:text-[15.5px] leading-[1.5] text-white/70 max-w-[52ch]">
-                    Recruiters and faculty scan your embedded QR code or look up your Credential ID
-                    to inspect your track, issue date, and college roll number in real time.
+                  <p className="mt-2 text-[14.5px] sm:text-[15.5px] leading-[1.5] text-white/70 max-w-[54ch]">
+                    Each certificate carries the learner&apos;s name, program, dates, an authorised
+                    signature, and a unique Credential ID recruiters can verify in real time.
                   </p>
+
+                  <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                      <div className="flex items-center gap-2 text-white">
+                        <Award className="w-4 h-4 text-ember shrink-0" aria-hidden="true" />
+                        <span className="text-[13.5px] font-semibold">Course Completion</span>
+                      </div>
+                      <p className="mt-1.5 text-[12px] leading-relaxed text-white/65">
+                        Attendance, required mini projects, final project rubric pass, and live demo.
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                      <div className="flex items-center gap-2 text-white">
+                        <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                        <span className="text-[13.5px] font-semibold">Internship Completion</span>
+                      </div>
+                      <p className="mt-1.5 text-[12px] leading-relaxed text-white/65">
+                        Participation, assigned tasks &amp; team project, evaluation rubric, and handover.
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Coded Interactive Certificate Artifact Stage */}
@@ -78,7 +101,7 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="flex -space-x-2.5 shrink-0">
                       <img
-                        src="/assets/certificates/full-stack-development.png"
+                        src="/assets/certificates/python-development.png"
                         alt=""
                         aria-hidden="true"
                         width={42}
@@ -96,7 +119,7 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                     </div>
                     <div className="min-w-0">
                       <div className="font-mono text-[10px] uppercase tracking-wider text-emerald-400">
-                        Sample Record Format
+                        Verification URL Format
                       </div>
                       <div className="mt-0.5 font-mono text-[12.5px] sm:text-[13px] text-white truncate">
                         GRV-INT-2026-XXXXXX
@@ -129,7 +152,7 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
             </Tilt>
           </motion.div>
 
-          {/* Tile 2 (5 cols): Academic NOC & Roll-Number Alignment */}
+          {/* Tile 2 (5 cols): Academic NOC & Portfolio Evidence */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -152,16 +175,17 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                   Mapped to your university roll number.
                 </h3>
                 <p className="mt-2 text-[14.5px] leading-[1.5] text-secondary">
-                  Built for semester credit and campus NOC sign-offs—every application and issued
+                  Designed for semester credit, project evaluations, and career readiness—every
                   record aligns with your official institution details.
                 </p>
               </div>
 
               <ul className="mt-6 space-y-2">
                 {[
-                  { label: 'Institution & Roll No.', tag: 'Captured at entry' },
-                  { label: 'Start & End Cohort Dates', tag: '4 – 8 Weeks' },
-                  { label: 'Signed Milestone Evaluation', tag: 'Department proof' },
+                  { label: 'Institution & Roll No.', tag: 'Verified at entry' },
+                  { label: '12 GitHub Mini Projects', tag: 'README + live output' },
+                  { label: '1 Final Capstone Product', tag: '4 options / custom' },
+                  { label: 'Career Readiness Kit', tag: 'Résumé + mock prep' },
                 ].map((row) => (
                   <li
                     key={row.label}
@@ -192,39 +216,38 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                   <span className="grid h-10 w-10 place-items-center rounded-2xl bg-background border border-border-subtle text-primary">
                     <GitMerge className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-[11px] text-muted">1:1 Code &amp; Design Feedback</span>
+                  <span className="font-mono text-[11px] text-muted">Build Loop</span>
                 </div>
 
                 <h3 className="mt-5 text-[22px] sm:text-[25px] font-semibold tracking-[-0.022em] text-primary">
-                  Real PR reviews, not multiple-choice quizzes.
+                  Brief to Publish on every project.
                 </h3>
                 <p className="mt-2 text-[14.5px] leading-[1.5] text-secondary">
-                  GRAVIT engineers inspect your TypeScript safety, API design, accessibility, and
-                  visual craft directly inside your weekly pull requests.
+                  Instead of passive videos, every module follows a repeatable engineering build
+                  loop reviewed directly by mentors on GitHub.
                 </p>
               </div>
 
-              {/* Coded Mini PR Card */}
               <div className="mt-6 rounded-2xl bg-background border border-border-subtle p-4">
                 <div className="flex items-center justify-between text-[11px] font-mono text-muted pb-2.5 border-b border-border-subtle">
-                  <span>PR #14 · feat/sprint-module</span>
+                  <span>PR #12 · feat/final-capstone</span>
                   <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Approved</span>
+                    <span>Reviewed</span>
                   </span>
                 </div>
                 <p className="mt-3 text-[13px] leading-snug text-primary">
-                  &ldquo;Clean schema validation and empty state handling. Ready to merge into the
-                  cohort showcase.&rdquo;
+                  &ldquo;Working features, clean tests, README setup steps, and live URL verified.
+                  Cleared for demo day.&rdquo;
                 </p>
                 <p className="mt-2 font-mono text-[10.5px] text-muted">
-                  GRAVIT Mentor Review · Sample feedback format
+                  Sample mentor feedback · Brief → Design → Build → Test → Review → Publish
                 </p>
               </div>
             </div>
           </motion.div>
 
-          {/* Tile 4 (7 cols): Interactive Weekly Student Rhythm */}
+          {/* Tile 4 (7 cols): Interactive Weekly 9-10hr Rhythm (from PDF p.4) */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -235,40 +258,39 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
             <div className="h-full rounded-[26px] sm:rounded-[30px] bg-surface border border-border-subtle p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
-                    Weekly Sprint Cadence
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                    <Clock className="w-3.5 h-3.5 text-ember" aria-hidden="true" />
+                    <span>Weekly Rhythm · 9–10 Hours / Week</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-secondary">
-                    <span className="h-1.5 w-1.5 rounded-full bg-ember" aria-hidden="true" />
-                    <span>Designed around college schedules</span>
+                  <span className="font-mono text-[11px] text-secondary">
+                    Flexible around college timetables
                   </span>
                 </div>
 
                 <h3 className="mt-4 text-[22px] sm:text-[26px] font-semibold tracking-[-0.022em] text-primary">
-                  How a single cohort week flows.
+                  How a single course week runs.
                 </h3>
                 <p className="mt-2 text-[14.5px] sm:text-[15.5px] leading-[1.5] text-secondary max-w-[54ch]">
-                  Async-friendly build windows let you ship around lectures and labs—tap any day
-                  below to see the weekly rhythm.
+                  Every brochure follows a steady cadence across 24 guided weeks so you absorb the
+                  concept, practise in a lab, build a real project, and review with a mentor.
                 </p>
               </div>
 
-              {/* Interactive Day Selector */}
               <div className="mt-6">
                 <div
                   className="grid grid-cols-2 sm:grid-cols-4 gap-2"
                   role="tablist"
-                  aria-label="Weekly student sprint cadence"
+                  aria-label="Weekly course cadence"
                 >
                   {WEEKLY_RHYTHM.map((beat, idx) => {
-                    const selected = idx === activeDayIdx;
+                    const selected = idx === activeIdx;
                     return (
                       <button
-                        key={beat.day}
+                        key={beat.phase}
                         type="button"
                         role="tab"
                         aria-selected={selected}
-                        onClick={() => setActiveDayIdx(idx)}
+                        onClick={() => setActiveIdx(idx)}
                         className={`relative text-left rounded-2xl p-3.5 border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
                           selected
                             ? 'border-primary/30 text-background'
@@ -291,7 +313,7 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                           >
                             {beat.day}
                           </span>
-                          <span className="mt-1 block text-[13.5px] font-semibold tracking-tight">
+                          <span className="mt-1 block text-[14px] font-semibold tracking-tight">
                             {beat.phase}
                           </span>
                         </div>
@@ -303,7 +325,7 @@ export default function StudentArtifactsBento({ onJumpToVerify }: StudentArtifac
                 <div className="mt-3 rounded-2xl bg-background border border-border-subtle px-4 py-3.5 min-h-[68px] flex items-center">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
-                      key={activeBeat.day}
+                      key={activeBeat.phase}
                       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}

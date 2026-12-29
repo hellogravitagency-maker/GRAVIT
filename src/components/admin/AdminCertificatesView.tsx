@@ -17,6 +17,10 @@ import {
 } from 'lucide-react';
 import Badge from '../ui/Badge';
 import CertificateQrModal, { getOfficialVerifyUrl } from './CertificateQrModal';
+import {
+  classifyCertificateDesign,
+  findCourseCertificateSpec,
+} from '../../config/courseCertificates';
 import { adminApi } from '../../lib/adminApi';
 import { downloadBlob, renderPdfUrlToDataUrl } from '../../lib/certificatePdf';
 import type { CourseRecord, IssuedCertificateRecord } from '../../lib/certificateTypes';
@@ -25,6 +29,16 @@ interface AdminCertificatesViewProps {
   onReissue?: (cert: IssuedCertificateRecord) => void;
   onIssueNew?: () => void;
 }
+
+const formatDesignLabel = (cert: IssuedCertificateRecord): string => {
+  const kind = classifyCertificateDesign({
+    templateId: cert.template_id,
+    templateFileUrl: cert.template_file_url,
+  });
+  if (kind === 'msme') return 'MSME & AICTE (New)';
+  if (kind === 'track') return '3D Track Icon';
+  return cert.template_name || 'Custom';
+};
 
 export default function AdminCertificatesView({
   onReissue,
@@ -41,6 +55,12 @@ export default function AdminCertificatesView({
   const [search, setSearch] = useState('');
   const [courseFilter, setCourseFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [designFilter, setDesignFilter] = useState<'all' | 'track' | 'msme'>('all');
+  const [designCounts, setDesignCounts] = useState<{
+    all: number;
+    track: number;
+    msme: number;
+  } | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +128,7 @@ export default function AdminCertificatesView({
           q: search,
           course_id: courseFilter,
           status: statusFilter,
+          design: designFilter === 'all' ? '' : designFilter,
           page,
           limit: 20,
         }),
@@ -116,6 +137,9 @@ export default function AdminCertificatesView({
       ]);
       setCertificates(certRes.certificates);
       setTotal(certRes.pagination.total);
+      if (certRes.designCounts) {
+        setDesignCounts(certRes.designCounts);
+      }
       setCourses(crsRes.courses || []);
       if (statsRes) {
         setCounts({
@@ -134,7 +158,7 @@ export default function AdminCertificatesView({
   useEffect(() => {
     void loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, courseFilter, statusFilter]);
+  }, [page, courseFilter, statusFilter, designFilter]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,6 +260,63 @@ export default function AdminCertificatesView({
         </div>
       )}
 
+      {/* Design Edition Tabs: Separate 3D Track Icon vs MSME & AICTE (New) */}
+      <div
+        role="tablist"
+        aria-label="Certificate design edition"
+        className="inline-flex flex-wrap items-center rounded-2xl sm:rounded-full bg-surface border border-border-subtle p-1 gap-1"
+      >
+        {(
+          [
+            {
+              id: 'all',
+              label: 'All Designs',
+              count: designCounts?.all ?? counts?.total,
+            },
+            {
+              id: 'track',
+              label: '3D Track Icon',
+              count: designCounts?.track,
+            },
+            {
+              id: 'msme',
+              label: 'MSME & AICTE (New)',
+              count: designCounts?.msme,
+            },
+          ] as const
+        ).map((tab) => {
+          const active = designFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setDesignFilter(tab.id);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+                active
+                  ? 'bg-primary text-background shadow-2xs'
+                  : 'text-secondary hover:text-primary'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {typeof tab.count === 'number' && (
+                <span
+                  className={`font-mono text-[10.5px] px-1.5 py-0.5 rounded-full ${
+                    active ? 'bg-background/15 text-background' : 'bg-background text-muted'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Search & Filters */}
       <form
         onSubmit={handleSearch}
@@ -316,125 +397,159 @@ export default function AdminCertificatesView({
                   <th className="py-3.5 px-5">Credential ID</th>
                   <th className="py-3.5 px-4">Student</th>
                   <th className="py-3.5 px-4">Course</th>
+                  <th className="py-3.5 px-4">Design</th>
                   <th className="py-3.5 px-4">Issued</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
-                {certificates.map((cert) => (
-                  <tr key={cert.id} className="hover:bg-surface-hover/60 transition-colors">
-                    <td className="py-3.5 px-5 font-mono font-semibold text-primary whitespace-nowrap">
-                      {cert.certificate_id}
-                      {cert.reissued_from_id && (
-                        <span className="ml-2 rounded-full bg-ember/15 px-2 py-0.5 text-[9.5px] text-primary">
-                          REISSUED
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-medium text-primary">{cert.student_name}</div>
-                      <div className="font-mono text-[11px] text-muted">{cert.roll_number}</div>
-                    </td>
-                    <td className="py-3.5 px-4 text-secondary">{cert.course_name}</td>
-                    <td className="py-3.5 px-4 text-secondary whitespace-nowrap">
-                      {cert.issue_date}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <Badge variant={cert.status === 'active' ? 'live' : 'ember'} dot>
-                        {cert.status}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 px-5 text-right whitespace-nowrap space-x-1">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewCert(cert)}
-                        title="Preview Certificate"
-                        className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
-                      >
-                        <Eye className="w-3 h-3" />
-                        <span>View</span>
-                      </button>
-                      <Link
-                        to={`/verify/${encodeURIComponent(cert.certificate_id)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="View Online"
-                        className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-link hover:border-border"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        <span>Online</span>
-                      </Link>
-                      <a
-                        href={`/api/admin/certificates/${cert.id}/pdf`}
-                        title="Download PDF"
-                        className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border"
-                      >
-                        <Download className="w-3 h-3" />
-                        <span>PDF</span>
-                      </a>
-                      <button
-                        type="button"
-                        disabled={downloadingPngId === cert.id}
-                        onClick={() => void handleDownloadPng(cert)}
-                        title="Download PNG"
-                        className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border disabled:opacity-45 cursor-pointer"
-                      >
-                        <FileImage className="w-3 h-3" />
-                        <span>{downloadingPngId === cert.id ? '…' : 'PNG'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setQrModalCert(cert)}
-                        title="QR Code"
-                        className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
-                      >
-                        <QrCode className="w-3 h-3 text-ember" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyVerifyUrl(cert)}
-                        title="Copy Verify Link"
-                        className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
-                      >
-                        {copiedId === cert.id ? (
-                          <Check className="w-3 h-3 text-emerald-500" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
+                {certificates.map((cert) => {
+                  const design = classifyCertificateDesign({
+                    templateId: cert.template_id,
+                    templateFileUrl: cert.template_file_url,
+                  });
+                  const spec = findCourseCertificateSpec({
+                    templateId: cert.template_id,
+                    courseName: cert.course_name,
+                  });
+                  return (
+                    <tr key={cert.id} className="hover:bg-surface-hover/60 transition-colors">
+                      <td className="py-3.5 px-5 font-mono font-semibold text-primary whitespace-nowrap">
+                        {cert.certificate_id}
+                        {cert.reissued_from_id && (
+                          <span className="ml-2 rounded-full bg-ember/15 px-2 py-0.5 text-[9.5px] text-primary">
+                            REISSUED
+                          </span>
                         )}
-                      </button>
-                      {onReissue && (
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="font-medium text-primary">{cert.student_name}</div>
+                        <div className="font-mono text-[11px] text-muted">{cert.roll_number}</div>
+                      </td>
+                      <td className="py-3.5 px-4 text-secondary">{cert.course_name}</td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        {design === 'msme' ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-ember/12 border border-ember/30 px-2.5 py-0.5 text-[10.5px] font-medium text-primary">
+                            <span className="h-1.5 w-1.5 rounded-full bg-ember" aria-hidden="true" />
+                            <span>MSME &amp; AICTE (New)</span>
+                          </span>
+                        ) : design === 'track' ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-background border border-border-subtle px-2.5 py-0.5 text-[10.5px] font-medium text-secondary">
+                            {spec?.iconUrl && (
+                              <img
+                                src={spec.iconUrl}
+                                alt=""
+                                className="h-3.5 w-3.5 object-contain shrink-0"
+                              />
+                            )}
+                            <span>3D Track Icon</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-background border border-border-subtle px-2.5 py-0.5 text-[10.5px] font-medium text-muted">
+                            {cert.template_name || 'Custom'}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-secondary whitespace-nowrap">
+                        {cert.issue_date}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <Badge variant={cert.status === 'active' ? 'live' : 'ember'} dot>
+                          {cert.status}
+                        </Badge>
+                      </td>
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap space-x-1">
                         <button
                           type="button"
-                          onClick={() => onReissue(cert)}
-                          title="Reissue"
+                          onClick={() => setPreviewCert(cert)}
+                          title="Preview Certificate"
+                          className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>View</span>
+                        </button>
+                        <Link
+                          to={`/verify/${encodeURIComponent(cert.certificate_id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="View Online"
+                          className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-link hover:border-border"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Online</span>
+                        </Link>
+                        <a
+                          href={`/api/admin/certificates/${cert.id}/pdf`}
+                          title="Download PDF"
+                          className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border"
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>PDF</span>
+                        </a>
+                        <button
+                          type="button"
+                          disabled={downloadingPngId === cert.id}
+                          onClick={() => void handleDownloadPng(cert)}
+                          title="Download PNG"
+                          className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2.5 py-1 text-[11px] text-primary hover:border-border disabled:opacity-45 cursor-pointer"
+                        >
+                          <FileImage className="w-3 h-3" />
+                          <span>{downloadingPngId === cert.id ? '…' : 'PNG'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setQrModalCert(cert)}
+                          title="QR Code"
                           className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
                         >
-                          <RefreshCw className="w-3 h-3" />
+                          <QrCode className="w-3 h-3 text-ember" />
                         </button>
-                      )}
-                      {cert.status === 'active' ? (
                         <button
                           type="button"
-                          onClick={() => setRevokeTarget(cert)}
-                          title="Revoke"
-                          className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-600 dark:text-red-400 hover:bg-red-500/20 cursor-pointer"
+                          onClick={() => handleCopyVerifyUrl(cert)}
+                          title="Copy Verify Link"
+                          className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
                         >
-                          <Ban className="w-3 h-3" />
+                          {copiedId === cert.id ? (
+                            <Check className="w-3 h-3 text-emerald-500" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
                         </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleRestore(cert)}
-                          title="Restore"
-                          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 cursor-pointer"
-                        >
-                          <RotateCcw className="w-3 h-3" />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                        {onReissue && (
+                          <button
+                            type="button"
+                            onClick={() => onReissue(cert)}
+                            title="Reissue"
+                            className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle px-2 py-1 text-[11px] text-primary hover:border-border cursor-pointer"
+                          >
+                            <RefreshCw className="w-3 h-3" />
+                          </button>
+                        )}
+                        {cert.status === 'active' ? (
+                          <button
+                            type="button"
+                            onClick={() => setRevokeTarget(cert)}
+                            title="Revoke"
+                            className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-600 dark:text-red-400 hover:bg-red-500/20 cursor-pointer"
+                          >
+                            <Ban className="w-3 h-3" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleRestore(cert)}
+                            title="Restore"
+                            className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}
@@ -487,6 +602,9 @@ export default function AdminCertificatesView({
               <Badge variant={previewCert.status === 'active' ? 'live' : 'ember'} dot>
                 {previewCert.status}
               </Badge>
+              <span className="rounded-full bg-surface border border-border-subtle px-2.5 py-0.5 text-[11px] font-medium text-secondary">
+                {formatDesignLabel(previewCert)}
+              </span>
               <span className="text-xs text-secondary">
                 {previewCert.student_name} · {previewCert.course_name}
               </span>

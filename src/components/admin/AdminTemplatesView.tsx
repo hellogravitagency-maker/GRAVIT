@@ -8,11 +8,15 @@ import {
   Layers,
   Plus,
   Save,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
 import Badge from '../ui/Badge';
-import { findCourseCertificateSpec } from '../../config/courseCertificates';
+import {
+  MSME_AICTE_TEMPLATE_ID,
+  findCourseCertificateSpec,
+} from '../../config/courseCertificates';
 import { adminApi } from '../../lib/adminApi';
 import {
   DEFAULT_CUSTOM_TEMPLATE_FIELDS,
@@ -23,22 +27,27 @@ import {
   type FieldFontFamily,
   type TemplateFieldConfig,
 } from '../../lib/certificateTypes';
-import { renderPdfUrlToDataUrl } from '../../lib/certificatePdf';
+import { detectTemplateFileDimensions } from '../../lib/certificatePdf';
 import CertificatePreviewCanvas from './CertificatePreviewCanvas';
+
+interface AdminTemplatesViewProps {
+  onOpenFullEditor?: (templateId: string) => void;
+}
 
 function buildTemplateSamplePayload(tpl: CertificateTemplateRecord): CertificateRenderPayload {
   const spec = findCourseCertificateSpec({ templateId: tpl.id, courseName: tpl.course_name });
   const prefix = tpl.id_prefix || spec?.idPrefix || 'GRV-INT';
-  const certId = `${prefix}-2026-A8K92X`;
+  const isMsme = tpl.id === MSME_AICTE_TEMPLATE_ID;
+  const certId = `${isMsme ? 'GRV-UXD' : prefix}-2026-${isMsme ? 'LVQMD4' : 'A8K92X'}`;
   return {
     certificate_id: certId,
-    student_name: 'Saketh',
-    roll_number: '24RU5A0504',
+    student_name: isMsme ? 'Mr. Pothula Saketh Ram' : 'Saketh',
+    roll_number: isMsme ? '23RU1A0579' : '24RU5A0504',
     institution: 'Rayalaseema University',
-    course_name: spec?.courseName || tpl.course_name || 'Full Stack Development',
-    start_date: 'June 15, 2026',
-    end_date: 'August 30, 2026',
-    issue_date: 'September 05, 2026',
+    course_name: spec?.courseName || tpl.course_name || (isMsme ? 'UI/UX Design' : 'Full Stack Development'),
+    start_date: isMsme ? 'July 24, 2026' : 'June 15, 2026',
+    end_date: isMsme ? 'September 24, 2026' : 'August 30, 2026',
+    issue_date: 'September 25, 2026',
     grade: 'Outstanding',
     verify_url: `https://gravit.agency/verify/${certId}`,
   };
@@ -56,7 +65,7 @@ const FIELD_PRESET_TOKENS = [
   { label: 'Certificate ID', key: 'certificate_id' },
 ];
 
-export default function AdminTemplatesView() {
+export default function AdminTemplatesView({ onOpenFullEditor }: AdminTemplatesViewProps) {
   const [templates, setTemplates] = useState<CertificateTemplateRecord[]>([]);
   const [courses, setCourses] = useState<CourseRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -172,33 +181,6 @@ export default function AdminTemplatesView() {
     }
   };
 
-  const detectFileDimensions = async (
-    file: File
-  ): Promise<{ width: number; height: number }> => {
-    if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
-      const buf = await file.arrayBuffer();
-      const preview = await renderPdfUrlToDataUrl(buf);
-      return { width: preview.width, height: preview.height };
-    }
-    const dataUrl = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(file);
-    });
-    if (!dataUrl) return { width: 1200, height: 900 };
-    return await new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () =>
-        resolve({
-          width: img.naturalWidth || 1200,
-          height: img.naturalHeight || 900,
-        });
-      img.onerror = () => resolve({ width: 1200, height: 900 });
-      img.src = dataUrl;
-    });
-  };
-
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!uploadFile) {
@@ -209,7 +191,7 @@ export default function AdminTemplatesView() {
     setUploading(true);
     setError(null);
     try {
-      const dims = await detectFileDimensions(uploadFile);
+      const dims = await detectTemplateFileDimensions(uploadFile);
       const uploaded = await adminApi.uploadTemplateFile(uploadFile);
 
       const sx = dims.width / 1200;
@@ -296,6 +278,16 @@ export default function AdminTemplatesView() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {onOpenFullEditor && (
+              <button
+                type="button"
+                onClick={() => onOpenFullEditor(editingTemplate.id)}
+                className="btn-pill-secondary !py-2 !px-4 !min-h-[38px] !text-xs cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Open Full Editor</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={addCustomField}
@@ -490,7 +482,7 @@ export default function AdminTemplatesView() {
                     }
                     className={`${inputCls} font-mono text-[11px]`}
                   />
-                  {selectedField.type !== 'qr' && (
+                  {selectedField.type !== 'qr' && selectedField.type !== 'image' && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {FIELD_PRESET_TOKENS.slice(0, 5).map((tok) => (
                         <button
@@ -550,7 +542,7 @@ export default function AdminTemplatesView() {
                   </div>
                 </div>
 
-                {selectedField.type !== 'qr' && (
+                {selectedField.type !== 'qr' && selectedField.type !== 'image' && (
                   <>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
@@ -616,6 +608,7 @@ export default function AdminTemplatesView() {
                           }
                           className={inputCls}
                         >
+                          <option value="300">Light</option>
                           <option value="400">Regular</option>
                           <option value="500">Medium</option>
                           <option value="600">Semibold</option>
@@ -770,13 +763,23 @@ export default function AdminTemplatesView() {
                 </div>
 
                 <div className="px-5 pb-5 flex items-center gap-2">
+                  {onOpenFullEditor ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenFullEditor(tpl.id)}
+                      className="btn-pill-primary flex-1 !py-2 !min-h-[38px] !text-xs font-medium cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <span>Open Editor</span>
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => openEditor(tpl)}
-                    className="btn-pill-primary flex-1 !py-2 !min-h-[38px] !text-xs font-medium cursor-pointer"
+                    className={`${onOpenFullEditor ? 'btn-pill-secondary' : 'btn-pill-primary flex-1'} !py-2 !px-3.5 !min-h-[38px] !text-xs font-medium cursor-pointer`}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>Edit Fields</span>
+                    <span>{onOpenFullEditor ? 'Quick Fields' : 'Edit Fields'}</span>
                   </button>
                   <button
                     type="button"
@@ -786,7 +789,9 @@ export default function AdminTemplatesView() {
                   >
                     <Layers className="w-4 h-4" />
                   </button>
-                  {tpl.id !== 'tpl_gravit_editorial' && !spec && (
+                  {tpl.id !== 'tpl_gravit_editorial' &&
+                    tpl.id !== MSME_AICTE_TEMPLATE_ID &&
+                    !spec && (
                     <button
                       type="button"
                       onClick={() => handleDeleteTemplate(tpl)}

@@ -13,29 +13,34 @@ import {
   QrCode,
   RefreshCw,
   ShieldCheck,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import {
   COURSE_CERTIFICATE_SPECS,
+  MSME_AICTE_TEMPLATE_ID,
   findCourseCertificateSpec,
   type CourseCertificateSpec,
 } from '../../config/courseCertificates';
 import { adminApi } from '../../lib/adminApi';
 import { downloadBlob, generateCertificatePackage } from '../../lib/certificatePdf';
-import type {
-  CertificateRenderPayload,
-  CertificateTemplateRecord,
-  CourseRecord,
-  IssuedCertificateRecord,
+import {
+  parseFieldConfiguration,
+  type CertificateRenderPayload,
+  type CertificateTemplateRecord,
+  type CourseRecord,
+  type IssuedCertificateRecord,
 } from '../../lib/certificateTypes';
 import CertificateDateField, { formatCertificateDate } from './CertificateDateField';
 import CertificatePreviewCanvas from './CertificatePreviewCanvas';
 import { getOfficialVerifyUrl } from './CertificateQrModal';
+import type { EditorDraftSeed } from './AdminCertificateEditorView';
 
 interface AdminGeneratorViewProps {
   reissueSource?: IssuedCertificateRecord | null;
   onClearReissue?: () => void;
   onOpenRegistry?: () => void;
+  onOpenInEditor?: (draft: EditorDraftSeed) => void;
 }
 
 const formatIssueDate = () => formatCertificateDate(new Date());
@@ -48,8 +53,10 @@ export default function AdminGeneratorView({
   reissueSource,
   onClearReissue,
   onOpenRegistry,
+  onOpenInEditor,
 }: AdminGeneratorViewProps) {
   const [templates, setTemplates] = useState<CertificateTemplateRecord[]>([]);
+  const [allTemplates, setAllTemplates] = useState<CertificateTemplateRecord[]>([]);
   const [courses, setCourses] = useState<CourseRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +71,8 @@ export default function AdminGeneratorView({
   const [endDate, setEndDate] = useState('August 30, 2026');
   const [issueDate, setIssueDate] = useState(formatIssueDate);
   const [grade, setGrade] = useState('Outstanding');
+  const [showInstitution, setShowInstitution] = useState(true);
+  const [showAffiliationLogos, setShowAffiliationLogos] = useState(true);
 
   const [certId, setCertId] = useState('');
   const [verifyUrl, setVerifyUrl] = useState('');
@@ -74,8 +83,13 @@ export default function AdminGeneratorView({
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   const activeTemplate = useMemo(
-    () => templates.find((t) => t.id === templateId) || templates[0] || null,
-    [templates, templateId]
+    () =>
+      templates.find((t) => t.id === templateId) ||
+      allTemplates.find((t) => t.id === templateId) ||
+      templates[0] ||
+      allTemplates[0] ||
+      null,
+    [allTemplates, templates, templateId]
   );
 
   const activeSpec = useMemo(
@@ -86,6 +100,50 @@ export default function AdminGeneratorView({
       }),
     [activeTemplate?.id, courseName]
   );
+
+  const isMsmeTemplate = activeTemplate?.id === MSME_AICTE_TEMPLATE_ID;
+  const isTrackTemplate = useMemo(
+    () => COURSE_CERTIFICATE_SPECS.some((s) => s.templateId === activeTemplate?.id),
+    [activeTemplate?.id]
+  );
+  const hasMsmeTemplate = useMemo(
+    () =>
+      templates.some((t) => t.id === MSME_AICTE_TEMPLATE_ID) ||
+      allTemplates.some((t) => t.id === MSME_AICTE_TEMPLATE_ID),
+    [allTemplates, templates]
+  );
+
+  // Sync dynamic completion statement & toggleable layers (institution + affiliation badges)
+  const effectiveTemplate = useMemo<CertificateTemplateRecord | null>(() => {
+    if (!activeTemplate) return null;
+    const parsed = parseFieldConfiguration(activeTemplate.field_configuration);
+    const updated = parsed.map((f) => {
+      if (f.key === 'institution') {
+        return { ...f, visible: showInstitution };
+      }
+      if (!isMsmeTemplate && (f.key === 'msme_logo' || f.key === 'aicte_logo')) {
+        return { ...f, visible: showAffiliationLogos };
+      }
+      if (
+        isMsmeTemplate &&
+        f.key === 'body_text' &&
+        activeSpec?.completionStatement
+      ) {
+        return { ...f, templateText: activeSpec.completionStatement };
+      }
+      return f;
+    });
+    return {
+      ...activeTemplate,
+      field_configuration: JSON.stringify(updated),
+    };
+  }, [
+    activeTemplate,
+    activeSpec?.completionStatement,
+    isMsmeTemplate,
+    showAffiliationLogos,
+    showInstitution,
+  ]);
 
   const courseSuggestions = useMemo(() => {
     const titles = new Set<string>(COURSE_CERTIFICATE_SPECS.map((s) => s.courseName));
@@ -120,6 +178,7 @@ export default function AdminGeneratorView({
         if (cancelled) return;
         const activeTpls = tplRes.templates.filter((t) => t.status === 'active');
         const list = activeTpls.length > 0 ? activeTpls : tplRes.templates;
+        setAllTemplates(tplRes.templates);
         setTemplates(list);
         setCourses(crsRes.courses || []);
 
@@ -132,14 +191,20 @@ export default function AdminGeneratorView({
           setStartDate(reissueSource.start_date);
           setEndDate(reissueSource.end_date);
           setGrade(reissueSource.grade || 'Outstanding');
-          initialTpl = list.find((t) => t.id === reissueSource.template_id) || list[0];
+          initialTpl =
+            list.find((t) => t.id === reissueSource.template_id) ||
+            tplRes.templates.find((t) => t.id === reissueSource.template_id) ||
+            list[0];
         } else {
           initialTpl =
-            list.find((t) => t.id === DEFAULT_SPEC.templateId) || list[0];
+            list.find((t) => t.id === DEFAULT_SPEC.templateId) ||
+            tplRes.templates.find((t) => t.id === DEFAULT_SPEC.templateId) ||
+            list[0];
         }
 
         if (initialTpl) {
           setTemplateId(initialTpl.id);
+          setShowInstitution(true);
           void allocateFreshId(initialTpl.id_prefix);
         }
       })
@@ -160,7 +225,13 @@ export default function AdminGeneratorView({
   const selectCourseSpec = (spec: CourseCertificateSpec) => {
     setCourseName(spec.courseName);
     setIssuedCert(null);
-    const matchingTpl = templates.find((t) => t.id === spec.templateId);
+    if (isMsmeTemplate) {
+      void allocateFreshId(spec.idPrefix);
+      return;
+    }
+    const matchingTpl =
+      templates.find((t) => t.id === spec.templateId) ||
+      allTemplates.find((t) => t.id === spec.templateId);
     if (matchingTpl) {
       setTemplateId(matchingTpl.id);
       void allocateFreshId(matchingTpl.id_prefix || spec.idPrefix);
@@ -169,12 +240,45 @@ export default function AdminGeneratorView({
     }
   };
 
+  const switchDesignEdition = (edition: 'track' | 'msme') => {
+    setIssuedCert(null);
+    if (edition === 'msme') {
+      const msmeTpl =
+        templates.find((t) => t.id === MSME_AICTE_TEMPLATE_ID) ||
+        allTemplates.find((t) => t.id === MSME_AICTE_TEMPLATE_ID);
+      if (msmeTpl) {
+        setTemplateId(msmeTpl.id);
+        setShowInstitution(true);
+        const matched = findCourseCertificateSpec({ courseName });
+        void allocateFreshId(matched?.idPrefix || msmeTpl.id_prefix);
+      }
+      return;
+    }
+    const matched = findCourseCertificateSpec({ courseName }) || DEFAULT_SPEC;
+    setCourseName(matched.courseName);
+    const trackTpl =
+      templates.find((t) => t.id === matched.templateId) ||
+      allTemplates.find((t) => t.id === matched.templateId) ||
+      templates[0];
+    if (trackTpl) {
+      setTemplateId(trackTpl.id);
+      setShowInstitution(true);
+      void allocateFreshId(trackTpl.id_prefix || matched.idPrefix);
+    }
+  };
+
   const handleCourseNameInput = (value: string) => {
     setCourseName(value);
     setIssuedCert(null);
     const matched = findCourseCertificateSpec({ courseName: value });
     if (matched) {
-      const matchingTpl = templates.find((t) => t.id === matched.templateId);
+      if (isMsmeTemplate) {
+        void allocateFreshId(matched.idPrefix);
+        return;
+      }
+      const matchingTpl =
+        templates.find((t) => t.id === matched.templateId) ||
+        allTemplates.find((t) => t.id === matched.templateId);
       if (matchingTpl && matchingTpl.id !== templateId) {
         setTemplateId(matchingTpl.id);
         void allocateFreshId(matchingTpl.id_prefix || matched.idPrefix);
@@ -191,7 +295,7 @@ export default function AdminGeneratorView({
     certificate_id: effectiveId,
     student_name: studentName.trim() || 'Student Name',
     roll_number: rollNumber.trim().toUpperCase() || 'ROLL-NO',
-    institution: institution.trim() || 'Institution Name',
+    institution: showInstitution ? institution.trim() : '',
     course_name: courseName.trim() || 'Course / Program',
     start_date: startDate.trim() || 'Start Date',
     end_date: endDate.trim() || 'Completion Date',
@@ -208,11 +312,11 @@ export default function AdminGeneratorView({
   };
 
   const handleExport = async (format: 'pdf' | 'png') => {
-    if (!activeTemplate) return;
+    if (!effectiveTemplate) return;
     setExporting(format);
     setError(null);
     try {
-      const { pdfBlob, pngBlob } = await generateCertificatePackage(activeTemplate, previewPayload);
+      const { pdfBlob, pngBlob } = await generateCertificatePackage(effectiveTemplate, previewPayload);
       if (format === 'pdf') {
         downloadBlob(pdfBlob, `${effectiveId}.pdf`);
       } else {
@@ -227,7 +331,7 @@ export default function AdminGeneratorView({
 
   const handleIssueSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeTemplate) {
+    if (!effectiveTemplate) {
       setError('No active certificate template found.');
       return;
     }
@@ -251,7 +355,7 @@ export default function AdminGeneratorView({
         certificate_id: effectiveId,
         student_name: studentName.trim(),
         roll_number: rollNumber.trim().toUpperCase(),
-        institution: institution.trim(),
+        institution: showInstitution ? institution.trim() : '',
         course_name: courseName.trim(),
         start_date: startDate.trim(),
         end_date: endDate.trim(),
@@ -261,7 +365,7 @@ export default function AdminGeneratorView({
       };
 
       const { pdfBlob, pngBlob, qrBlob } = await generateCertificatePackage(
-        activeTemplate,
+        effectiveTemplate,
         cleanPayload
       );
 
@@ -273,7 +377,7 @@ export default function AdminGeneratorView({
         {
           certificate_id: cleanPayload.certificate_id,
           course_id: matchedCourse?.id || null,
-          template_id: activeTemplate.id,
+          template_id: effectiveTemplate.id,
           student_name: cleanPayload.student_name,
           roll_number: cleanPayload.roll_number,
           institution: cleanPayload.institution,
@@ -368,6 +472,55 @@ export default function AdminGeneratorView({
           onSubmit={handleIssueSubmit}
           className="xl:col-span-5 rounded-[24px] bg-surface border border-border-subtle p-5 sm:p-6 space-y-4"
         >
+          {/* Design Style Switcher */}
+          {hasMsmeTemplate && (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-medium text-secondary">
+                  Certificate Design
+                </span>
+                {!isMsmeTemplate && (
+                  <label className="inline-flex items-center gap-1 text-[10.5px] text-secondary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showAffiliationLogos}
+                      onChange={(e) => {
+                        setShowAffiliationLogos(e.target.checked);
+                        setIssuedCert(null);
+                      }}
+                      className="accent-ember"
+                    />
+                    <span>MSME &amp; AICTE</span>
+                  </label>
+                )}
+              </div>
+              <div className="grid grid-cols-2 rounded-xl bg-background border border-border-subtle p-1 gap-1">
+                <button
+                  type="button"
+                  onClick={() => switchDesignEdition('track')}
+                  className={`rounded-lg py-1.5 px-2.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    isTrackTemplate
+                      ? 'bg-primary text-background'
+                      : 'text-secondary hover:text-primary'
+                  }`}
+                >
+                  3D Track Icon
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchDesignEdition('msme')}
+                  className={`rounded-lg py-1.5 px-2.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    isMsmeTemplate
+                      ? 'bg-primary text-background'
+                      : 'text-secondary hover:text-primary'
+                  }`}
+                >
+                  MSME &amp; AICTE (New)
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Course Certificate Picker with Icons */}
           <div>
             <span className="block text-[11px] font-medium text-secondary mb-2">
@@ -469,19 +622,34 @@ export default function AdminGeneratorView({
               />
             </div>
             <div>
-              <label htmlFor="institution" className="block text-[11px] font-medium text-secondary mb-1.5">
-                College / University
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="institution" className="text-[11px] font-medium text-secondary">
+                  College / University
+                </label>
+                <label className="inline-flex items-center gap-1 text-[10.5px] text-secondary cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showInstitution}
+                    onChange={(e) => {
+                      setShowInstitution(e.target.checked);
+                      setIssuedCert(null);
+                    }}
+                    className="accent-ember"
+                  />
+                  <span>Show</span>
+                </label>
+              </div>
               <input
                 id="institution"
                 type="text"
+                disabled={!showInstitution}
                 value={institution}
                 onChange={(e) => {
                   setInstitution(e.target.value);
                   setIssuedCert(null);
                 }}
-                placeholder="e.g. Rayalaseema University"
-                className={inputCls}
+                placeholder={showInstitution ? 'e.g. Rayalaseema University (optional)' : 'Hidden on certificate'}
+                className={`${inputCls} disabled:opacity-50`}
               />
             </div>
           </div>
@@ -741,12 +909,37 @@ export default function AdminGeneratorView({
                     className="h-4 w-4 shrink-0 object-contain"
                   />
                 )}
-                <span>{activeTemplate?.template_name || 'Live Preview'}</span>
+                <span>{effectiveTemplate?.template_name || 'Live Preview'}</span>
               </span>
-              <span className="truncate">/verify/{effectiveId}</span>
+              <div className="flex items-center gap-3">
+                <span className="truncate hidden sm:inline">/verify/{effectiveId}</span>
+                {onOpenInEditor && effectiveTemplate && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenInEditor({
+                        templateId: effectiveTemplate.id,
+                        studentName: studentName.trim(),
+                        rollNumber: rollNumber.trim().toUpperCase(),
+                        institution: institution.trim(),
+                        courseName: courseName.trim(),
+                        startDate: startDate.trim(),
+                        endDate: endDate.trim(),
+                        issueDate: issueDate.trim(),
+                        grade: grade.trim(),
+                        certId: effectiveId,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-full bg-background border border-border-subtle hover:border-border px-2.5 py-1 text-[10.5px] font-sans font-medium text-primary cursor-pointer shrink-0"
+                  >
+                    <SlidersHorizontal className="w-3 h-3" />
+                    <span>Open in Editor</span>
+                  </button>
+                )}
+              </div>
             </div>
-            {activeTemplate ? (
-              <CertificatePreviewCanvas template={activeTemplate} payload={previewPayload} />
+            {effectiveTemplate ? (
+              <CertificatePreviewCanvas template={effectiveTemplate} payload={previewPayload} />
             ) : (
               <div className="aspect-[4/3] rounded-xl border border-dashed border-border flex items-center justify-center text-xs text-secondary">
                 No active template available.

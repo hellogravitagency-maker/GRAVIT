@@ -34,3 +34,7 @@ graphify-out/
 
 # Codex
 .codex/
+
+# Source PDFs duplicated into public/brochures/
+Gravit_All_12_Courses/
+

@@ -4,7 +4,7 @@ import { clients, concepts } from '../../config/work';
 import { SHOWCASE, shot } from '../../config/mockups';
 import { PhoneFrame, SwipeRow, Tilt } from '../ui/Interactive';
 
-// Phone-only home sections. Real proof first, small images, no animation libraries.
+// Phone-only home sections. Real proof first, classic device mockups with video inside.
 
 const thumb = (image: string) => image.replace('.webp', '-400w.webp');
 const sizes = (image: string) => {
@@ -41,7 +41,7 @@ export function MobileHeroShot() {
   );
 }
 
-/** Work: real client sites as live phone mockups, then concept demos — both swipeable. */
+/** Work: real client sites as live phone mockups (video plays inside when available), then concept demos. */
 export function MobileWork({ section = 'all' }: { section?: 'all' | 'clients' | 'concepts' }) {
   const live = SHOWCASE.filter((s) => s.kind === 'Live client site');
   const showClients = section !== 'concepts';
@@ -71,7 +71,13 @@ export function MobileWork({ section = 'all' }: { section?: 'all' | 'clients' | 
               return (
                 <a href={s.href} target="_blank" rel="noopener noreferrer" className="block">
                   <Tilt className="mx-auto w-[86%]">
-                    <PhoneFrame src={shot(s.slug, 'phone')} alt={`${s.name} website on a phone`} live={active} eager={i === 0} />
+                    <PhoneFrame
+                      src={shot(s.slug, 'phone')}
+                      videoSrc={s.mobileVideo}
+                      alt={`${s.name} website on a phone`}
+                      live={active}
+                      eager={i === 0}
+                    />
                   </Tilt>
                   <span className="mt-4 block text-center text-[12px] font-semibold text-secondary">{c?.tag ?? s.kind}</span>
                   <span className="block text-center text-[19px] font-semibold tracking-[-0.018em] text-primary">{s.name}</span>

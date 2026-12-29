@@ -1,5 +1,5 @@
-// Real screenshots captured from the live sites / concept demos (public/assets/mockups,
-// 390px phone + 1280px desktop, WebP). Regenerate with the capture script when sites change.
+// Real screenshots & walkthrough videos captured from the live sites / concept demos
+// (public/assets/mockups & public/assets/work/videos).
 
 export interface Showcase {
   slug: string;
@@ -7,12 +7,44 @@ export interface Showcase {
   kind: 'Live client site' | 'Concept demo';
   href: string;
   external: boolean;
+  desktopVideo?: string;
+  mobileVideo?: string;
+  desktopPoster?: string;
+  hasAudio?: boolean;
 }
 
 export const SHOWCASE: Showcase[] = [
-  { slug: 'little-stars', name: 'Little Stars Academy', kind: 'Live client site', href: 'https://little-stars-academy.pages.dev/', external: true },
-  { slug: 'ssv-school', name: 'SSV School', kind: 'Live client site', href: 'https://ssvemhs.pages.dev/', external: true },
-  { slug: 'wonderkids', name: 'Wonderkids Academy', kind: 'Live client site', href: 'https://wonderkids-67h.pages.dev/', external: true },
+  {
+    slug: 'little-stars',
+    name: 'Little Stars Academy',
+    kind: 'Live client site',
+    href: 'https://little-stars-academy.pages.dev/',
+    external: true,
+    desktopVideo: '/assets/work/videos/little-stars-showcase.mp4',
+    desktopPoster: '/assets/work/little-stars/poster.webp',
+    hasAudio: true,
+  },
+  {
+    slug: 'ssv-school',
+    name: 'SSV School',
+    kind: 'Live client site',
+    href: 'https://ssvemhs.pages.dev/',
+    external: true,
+    desktopVideo: '/assets/work/videos/ssvemhs-showcase.mp4',
+    desktopPoster: '/assets/work/ssvemhs/poster.webp',
+    hasAudio: false,
+  },
+  {
+    slug: 'wonderkids',
+    name: 'Wonderkids Academy',
+    kind: 'Live client site',
+    href: 'https://wonderkids-67h.pages.dev/',
+    external: true,
+    desktopVideo: '/assets/work/videos/wonderkids-desktop-loop.mp4',
+    mobileVideo: '/assets/work/videos/wonderkids-mobile-loop.mp4',
+    desktopPoster: '/assets/work/wonderkids/hero.webp',
+    hasAudio: false,
+  },
   { slug: 'velora', name: 'VÉLORA Resort', kind: 'Concept demo', href: '/concepts/hotel', external: false },
   { slug: 'utsha', name: 'UTSHA Fashion', kind: 'Concept demo', href: '/concepts/retail-ecommerce', external: false },
   { slug: 'realestate', name: 'AURA Estates', kind: 'Concept demo', href: '/concepts/real-estate', external: false },

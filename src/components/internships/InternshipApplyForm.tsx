@@ -17,7 +17,8 @@ import { INTERNSHIP_TRACKS, type InternshipTrack } from '../../config/internship
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const applicationSchema = z.object({
-  trackSlug: z.string().min(1, 'Please choose an internship track'),
+  trackSlug: z.string().min(1, 'Please choose a course'),
+  subTrack: z.string().min(1, 'Select your preferred internship focus'),
   fullName: z.string().min(2, 'Full name (as printed on certificate) is required'),
   rollNo: z.string().min(2, 'College roll number is required'),
   email: z.string().min(1, 'Email address is required').email('Enter a valid email address'),
@@ -45,6 +46,7 @@ interface SubmittedSummary {
   college: string;
   trackTitle: string;
   trackCode: string;
+  subTrack: string;
 }
 
 export interface ApplicationDraftPreview {
@@ -52,22 +54,29 @@ export interface ApplicationDraftPreview {
   rollNo: string;
   college: string;
   mode: string;
+  subTrack: string;
 }
 
 interface InternshipApplyFormProps {
   activeTrack: InternshipTrack;
   onTrackChange: (slug: string) => void;
+  selectedSubTrack?: string;
   onPreviewChange?: (preview: ApplicationDraftPreview) => void;
 }
 
 export default function InternshipApplyForm({
   activeTrack,
   onTrackChange,
+  selectedSubTrack,
   onPreviewChange,
 }: InternshipApplyFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedSummary, setSubmittedSummary] = useState<SubmittedSummary | null>(null);
   const reduceMotion = useReducedMotion();
+
+  const defaultSubTrack = activeTrack.internshipTracks[0]
+    ? `${activeTrack.internshipTracks[0].code} · ${activeTrack.internshipTracks[0].title}`
+    : 'General Cohort Track';
 
   const {
     register,
@@ -80,6 +89,7 @@ export default function InternshipApplyForm({
     resolver: zodResolver(applicationSchema),
     defaultValues: {
       trackSlug: activeTrack.slug,
+      subTrack: defaultSubTrack,
       mode: 'Remote',
       portfolioUrl: '',
       notes: '',
@@ -94,11 +104,22 @@ export default function InternshipApplyForm({
   const watchedWhatsapp = watch('whatsapp') || '';
   const watchedCollege = watch('college') || '';
   const watchedMode = watch('mode') || 'Remote';
+  const watchedSubTrack = watch('subTrack') || defaultSubTrack;
   const watchedAgree = Boolean(watch('agree'));
 
   useEffect(() => {
     setValue('trackSlug', activeTrack.slug);
-  }, [activeTrack.slug, setValue]);
+    const firstSub = activeTrack.internshipTracks[0]
+      ? `${activeTrack.internshipTracks[0].code} · ${activeTrack.internshipTracks[0].title}`
+      : 'General Cohort Track';
+    setValue('subTrack', firstSub);
+  }, [activeTrack.slug, activeTrack.internshipTracks, setValue]);
+
+  useEffect(() => {
+    if (selectedSubTrack && selectedSubTrack !== watchedSubTrack) {
+      setValue('subTrack', selectedSubTrack);
+    }
+  }, [selectedSubTrack, watchedSubTrack, setValue]);
 
   useEffect(() => {
     onPreviewChange?.({
@@ -106,11 +127,19 @@ export default function InternshipApplyForm({
       rollNo: watchedRollNo.trim().toUpperCase(),
       college: watchedCollege.trim(),
       mode: watchedMode,
+      subTrack: watchedSubTrack,
     });
-  }, [watchedFullName, watchedRollNo, watchedCollege, watchedMode, onPreviewChange]);
+  }, [
+    watchedFullName,
+    watchedRollNo,
+    watchedCollege,
+    watchedMode,
+    watchedSubTrack,
+    onPreviewChange,
+  ]);
 
   const readyCount = useMemo(() => {
-    let count = 1; // trackSlug is always selected
+    let count = 2; // trackSlug & subTrack are always selected
     if (watchedFullName.trim().length >= 2) count += 1;
     if (watchedRollNo.trim().length >= 2) count += 1;
     if (watchedEmail.includes('@') && watchedEmail.trim().length >= 5) count += 1;
@@ -127,11 +156,16 @@ export default function InternshipApplyForm({
     watchedAgree,
   ]);
 
-  const progressRatio = readyCount / 7;
+  const progressRatio = readyCount / 8;
 
   const trackOptions = INTERNSHIP_TRACKS.map((t) => ({
     value: t.slug,
-    label: `${t.code} · ${t.title} (${t.duration})`,
+    label: `${t.code} · ${t.title} (${t.weeksLabel})`,
+  }));
+
+  const subTrackOptions = activeTrack.internshipTracks.map((st) => ({
+    value: `${st.code} · ${st.title}`,
+    label: `${st.code} · ${st.title}`,
   }));
 
   const modeOptions = [
@@ -159,13 +193,13 @@ export default function InternshipApplyForm({
         college: cleanCollege,
         trackTitle: matchedTrack.title,
         trackCode: matchedTrack.code,
+        subTrack: data.subTrack,
       });
       return;
     }
 
     setIsSubmitting(true);
     try {
-      // 1. Optional Supabase persistence (non-blocking if table/env isn't configured)
       if (supabase) {
         try {
           await supabase.from('internship_applications').insert([
@@ -180,7 +214,9 @@ export default function InternshipApplyForm({
               track_title: matchedTrack.title,
               mode: data.mode,
               portfolio_url: data.portfolioUrl?.trim() || null,
-              notes: data.notes?.trim() || null,
+              notes: [data.subTrack ? `Preferred Internship Focus: ${data.subTrack}` : '', data.notes?.trim() || '']
+                .filter(Boolean)
+                .join('\n') || null,
             },
           ]);
         } catch {
@@ -188,7 +224,6 @@ export default function InternshipApplyForm({
         }
       }
 
-      // 2. Web3Forms dispatch if key is available
       const web3FormsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
       if (web3FormsKey) {
         try {
@@ -200,7 +235,7 @@ export default function InternshipApplyForm({
             },
             body: JSON.stringify({
               access_key: web3FormsKey,
-              subject: `GRAVIT Internship Application · ${matchedTrack.code} · ${cleanName}`,
+              subject: `GRAVIT Course & Internship Application · ${matchedTrack.code} · ${cleanName}`,
               from_name: 'GRAVIT Internships Portal',
               full_name: cleanName,
               roll_no: cleanRollNo,
@@ -208,6 +243,7 @@ export default function InternshipApplyForm({
               whatsapp: data.whatsapp.trim(),
               college: cleanCollege,
               track: `${matchedTrack.code} — ${matchedTrack.title}`,
+              internship_focus: data.subTrack,
               mode: data.mode,
               portfolio_url: data.portfolioUrl?.trim() || 'Not provided',
               notes: data.notes?.trim() || 'None',
@@ -226,10 +262,14 @@ export default function InternshipApplyForm({
         college: cleanCollege,
         trackTitle: matchedTrack.title,
         trackCode: matchedTrack.code,
+        subTrack: data.subTrack,
       });
 
       reset({
         trackSlug: matchedTrack.slug,
+        subTrack: matchedTrack.internshipTracks[0]
+          ? `${matchedTrack.internshipTracks[0].code} · ${matchedTrack.internshipTracks[0].title}`
+          : 'General Cohort Track',
         mode: 'Remote',
         fullName: '',
         rollNo: '',
@@ -278,8 +318,9 @@ export default function InternshipApplyForm({
           <p className="mt-3 text-[15px] text-secondary leading-[1.5]">
             We received your application for{' '}
             <span className="font-semibold text-primary">{submittedSummary.trackTitle}</span>{' '}
-            ({submittedSummary.trackCode}). Our cohort team reviews applications and responds via
-            WhatsApp and email.
+            ({submittedSummary.trackCode}) with preferred focus{' '}
+            <span className="font-medium text-primary">{submittedSummary.subTrack}</span>. Our team
+            reviews applications and responds via WhatsApp and email.
           </p>
 
           <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-2xl bg-surface border border-border-subtle p-4 sm:p-5">
@@ -303,10 +344,10 @@ export default function InternshipApplyForm({
             </div>
           </dl>
 
-          <div className="mt-7 flex flex-col sm:flex-row items-center gap-3">
+          <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-center gap-3">
             <Button
               href={whatsappLink(
-                `Hi GRAVIT, I just applied for the ${submittedSummary.trackTitle} (${submittedSummary.trackCode}) internship. Name: ${submittedSummary.name}, Roll No: ${submittedSummary.rollNo}.`
+                `Hi GRAVIT, I just applied for ${submittedSummary.trackTitle} (${submittedSummary.trackCode}) — Focus: ${submittedSummary.subTrack}. Name: ${submittedSummary.name}, Roll No: ${submittedSummary.rollNo}.`
               )}
               external
               variant="primary"
@@ -316,12 +357,12 @@ export default function InternshipApplyForm({
               Confirm via WhatsApp
             </Button>
             <Button
-              to="/internships#tracks"
+              to={`/internships/courses/${activeTrack.slug}`}
               variant="outline"
               size="md"
               className="w-full sm:w-auto"
             >
-              Browse Other Tracks
+              View Course Curriculum
             </Button>
           </div>
 
@@ -344,17 +385,16 @@ export default function InternshipApplyForm({
           <div className="pb-5 mb-6 border-b border-border-subtle">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.022em] text-primary">
-                Applicant Details
+                Course &amp; Internship Application
               </h2>
               <span className="font-mono text-[11px] tabular-nums text-muted">
-                {readyCount} / 7 required ready
+                {readyCount} / 8 ready
               </span>
             </div>
             <p className="mt-1.5 text-sm text-secondary">
-              Your full name, roll number, and institution map directly to your issued certificate
-              record.
+              Your name, roll number, and institution map directly to both your course completion
+              and internship certificates.
             </p>
-            {/* GPU-accelerated Progress Bar */}
             <div
               className="mt-4 h-1 w-full rounded-full bg-border-subtle overflow-hidden"
               aria-hidden="true"
@@ -366,90 +406,127 @@ export default function InternshipApplyForm({
             </div>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Honeypot */}
             <div className="absolute -left-[9999px]" aria-hidden="true">
               <label htmlFor="intern-hp">Leave empty</label>
               <input id="intern-hp" type="text" tabIndex={-1} {...register('_hp')} />
             </div>
 
-            <Select
-              label="Internship Track"
-              required
-              options={trackOptions}
-              error={errors.trackSlug?.message}
-              {...trackField}
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Full Name"
-                required
-                placeholder="As printed on certificate"
-                error={errors.fullName?.message}
-                {...register('fullName')}
-              />
-              <Input
-                label="College Roll Number"
-                required
-                placeholder="e.g. 23RU1A0512"
-                className="font-mono uppercase"
-                error={errors.rollNo?.message}
-                {...register('rollNo')}
-              />
+            {/* Step 1: Course & Proposed Internship Focus */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-background text-[10px] font-semibold">
+                  1
+                </span>
+                <span>Course &amp; Internship Track</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Select
+                  label="6-Month Course"
+                  required
+                  options={trackOptions}
+                  error={errors.trackSlug?.message}
+                  {...trackField}
+                />
+                <Select
+                  label="Preferred Internship Track"
+                  required
+                  options={subTrackOptions}
+                  error={errors.subTrack?.message}
+                  {...register('subTrack')}
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Email Address"
-                type="email"
-                required
-                placeholder="you@college.edu"
-                error={errors.email?.message}
-                {...register('email')}
-              />
-              <Input
-                label="WhatsApp / Phone"
-                type="tel"
-                required
-                placeholder="+91 98765 43210"
-                error={errors.whatsapp?.message}
-                {...register('whatsapp')}
-              />
+            {/* Step 2: Student Academic Identity */}
+            <div className="space-y-4 pt-5 border-t border-border-subtle">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-background text-[10px] font-semibold">
+                  2
+                </span>
+                <span>Student Academic Record</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Full Name"
+                  required
+                  placeholder="As printed on certificate"
+                  error={errors.fullName?.message}
+                  {...register('fullName')}
+                />
+                <Input
+                  label="College Roll Number"
+                  required
+                  placeholder="e.g. 23RU1A0512"
+                  className="font-mono uppercase"
+                  error={errors.rollNo?.message}
+                  {...register('rollNo')}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Email Address"
+                  type="email"
+                  required
+                  placeholder="you@college.edu"
+                  error={errors.email?.message}
+                  {...register('email')}
+                />
+                <Input
+                  label="WhatsApp / Phone"
+                  type="tel"
+                  required
+                  placeholder="+91 98765 43210"
+                  error={errors.whatsapp?.message}
+                  {...register('whatsapp')}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="College / University"
+                  required
+                  placeholder="Institution Name"
+                  error={errors.college?.message}
+                  {...register('college')}
+                />
+                <Select
+                  label="Preferred Mode"
+                  required
+                  options={modeOptions}
+                  error={errors.mode?.message}
+                  {...register('mode')}
+                />
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Step 3: Optional Links */}
+            <div className="space-y-4 pt-5 border-t border-border-subtle">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-background text-[10px] font-semibold">
+                  3
+                </span>
+                <span>Portfolio &amp; Notes (Optional)</span>
+              </div>
+
               <Input
-                label="College / University"
-                required
-                placeholder="Institution Name"
-                error={errors.college?.message}
-                {...register('college')}
+                label="GitHub / Portfolio / LinkedIn URL"
+                type="url"
+                placeholder="https://github.com/username"
+                error={errors.portfolioUrl?.message}
+                {...register('portfolioUrl')}
               />
-              <Select
-                label="Preferred Mode"
-                required
-                options={modeOptions}
-                error={errors.mode?.message}
-                {...register('mode')}
+
+              <Textarea
+                label="Goals or Prior Experience"
+                rows={3}
+                placeholder="Share a link, project, or question about batch timings and eligibility..."
+                error={errors.notes?.message}
+                {...register('notes')}
               />
             </div>
-
-            <Input
-              label="GitHub / Portfolio / LinkedIn URL"
-              type="url"
-              placeholder="https://github.com/username"
-              error={errors.portfolioUrl?.message}
-              {...register('portfolioUrl')}
-            />
-
-            <Textarea
-              label="Project Highlight or Note (Optional)"
-              rows={3}
-              placeholder="Share a link or short note on something you've built..."
-              error={errors.notes?.message}
-              {...register('notes')}
-            />
 
             <div className="pt-1">
               <label htmlFor="intern-agree" className="flex items-start gap-3 cursor-pointer">
@@ -467,7 +544,7 @@ export default function InternshipApplyForm({
                   >
                     Privacy Policy
                   </Link>{' '}
-                  and consent to public verification of my completion credential if issued. *
+                  and consent to public verification of my completion credentials if issued. *
                 </span>
               </label>
               {errors.agree && (
@@ -475,14 +552,14 @@ export default function InternshipApplyForm({
               )}
             </div>
 
-            <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 border-t border-border-subtle">
+            <div className="pt-4 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 border-t border-border-subtle">
               <Button
-                to="/internships#tracks"
+                to={`/internships/courses/${activeTrack.slug}`}
                 variant="ghost"
                 size="md"
                 className="w-full sm:w-auto"
               >
-                Cancel
+                View Curriculum
               </Button>
               <Button
                 type="submit"

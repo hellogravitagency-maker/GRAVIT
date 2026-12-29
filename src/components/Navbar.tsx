@@ -24,7 +24,11 @@ export default function Navbar() {
   const isActive = (href: string) => {
     if (href === '/') return location.pathname === '/';
     if (href === '/internships') {
-      return location.pathname.startsWith('/internships') || location.pathname.startsWith('/verify');
+      return (
+        location.pathname.startsWith('/internships') ||
+        location.pathname.startsWith('/courses') ||
+        location.pathname.startsWith('/verify')
+      );
     }
     return location.pathname.startsWith(href);
   };

@@ -3,61 +3,110 @@ import PageIntro from './ui/PageIntro';
 import WorkShowcase from './home/WorkShowcase';
 import IndustryStrip from './home/IndustryStrip';
 import CtaPanel from './CtaPanel';
+import { clients, type GalleryItem } from '../config/work';
+
+export interface CaseStudyEntry {
+  slug: string;
+  category: string;
+  title: string;
+  client: string;
+  role: string;
+  desc: string;
+  challenge: string;
+  solution: string;
+  tags: string[];
+  year: string;
+  link: string;
+  color: string;
+  image: string;
+  video: string;
+  poster: string;
+  hasAudio: boolean;
+  videoDuration: string;
+  videoLabel: string;
+  contactSheet?: string;
+  gallery: GalleryItem[];
+}
+
+const bySlug = Object.fromEntries(clients.map((c) => [c.slug, c]));
 
 // Case-study data, read by CaseStudy.tsx via /work/:slug
-export const projectsData: Record<string, any> = {
+export const projectsData: Record<string, CaseStudyEntry> = {
   "ssvemhs": {
+    slug: 'ssvemhs',
     category: 'Institutional Portal',
     title: 'SSVEMHS',
-    client: 'Sri Sringeri Sharada Vidyaniketana',
-    role: 'Full-Stack Architecture & Digital Design',
-    desc: 'An immersive, AI-powered interactive web portal featuring fluid physics-based scrolling, real-time notice infrastructure, and role-based faculty directories.',
-    challenge: 'The institution operated on legacy static software that took over 4.5 seconds to render on mobile devices and suffered frequent downtime during exam and admission announcements. Parents and students struggled to find faculty notices, academic schedules, and verification portals.',
-    solution: 'We rebuilt the institutional platform on React 19 and Supabase PostgreSQL with edge-cached routing. We engineered physics-based touch navigation, an AI assistant for admissions, and a sub-100ms real-time notice board with zero layout shift.',
-    tags: ['React 19', 'Three.js', 'Gemini AI', 'Supabase'],
+    client: 'Sree Swamy Vivekananda English Medium High School',
+    role: 'Institutional Architecture & Digital Design',
+    desc: 'A rebuilt institutional portal for Pulivendula’s AP State Board school featuring wing-based academics, a campus life gallery, structured admissions, and a dedicated login portal.',
+    challenge: 'Parents and prospective students needed a clear, mobile-friendly way to inspect all four academic wings (Pre-Primary through High School), check campus schedules, browse announcements, and begin 2026–27 admissions without wrestling with slow, fragmented pages.',
+    solution: 'We designed and engineered a calm, high-contrast editorial portal pairing structured wing navigation with an interactive daily campus journey, filterable gallery with lightbox inspection, notice board, WhatsApp admissions shortcut, and a clean portal login flow.',
+    tags: bySlug['ssvemhs'].stack,
     year: '2026',
-    link: 'https://ssvemhs.pages.dev/',
+    link: bySlug['ssvemhs'].link,
     color: '#0A0A0F',
-    image: '/images/SSVEMHS.webp',
+    image: bySlug['ssvemhs'].image,
+    video: bySlug['ssvemhs'].video,
+    poster: bySlug['ssvemhs'].poster,
+    hasAudio: bySlug['ssvemhs'].hasAudio,
+    videoDuration: bySlug['ssvemhs'].videoDuration,
+    videoLabel: bySlug['ssvemhs'].videoLabel,
+    contactSheet: bySlug['ssvemhs'].contactSheet,
+    gallery: bySlug['ssvemhs'].gallery,
   },
   "little-stars": {
-    category: 'Playgroup Academy',
+    slug: 'little-stars',
+    category: 'Playgroup & Preschool',
     title: 'Little Stars',
-    client: 'Little Stars Playgroup Academy',
+    client: 'Little Stars Academy',
     role: 'Brand Identity & Web Engineering',
-    desc: 'A beautifully designed, high-performance web application tailored for a kindergarten. Features a play-first aesthetic, automated intake routing, and sub-second paint times.',
-    challenge: 'The academy required an admissions portal that captured the warmth and vibrancy of early childhood education without sacrificing enterprise performance, security, or loading speeds on mobile networks.',
-    solution: 'We designed a play-first sensory aesthetic with micro-interactions, automated intake routing via Supabase edge functions, and WebP asset compression that achieved a verified 100/100 Google Lighthouse audit score.',
-    tags: ['React 19', 'Tailwind v4', 'Framer Motion', 'Supabase'],
+    desc: 'A warm, play-first preschool website engineered for ages 2–6 with interactive program stages, a tap-through daily schedule, teacher highlights, fee clarity, and direct tour booking.',
+    challenge: 'The academy needed an admissions experience that captures the joy and trust of early childhood education while making daily routines, age-stage programs, fees, and visit booking effortless for parents browsing on mobile networks.',
+    solution: 'We crafted a storybook-inspired interface with tactile rounded cards, an interactive daily timeline from welcome to home time, Playgroup-to-UKG program filtering, transparent admissions and fee views, and optimized responsive media.',
+    tags: bySlug['little-stars'].stack,
     year: '2026',
-    link: 'https://little-stars-academy.pages.dev/',
+    link: bySlug['little-stars'].link,
     color: '#0A0A0F',
-    image: '/images/Little_Stars.webp',
+    image: bySlug['little-stars'].image,
+    video: bySlug['little-stars'].video,
+    poster: bySlug['little-stars'].poster,
+    hasAudio: bySlug['little-stars'].hasAudio,
+    videoDuration: bySlug['little-stars'].videoDuration,
+    videoLabel: bySlug['little-stars'].videoLabel,
+    gallery: bySlug['little-stars'].gallery,
   },
   "wonderkids": {
-    category: 'Academy Workstation',
+    slug: 'wonderkids',
+    category: 'School Platform',
     title: 'WonderKids',
-    client: 'Wonderkids Academy Group',
-    role: 'Administrative Workstation Engineering',
-    desc: 'A full-stack academy platform with an interactive user interface, cinematic scrolling, and a dedicated administrative dashboard for staff and parents.',
-    challenge: 'Staff were burdened with fragmented paper forms and unlinked spreadsheets to manage student intake, attendance tracking, and parent communication, causing administrative delays and lost admission leads.',
-    solution: 'We engineered an all-in-one administrative workstation with role-based authentication, real-time parent messaging telemetry, and interactive data visualization charts that streamlined day-to-day operations.',
-    tags: ['React 19', 'UI/UX', 'Dashboard', 'PostgreSQL'],
+    client: 'Wonderkids Academy',
+    role: 'Interactive Web Design & Engineering',
+    desc: 'An engaging Nursery to Grade 10 school platform blending playful interactive elements with structured program filtering, daily schedules, faculty directories, and guided admissions.',
+    challenge: 'Families evaluating schools across Nursery through Grade 10 need both warmth for younger children and academic credibility for senior grades, without cluttering the interface or overwhelming mobile visitors.',
+    solution: 'We built a responsive, joyful web experience featuring interactive stickers and hero mascot, stage-based program filters, an interactive daily timeline, dedicated admissions and faculty pages, and smooth mobile touch ergonomics.',
+    tags: bySlug['wonderkids'].stack,
     year: '2026',
-    link: 'https://wonderkids-67h.pages.dev/',
+    link: bySlug['wonderkids'].link,
     color: '#0A0A0F',
-    image: '/images/WonderKids.webp',
+    image: bySlug['wonderkids'].image,
+    video: bySlug['wonderkids'].video,
+    poster: bySlug['wonderkids'].poster,
+    hasAudio: bySlug['wonderkids'].hasAudio,
+    videoDuration: bySlug['wonderkids'].videoDuration,
+    videoLabel: bySlug['wonderkids'].videoLabel,
+    contactSheet: bySlug['wonderkids'].contactSheet,
+    gallery: bySlug['wonderkids'].gallery,
   }
 };
 
 export default function Work() {
   return (
     <div className="w-full bg-background text-primary">
-      <SEO 
- title="Selected Work & Case Studies | GRAVIT®" 
- description="Explore our portfolio of high-performance web applications, SaaS platforms, and digital products." 
- path="/work"
- />
+      <SEO
+        title="Selected Work & Case Studies | GRAVIT®"
+        description="Explore our portfolio of high-performance web applications, institutional portals, and digital products."
+        path="/work"
+      />
       <PageIntro eyebrow="Work" title="Work that ships." subtitle="Sites and products we've designed, built and launched." />
       <WorkShowcase heading={false} />
       <IndustryStrip />

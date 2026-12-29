@@ -20,21 +20,26 @@ export interface TemplateFieldConfig {
   id: string;
   key: string;
   label: string;
-  type: 'text' | 'multiline' | 'qr';
+  type: 'text' | 'multiline' | 'qr' | 'image';
   x: number;
   y: number;
   width: number;
   height?: number;
   fontFamily: FieldFontFamily;
   fontSize: number;
-  fontWeight: '400' | '500' | '600' | '700';
+  fontWeight: '300' | '400' | '500' | '600' | '700';
   fontStyle: 'normal' | 'italic';
   color: string;
   align: 'left' | 'center' | 'right';
   rotation?: number;
   underline?: boolean;
+  underlineWidth?: number;
+  letterSpacing?: number;
   uppercase?: boolean;
   templateText?: string;
+  imageUrl?: string;
+  opacity?: number;
+  qrBorder?: boolean;
   visible: boolean;
 }
 
@@ -96,6 +101,8 @@ export interface IssuedCertificateRecord {
   roll_number: string;
   institution: string;
   course_name: string;
+  template_name?: string | null;
+  template_file_url?: string | null;
   grade: string;
   start_date: string;
   end_date: string;

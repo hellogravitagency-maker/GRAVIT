@@ -10,6 +10,7 @@ interface EchoSplashHeadingProps {
   title?: string;
   as?: 'h1' | 'h2' | 'h3';
   layout?: 'stacked' | 'inline';
+  align?: 'center' | 'left';
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export default function EchoSplashHeading({
   title = 'ECHO',
   as = 'h1',
   layout = 'stacked',
+  align = 'center',
   className = '',
 }: EchoSplashHeadingProps) {
   const reduceMotion = useReducedMotion();
@@ -131,11 +133,13 @@ export default function EchoSplashHeading({
   }
 
   // Reduced-motion fallback: static [logo + ECHO] lockup
-  const markMaxPx = 88;
+  const HeadingTag = as;
+  const markMaxPx = isHero ? 88 : 68;
+  const isLeft = align === 'left';
   if (reduceMotion) {
     return (
-      <div className={`flex flex-col items-center justify-center gap-3 ${className}`}>
-        <div className="flex h-20 sm:h-24 items-center justify-center gap-[8px] sm:gap-[9px]" aria-hidden="true">
+      <div className={`flex flex-col ${isLeft ? 'items-start' : 'items-center'} justify-center gap-3 ${className}`}>
+        <div className={`flex ${isHero ? 'h-20 sm:h-24' : 'h-16 sm:h-20'} items-center justify-center gap-[8px] sm:gap-[9px]`} aria-hidden="true">
           {BAR_FRACTIONS.map((fraction, idx) => (
             <span
               key={idx}
@@ -144,27 +148,30 @@ export default function EchoSplashHeading({
             />
           ))}
         </div>
-        <h1
+        <HeadingTag
           className={`${
             isHero
               ? 'text-[clamp(2.85rem,13vw,5.25rem)]'
-              : 'text-[clamp(2.2rem,9vw,3.75rem)]'
+              : 'text-[clamp(2.4rem,9vw,4rem)]'
           } font-bold uppercase leading-none tracking-[-0.035em] text-primary`}
         >
           {displayTitle}
-        </h1>
+        </HeadingTag>
       </div>
     );
   }
 
   const isLogo = mode === 'logo';
-  const barSpreadX = [-68, -34, 0, 34, 68];
-  const letterGatherX = [42, 14, -14, -42];
+  const barSpreadX = isHero ? [-68, -34, 0, 34, 68] : [-52, -26, 0, 26, 52];
+  const letterGatherX = isHero ? [42, 14, -14, -42] : [32, 10, -10, -32];
+  const wordSizeClass = isHero
+    ? 'text-[clamp(2.85rem,13vw,5.25rem)]'
+    : 'text-[clamp(2.4rem,8vw,4rem)]';
 
   return (
-    <div className={`relative mx-auto flex w-full max-w-[420px] items-center justify-center ${className}`}>
+    <div className={`relative flex w-full ${isLeft ? 'justify-center lg:justify-start' : 'mx-auto max-w-[420px] justify-center'} items-center ${className}`}>
       {/* Accessible semantic heading always present */}
-      <h1 className="sr-only">{displayTitle}</h1>
+      <HeadingTag className="sr-only">{displayTitle}</HeadingTag>
 
       <button
         type="button"
@@ -174,12 +181,16 @@ export default function EchoSplashHeading({
         }}
         aria-label={`ECHO acoustic mark — currently showing ${isLogo ? 'logo bars' : 'wordmark'}. Activate to toggle.`}
         title="Click to morph between logo and ECHO"
-        className="relative flex h-[112px] min-[400px]:h-[128px] sm:h-[156px] w-full items-center justify-center rounded-2xl cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+        className={`relative flex ${
+          isHero
+            ? 'h-[112px] min-[400px]:h-[128px] sm:h-[156px] w-full'
+            : 'h-[88px] sm:h-[108px] w-[220px] sm:w-[260px]'
+        } items-center justify-center rounded-2xl cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember`}
       >
         {/* Layer 1: 5-Bar Acoustic Logo (blooms from center; spreads outward as ECHO arrives) */}
         <motion.div
           aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center gap-[8px] sm:gap-[11px]"
+          className={`absolute inset-0 flex items-center ${isLeft ? 'justify-center lg:justify-start lg:pl-1' : 'justify-center'} gap-[8px] sm:gap-[11px]`}
           animate={{
             opacity: isLogo ? 1 : 0,
             scale: isLogo ? 1 : 1.1,
@@ -210,7 +221,7 @@ export default function EchoSplashHeading({
             return (
               <motion.span
                 key={idx}
-                className="w-[8px] sm:w-[11px] rounded-full bg-primary origin-center"
+                className={`${isHero ? 'w-[8px] sm:w-[11px]' : 'w-[7px] sm:w-[9px]'} rounded-full bg-primary origin-center`}
                 initial={{ height: 12, x: (2 - idx) * 14, opacity: idx === 2 ? 1 : 0 }}
                 animate={
                   isLogo
@@ -255,7 +266,7 @@ export default function EchoSplashHeading({
         {/* Layer 2: ECHO Wordmark (emerges from the spreading bars; gathers back into center bars) */}
         <motion.div
           aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center"
+          className={`absolute inset-0 flex items-center ${isLeft ? 'justify-center lg:justify-start' : 'justify-center'}`}
           animate={{
             opacity: isLogo ? 0 : 1,
             scale: isLogo ? 0.88 : 1,
@@ -276,21 +287,13 @@ export default function EchoSplashHeading({
                 : { opacity: 0, scale: 0.94 }
             }
             transition={{ duration: 0.82, delay: 0.18, ease: EASE_OUT }}
-            className={`pointer-events-none absolute ${
-              isHero
-                ? 'text-[clamp(2.85rem,13vw,5.25rem)]'
-                : 'text-[clamp(2.2rem,9vw,3.75rem)]'
-            } font-bold uppercase leading-none tracking-[-0.03em] text-primary`}
+            className={`pointer-events-none absolute ${wordSizeClass} font-bold uppercase leading-none tracking-[-0.03em] text-primary`}
           >
             {displayTitle}
           </motion.span>
 
           <div
-            className={`inline-flex ${
-              isHero
-                ? 'text-[clamp(2.85rem,13vw,5.25rem)]'
-                : 'text-[clamp(2.2rem,9vw,3.75rem)]'
-            } font-bold uppercase leading-none tracking-[-0.035em] text-primary`}
+            className={`inline-flex ${wordSizeClass} font-bold uppercase leading-none tracking-[-0.035em] text-primary`}
           >
             {letters.map((ch, idx) => (
               <motion.span
